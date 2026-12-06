@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>MOSCOW CITY RUN</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>{{CSS}}</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu" class="scr on">
+ <div class="logo"><span>MOSCOW</span><small>CITY RUN</small></div>
+ <div class="bar"><div class="chip">🪙 <b id="mc">0</b></div><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><div class="chip">🏆 <b id="mb">0</b> m</div></div>
+ <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+  <button class="btn big" id="bPlay">PLAY</button>
+  <div class="row"><button class="btn" id="bShop">SKINS</button><button class="btn" id="bGems">💎 GEMS</button><button class="btn" id="bRank">RANK</button><button class="btn" id="bAch">AWARDS</button><button class="btn" id="bSet">⚙</button></div>
+  <div class="hint">Lanes: ← → · Jump: ↑ / Space · Slide: ↓ · Swipe on mobile</div>
+ </div>
+</div>
+<div id="hud" class="scr">
+ <div class="top"><div class="chip">📏 <b id="hd">0</b> m</div><div class="chip">🪙 <b id="hc">0</b></div><button class="ib" id="bPause">❚❚</button></div>
+ <div id="bon"><div class="bc" id="b0">🧲<u></u></div><div class="bc" id="b1">⚡<u></u></div><div class="bc" id="b2">🛡️<u></u></div><div class="bc" id="b3">×2<u></u></div></div>
+</div>
+<div id="pause" class="scr dim"><div class="panel"><h2>PAUSE</h2><button class="btn big" id="bResume">RESUME</button><button class="btn" id="bPHome">HOME</button></div></div>
+<div id="over" class="scr dim"><div class="panel"><h2>CRASH!</h2>
+ <div class="stat"><span>Distance</span><b id="od"></b></div><div class="stat"><span>Coins</span><b id="oc"></b></div><div class="stat"><span>Best</span><b id="ob"></b></div>
+ <div id="onew" style="color:var(--yl)"></div>
+ <button class="btn big" id="bRetry">RETRY</button><button class="btn" id="bHome">HOME</button></div></div>
+<div id="shop" class="scr"><div class="shopwin">
+ <div class="stage" id="stage"><div class="stinfo"><b id="sn">-</b><em id="sr"></em></div><div class="chips"><div class="chip">🪙 <b id="sc">0</b></div><div class="chip"><i class="gi"></i> <b class="gv">0</b></div></div></div>
+ <div class="sbody"><div class="sdesc" id="sd"></div><button class="btn big2" id="sbuy">-</button><div class="tabs" id="tabs"></div><div id="shopList"></div><button class="btn s" data-back>BACK</button></div>
+</div></div>
+<div id="settings" class="scr dim"><div class="panel"><h2>SETTINGS</h2>
+ <div class="set"><span>Music</span><input type="range" id="sM" min="0" max="1" step=".05"></div>
+ <div class="set"><span>Sound FX</span><input type="range" id="sS" min="0" max="1" step=".05"></div>
+ <div class="set"><span>Trail effect</span><select id="sFx"></select></div>
+ <div class="set"><span>Language</span><select id="sL"><option value="ru">Русский</option><option value="en">English</option><option value="tr">Türkçe</option></select></div>
+ <div class="set"><span>Mute all</span><input type="checkbox" id="sMute"></div>
+ 
+ <button class="btn" data-back>BACK</button></div></div>
+<div id="revive" class="scr dim"><div class="panel"><h2>OUCH!</h2><div class="stat"><span>Distance</span><b id="rd"></b></div><div class="stat"><span>Coins</span><b id="rcn"></b></div><div class="gem"></div><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><p id="rnote" class="hint"></p><button class="btn big" id="bRev" style="font-size:20px;padding:14px 26px">REVIVE</button><button class="btn" id="bShopG" style="display:none">GET NEON GEMS</button><button class="btn" id="bEnd">END RUN</button></div></div>
+<div id="premium" class="scr dim"><div class="panel"><h2 class="plaque">NEON GEMS</h2><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><div id="shopList2" style="display:none"></div><div id="packList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%"></div><p id="pnote" class="hint"></p><button class="btn" data-back>BACK</button></div></div>
+<div id="board" class="scr dim"><div class="panel"><h2>LEADERBOARD</h2><div class="row"><button class="tab on" id="lbTop">Global</button><button class="tab" id="lbMe">My Rank</button></div><div id="lbBox"></div><p class="hint">Ranked by best distance in one run. Shows up to 20 top entries (SDK limit).</p><button class="btn" data-back>BACK</button></div></div>
+<div id="ach" class="scr dim"><div class="panel"><h2>ACHIEVEMENTS</h2><div id="achBox"></div><button class="btn" data-back>BACK</button></div></div>
+<div id="unlock"></div><div id="loc"></div>
+<div id="toast"></div><div id="atoast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{{JS}}</script></body></html>

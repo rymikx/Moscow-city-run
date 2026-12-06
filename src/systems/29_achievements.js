@@ -1,0 +1,4 @@
+/* ================= ACHIEVEMENTS ================= */
+const ACH=[['first','First Run','Finish your first run',{c:50,g:0},()=>Save.d.runs>=1],['k1','First 1000 Meters','Run 1000 m in one run',{c:200,g:5},s=>s.dist>=1000],['cc','Coin Collector','Collect 500 coins in total',{c:150,g:0},s=>Save.d.tc+s.coins>=500],['nm','Neon Master','Pick up 30 bonuses',{c:200,g:10},()=>Save.d.tb>=30],['lr','Legendary Runner','Run 5000 m in one run',{c:1000,g:30},s=>s.dist>=5000],['nc','No Collision','Run 800 m without a single hit',{c:300,g:10},s=>s.dist>=800&&!s.hit1],['mi','Millionaire','Earn '+CFG.millionaire+' coins in total',{c:5000,g:50},s=>Save.d.tc+s.coins>=CFG.millionaire],['sc','Skin Collector','Own 8 skins',{c:500,g:20},()=>Save.d.owned.length>=8]];const OLD=[
+ ['t1000','Rich Courier','1000 coins total',100,s=>Save.d.tc+s.coins>=1000],['b15','Power User','Pick up 15 bonuses',75,()=>Save.d.tb>=15],['r20','Regular','Complete 20 runs',100,()=>Save.d.runs>=20]];
+

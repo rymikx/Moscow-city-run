@@ -1,0 +1,1 @@
+{"name":"mcr-tests","private":true,"type":"commonjs","scripts":{"logic":"node run3.js && node run4.js && node run6.js","soak":"node run7.js"},"dependencies":{"jsdom":"^24","three":"0.128.0","@sparticuz/chromium":"*","puppeteer-core":"*"}}
