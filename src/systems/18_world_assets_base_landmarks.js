@@ -1,27 +1,67 @@
 /* ================= MOSCOW: FACADES / ROADS / LANDMARKS / ZONES ================= */
-const FACM=[];
-function fac(base,frame,glass,o){o=o||{};const c=o.c||6,r=o.r||12,W=128,H=256,cw=W/c,rh=H/r;
- const map=ctex(W,H,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<400;i++){x.fillStyle='rgba(0,0,0,'+R(0,.07)+')';x.fillRect(R(0,w),R(0,h),RI(1,3),RI(1,3))}
-  for(let j=0;j<r;j++){x.fillStyle='rgba(0,0,0,.14)';x.fillRect(0,j*rh,w,2)}
-  for(let j=1;j<r-1;j++)for(let i=0;i<c;i++){const X=i*cw+cw*.2,Y=j*rh+rh*.2,ww=cw*.6,hh=rh*.62;x.fillStyle=frame;x.fillRect(X-2,Y-2,ww+4,hh+4);x.fillStyle=glass;x.fillRect(X,Y,ww,hh);x.fillStyle=frame;x.fillRect(X+ww/2-1,Y,2,hh)}});
- const em=ctex(W,H,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let j=1;j<r-1;j++)for(let i=0;i<c;i++)if(Math.random()<(o.lit||.5)){x.fillStyle=['#ffd98a','#ffe9b8','#ffc070'][RI(0,2)];x.fillRect(i*cw+cw*.2,j*rh+rh*.2,cw*.6,rh*.62)}});
- const m=M(0xffffff,{map,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.15,roughness:o.rg||.75,metalness:o.mt||0});FACM.push(m);return m}
 fac('#a8452f','#efe3cf','#2b2a33',{c:6,r:12});fac('#eadfb4','#ffffff','#33465e',{c:7,r:14});fac('#d9a441','#ffffff','#3a3a4a',{c:7,r:8});fac('#f0d479','#ffffff','#3b4a5a',{c:5,r:10});fac('#e9a3ac','#ffffff','#3b4a5a',{c:5,r:10});fac('#a3d6b2','#ffffff','#3b4a5a',{c:5,r:10});fac('#92b7e3','#ffffff','#3b4a5a',{c:5,r:10});fac('#2f6f9f','#9fd9ff','#14344f',{c:10,r:40,lit:.6,mt:.4,rg:.25});fac('#f3eee2','#d8cdb8','#4a5566',{c:6,r:10});
 fac('#9aa0a6','#e8eaed','#2b3440',{c:6,r:14});fac('#c0705a','#f4e6d8','#3a2f30',{c:5,r:10});fac('#d9cfb4','#ffffff','#3b4658',{c:7,r:10});fac('#7d3a2c','#e8dccb','#241f26',{c:6,r:12});fac('#6fa59a','#f3f0e6','#2c3a3e',{c:7,r:12});
 const rtex=fn=>{const t=ctex(512,128,fn);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,4);return t};
 const cobT=rtex((x,w,h)=>{x.fillStyle='#6b645c';x.fillRect(0,0,w,h);for(let j=0;j<16;j++)for(let i=0;i<48;i++){const g=RI(95,150);x.fillStyle='rgb('+g+','+(g-8)+','+(g-16)+')';x.fillRect(i*10.7+(j%2?5:0),j*8+1,9,6)}});
 const asT=rtex((x,w,h)=>{x.fillStyle='#3a3d46';x.fillRect(0,0,w,h);for(let i=0;i<1200;i++){const g=RI(40,80);x.fillStyle='rgb('+g+','+g+','+(g+6)+')';x.fillRect(Math.random()*w,Math.random()*h,2,2)}x.fillStyle='#e8e8e8';[.375,.625].forEach(u=>{for(let k=0;k<2;k++)x.fillRect(u*w-2,k*64+8,4,30)});x.fillStyle='#d9b300';[.04,.96].forEach(u=>x.fillRect(u*w-2,0,4,h))});
-const tlT=rtex((x,w,h)=>{x.fillStyle='#b9a998';x.fillRect(0,0,w,h);x.fillStyle='#8f8272';for(let i=0;i<=16;i++)x.fillRect(i*32,0,2,h);for(let j=0;j<=8;j++)x.fillRect(0,j*16,w,2);x.fillStyle='#c98f8f';x.fillRect(w*.45,0,w*.1,h)});
-const grvT=rtex((x,w,h)=>{x.fillStyle='#b9a77f';x.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const g=RI(150,210);x.fillStyle='rgb('+g+','+(g-12)+','+(g-40)+')';x.fillRect(Math.random()*w,Math.random()*h,2,2)}});
-const grnT=rtex((x,w,h)=>{x.fillStyle='#8d8f92';x.fillRect(0,0,w,h);x.fillStyle='#6c6f73';for(let i=0;i<=8;i++)x.fillRect(i*64,0,2,h);for(let j=0;j<=4;j++)x.fillRect(0,j*32,w,2)});
+// Subtle lane seams follow the same 2.2 m spacing as the runner. They
+// continue across segments without painting motorway stripes in the park.
+function paving(textureStyle){
+  const map=ctex(512,512,(c,w,h)=>{
+    const arbat=textureStyle==='arbat',park=textureStyle==='park';
+    const rows=arbat?24:16;
+    c.fillStyle=arbat?'#8f786f':park?'#b59d79':'#767881';
+    c.fillRect(0,0,w,h);
+    if(park){
+      for(let i=0;i<8600;i++){
+        c.fillStyle=i%2?'rgba(75,61,50,.12)':'rgba(255,244,198,.24)';
+        c.fillRect((i*37+41*Math.sin(i))%w,(i*137+34*Math.cos(23*i))%h,2.4,1.8);
+      }
+    }else{
+      const tones=arbat?['#c4afa1','#cebaad','#c7b1a1','#bda99f']:['#a9a8b1','#b3aeaf','#a49ea2','#a3a2aa'];
+      for(let j=0;j<rows;j++){
+        const span=arbat?32:64, height=h/rows;
+        for(let i=-1;i<w/span;i++){
+          const x=i*span+(j%2)*span/2,y=j*height;
+          c.fillStyle=tones[Math.abs(i*5+j*3+i*j)%4];
+          c.fillRect(x+1,y+1,span-1.6,height-1.4);
+          c.fillStyle='rgba(255,235,219,.28)';
+          c.fillRect(x+2,y+1,span-3,1.4);
+        }
+      }
+    }
+    for(const side of [-1,1]){
+      const x=w*(.5+side*LANE/17.6);
+      c.fillStyle=arbat?'#a16c5b':park?'#8f7556':'#737783';
+      c.fillRect(x-4,0,8,h);
+      c.fillStyle=park?'#debe90':'#ebd5b9';
+      c.fillRect(x-2,0,4,h);
+      const border=w*(.5+side*.399);
+      c.fillStyle=arbat?'#a45041':park?'#846447':'#61656b';
+      c.fillRect(border-12,0,24,h);
+      for(let j=0;j<16;j++){
+        const y=j*32;
+        c.fillStyle=arbat?'#d09770':park?'#c5a57a':'#aaabae';
+        c.fillRect(border-10,y+1,20,30);
+        if(arbat){
+          c.fillStyle='#ffdfb4';
+          c.beginPath();c.moveTo(border,y+4);c.lineTo(border+7,y+16);
+          c.lineTo(border,y+28);c.lineTo(border-7,y+16);c.closePath();c.fill();
+        }
+      }
+    }
+  });
+  map.wrapT=THREE.RepeatWrapping;
+  map.repeat.set(1,4);
+  return map;
+}
+const tlT=paving('arbat'),grvT=paving('park'),grnT=paving('river');
 const pavT=ctex(256,256,(x,w,h)=>{x.fillStyle='#bdb7ab';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const g=RI(150,200);x.fillStyle='rgb('+g+','+(g-4)+','+(g-10)+')';x.fillRect(Math.random()*w,Math.random()*h,3,3)}x.fillStyle='#8f897d';for(let i=0;i<=4;i++){x.fillRect(i*64,0,2,h);x.fillRect(0,i*64,w,2)}});
-const grassT=ctex(128,128,(x,w,h)=>{x.fillStyle='#7fb55a';x.fillRect(0,0,w,h);for(let i=0;i<1200;i++){const g=RI(110,190);x.fillStyle='rgb('+(g-50)+','+g+','+(g-80)+')';x.fillRect(Math.random()*w,Math.random()*h,2,3)}});
+const grassT=ctex(128,128,(x,w,h)=>{x.fillStyle='#638857';x.fillRect(0,0,w,h);for(let i=0;i<1200;i++){const g=RI(100,152);x.fillStyle='rgb('+(g-43)+','+g+','+(g-56)+')';x.fillRect(Math.random()*w,Math.random()*h,2,3)}});
 [pavT,grassT].forEach(t=>t.wrapS=t.wrapT=THREE.RepeatWrapping);pavT.repeat.set(50,10);grassT.repeat.set(40,8);
 /* ROAD: 0 брусчатка, 1 асфальт, 2 плитка (Арбат), 3 гравий (парки), 4 гранит (набережная) */
 const ROAD=[M(0xcfcfcf,{map:cobT,roughness:.85}),M(0xffffff,{map:asT,roughness:.8}),M(0xffffff,{map:tlT,roughness:.3,metalness:.15}),M(0xa6a6a6,{map:grvT,roughness:.95}),M(0xc2c2c2,{map:grnT,roughness:.7})];
-const treeT=ctex(16,64,(x,w,h)=>{x.fillStyle='#6b4a2f';x.fillRect(0,48,w,16);const g=x.createLinearGradient(0,0,0,48);g.addColorStop(0,'#86cc5e');g.addColorStop(1,'#2f7a3a');x.fillStyle=g;x.fillRect(0,0,w,48)});
 const V2=a=>a.map(p=>new THREE.Vector2(p[0],p[1]));
-const treeG=new THREE.LatheGeometry(V2([[.001,0],[.14,0],[.12,1.1],[.5,1.3],[1,1.9],[1.1,2.5],[.8,3.2],[.4,3.7],[.001,4]]),10),treeM=M(0xffffff,{map:treeT,roughness:.9});
 const roofG=new THREE.ConeGeometry(1,1,4);roofG.rotateY(Math.PI/4);const RFM=[0x7a3b2e,0x4f7a5a,0x6f7480].map(c=>M(c,{roughness:.7}));
 const curbM=M(0x9a948a),waterM=M(0x2a6fa8,{roughness:.12,metalness:.3,emissive:0x0a2a4a,emissiveIntensity:.4}),waterG=new THREE.PlaneGeometry(44,40);
 const wallT=ctex(64,32,(x,w,h)=>{x.fillStyle='#a8452f';x.fillRect(0,0,w,h);x.fillStyle='#7a2c1e';for(let j=0;j<4;j++){x.fillRect(0,j*8,w,1);for(let i=0;i<4;i++)x.fillRect(i*16+(j%2)*8,j*8,1,8)}});wallT.wrapS=wallT.wrapT=THREE.RepeatWrapping;wallT.repeat.set(20,7);const wallM=M(0xffffff,{map:wallT,roughness:.85});
