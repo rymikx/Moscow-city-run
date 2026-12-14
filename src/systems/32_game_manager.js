@@ -91,7 +91,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
   P.g.visible=showBody;
   Env.update(this.dist+110);if(play){const zi=zoneAt(this.dist).zi;if(zi!==this.zi){this.zi=zi;this.run.zn|=1<<zi;Save.d.st.zn|=1<<zi;UI.loc(zoneName(zi))}}sky.position.copy(cam.position);this.cam(dt);this.gemUpdate(dt)},
  cam(dt){const P=PlayerController,e=this.menuT,k=e*e*(3-2*e),sh=UI.cur=='shop',a=sh?.3:Math.sin(performance.now()/2500)*.8;
-  const asp=cam.aspect,pk=clamp((1-asp)/.55,0,1),rad=sh?this.shopRad():3.8,mp=this._mp.set(Math.sin(a)*rad,1.5+(rad-3.8)*.1,-Math.cos(a)*rad),ml=this._ml.set(0,.95,0),pp=this._pp.set(P.x*.6,4.3+pk*1.4+P.y*.45,7.3+pk*5),pl=this._pl.set(P.x*.4,1.5+P.y*.5,-9);
+  const asp=cam.aspect,pk=clamp((1-asp)/.55,0,1),rad=sh?this.shopRad():3.8,mp=this._mp.set(Math.sin(a)*rad,1.5+(rad-3.8)*.1,-Math.cos(a)*rad),ml=this._ml.set(0,.95,0),pp=this._pp.set(P.x*.6,3.85+pk*.82+P.y*.45,6.65+pk*2.7),pl=this._pl.set(P.x*.4,1.5+P.y*.5,-9);
   cam.position.lerpVectors(pp,mp,k);const lk=this._l.lerpVectors(pl,ml,k);
   if(this.shake>0){this.shake-=dt;cam.position.x+=R(-1,1)*this.shake*.5;cam.position.y+=R(-1,1)*this.shake*.4}
   cam.lookAt(lk);if(sh){const r=$('stage').getBoundingClientRect();if(r.height>20)cam.setViewOffset(innerWidth,innerHeight,innerWidth/2-(r.left+r.width/2),innerHeight/2-(r.top+r.height/2),innerWidth,innerHeight)}else if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.fov=lerp(cam.fov,62+pk*12+(this.sp-8)*.35+(BonusManager.t.boost>0?9:0),Math.min(1,dt*4));cam.updateProjectionMatrix()}};

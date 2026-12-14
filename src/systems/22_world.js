@@ -7,7 +7,15 @@ const WorldGenerator={segs:[],
    const tr=new THREE.Mesh(trG,trM);tr.rotation.x=-Math.PI/2;tr.receiveShadow=true;g.add(tr);s.tr=tr;
    const gr=new THREE.Mesh(grG,grM.clone());gr.material.map=pavT;gr.rotation.x=-Math.PI/2;gr.position.y=-.06;gr.receiveShadow=true;g.add(gr);s.gr=gr;
    [-1,1].forEach(sd=>mesh(boxG,curbM,g,sd*4.6,.08,0,.5,.16,40,false));
-   [[-1,-10],[1,10],[-1,12],[1,-12]].slice(0,2).forEach(([sd,z])=>{const x=sd*5.7;mesh(cylG,dk,g,x,3,z,.08,6,.08,false);mesh(boxG,dk,g,x-sd*.8,6,z,1.6,.1,.1,false);mesh(sphG,lamp,g,x-sd*1.5,5.9,z,.22,.22,.22,false)});
+   s.street=Square.lights();
+   s.poles=new THREE.Group();
+   g.add(s.street,s.poles);
+   for(const side of [-1,1]){
+     const x=side*5.7,z=side*10;
+     mesh(cylG,dk,s.poles,x,3,z,.08,6,.08,false);
+     mesh(boxG,dk,s.poles,x-side*.8,6,z,1.6,.1,.1,false);
+     mesh(sphG,lamp,s.poles,x-side*1.5,5.9,z,.22,.22,.22,false);
+   }
    for(let k=0;k<16;k++){const b=new THREE.Mesh(bldG,winMats[0]);g.add(b);s.b.push(b)}
    for(let k=0;k<2;k++){const bg=new THREE.Group(),sc=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),new THREE.MeshBasicMaterial({map:billTex[0]}));sc.position.z=.18;bg.add(sc);bg.userData.sc=sc;
     mesh(boxG,dk,bg,0,0,0,7.4,3.8,.3,false);mesh(cylG,dk,bg,0,-5.5,-.3,.15,7.6,.15,false);g.add(bg);s.bb.push(bg)}
@@ -15,13 +23,17 @@ const WorldGenerator={segs:[],
    for(let k=-2;k<=2;k++)mesh(sphG,neon[0],br,k*4.5,7.35,0,.18,.18,.18,false);g.add(br);
    for(let k=0;k<12;k++){const r=new THREE.Mesh(roofG,RFM[0]);r.visible=false;g.add(r);s.rf.push(r)}
    for(let k=0;k<6;k++){const t=new THREE.Mesh(treeG,treeM);t.visible=false;g.add(t);s.tt.push(t)}
-   const wl=s.wall=new THREE.Group();wl.position.x=13;wl.visible=false;mesh(boxG,wallM,wl,0,3.5,0,1.8,7,40,false);const mr=new THREE.InstancedMesh(boxG,wallM,20),mx=new THREE.Matrix4();
-   for(let k=0;k<20;k++){mx.compose(new THREE.Vector3(0,7.7,-19+k*2),new THREE.Quaternion(),new THREE.Vector3(1.4,1.4,1));mr.setMatrixAt(k,mx)}wl.add(mr);g.add(wl);
+   s.wall=Square.fortification();
+   g.add(s.wall);
    const wg=s.wt=new THREE.Group();wg.visible=false;g.add(wg);const wp=new THREE.Mesh(waterG,waterM);wp.rotation.x=-Math.PI/2;wp.position.set(-31,-.03,0);wg.add(wp);mesh(boxG,M(0x9a958b),wg,-9.3,.5,0,.8,1,40,false);
    g.position.z=40-i*40;this.segs.push(s);this.reroll(s);scene.add(g)}},
  reroll(s){const d=Math.max(0,Game.dist-s.g.position.z),q=zoneAt(d),Z0=q.Z,li=Math.floor(q.local/40),sec=Z0.secs.find(x=>li<x.to)||Z0.secs[Z0.secs.length-1],Z=Object.assign({},Z0,sec),skip=[0,0],cl=[0,0];
   let fm=Z.fm;if(li>=Z0.len-3){const nx=ZONES[(q.zi+1)%ZONES.length];fm=fm.concat(nx.secs[0].fm||nx.fm)}   /* \u043f\u043b\u0430\u0432\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434: \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 3 \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0430 \u0437\u043e\u043d\u044b \u043f\u0440\u0438\u043c\u0435\u0448\u0438\u0432\u0430\u044e\u0442 \u0444\u0430\u0441\u0430\u0434\u044b \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0439 */
-  s.tr.material=ROAD[Z.rd];s.gr.material.color.setHex(Z.grass?0xb9d6a0:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
+  const square=q.zi===0;
+  s.street.visible=square;
+  s.poles.visible=!square;
+  s.tr.material=square?Square.road:ROAD[Z.rd];
+  s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xb9d6a0:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(o.userData.lit)LS.intensity=0});s.lm=[];
   Z0.lm.forEach(([i,id,x])=>{if(i==li)skip[x>0?1:0]=1;if(i==li+1)cl[x>0?1:0]=id=='basil'?6:2;if(i==li+2&&id=='basil')cl[x>0?1:0]=3;if(i!=li||!LM[id])return;const o=getLM(id);o.position.set(x,0,R(-3,3));o.rotation.y=x<0?Math.PI/2:-Math.PI/2;o.scale.setScalar(id=='basil'?1.12:1);if(o.userData.lit){o.add(LS);LS.position.set(0,16,18);LS.intensity=2.4}s.g.add(o);s.lm.push(o)});
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
