@@ -9,7 +9,7 @@ w.HTMLCanvasElement.prototype.getContext=()=>px();
 class FR{constructor(){this.shadowMap={}}setPixelRatio(){}setSize(){}render(){}}
 Object.defineProperty(w,'THREE',{value:Object.assign(Object.create(THREE),{WebGLRenderer:FR})});
 w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=()=>{};w.__log=m=>console.log(m);
-const test=`window.__t=async()=>{const L=__log,P=PlayerController,B=BonusManager,DUR=(typeof BONUS!=='undefined')?BONUS[2].dur:0;try{
+const test=`window.__t=async()=>{const L=__log,P=PlayerController,B=BonusManager,DUR=(typeof BONUS!=='undefined')?BONUS[2].dur:0;
 const fresh=(runT)=>{Game.start();Game.grace=0;Game.runT=runT||0;ObstacleManager.nextZ=-9999;P.lane=0;P.x=0};
 const sim=(sec,fps,runT,stopWhen)=>{const dt=1/fps;let e=0;while(e<sec-1e-9){Game.update(dt);Game.runT=runT||0;e+=dt;if(stopWhen&&stopWhen())break}return e};
 const give=()=>B.give(2,{x:0,y:1,z:0});
@@ -35,6 +35,11 @@ fresh();give();sim(3,60,0);const p0=T();Game.togglePause();for(let i=0;i<600;i++
 // 9-10: HUD indicator + visual effect
 fresh();give();Game.update(1/60);UI.hud();const c=document.getElementById('b2');const s0={on:c.classList.contains('on'),n:c.dataset.t,bar:c.querySelector('u').style.transform,vis:P.shield.visible};
 sim(5,60,0);UI.hud();const s1={n:c.dataset.t,bar:c.querySelector('u').style.transform};sim(40,60,0,()=>!B.shield);P.animate(.016,false);UI.hud();const s2={on:c.classList.contains('on'),vis:P.shield.visible};
+if (p0 !== p1 || !s0.on || !s0.vis || s2.on || s2.vis || mx > DUR) throw Error('Shield state mismatch');
 L('HUD/visual: at pickup '+JSON.stringify(s0)+' | after 5 s '+JSON.stringify(s1)+' | after expiry '+JSON.stringify(s2));
-}catch(e){L('ERR '+e.stack.split('\\n').slice(0,6).join('\\n'))}};`;
-try{w.eval(code+test);w.__t().then(()=>process.exit())}catch(e){console.log('EVAL ERR',e.stack.split('\n').slice(0,6).join('\n'))}
+};`;
+w.eval(code + test);
+w.__t().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => w.close());

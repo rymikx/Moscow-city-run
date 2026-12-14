@@ -10,7 +10,7 @@ class FR{constructor(){this.shadowMap={}}setPixelRatio(){}setSize(){}render(){}}
 Object.defineProperty(w,'THREE',{value:Object.assign(Object.create(THREE),{WebGLRenderer:FR})});
 w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=()=>{};w.__log=m=>console.log(m);
 w.__touch=(type,x,y)=>{const e=new w.Event(type,{bubbles:true});e.touches=type=='touchend'?[]:[{clientX:x,clientY:y}];w.document.body.dispatchEvent(e)};
-const test=`window.__t=async()=>{const L=__log,P=PlayerController;try{
+const test=`window.__t=async()=>{const L=__log,P=PlayerController;
 const run=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);Game.update(.016)}};
 // ---- 1. lane smoothing
 Game.start();ObstacleManager.nextZ=-9999;run(20);
@@ -71,5 +71,9 @@ setLang('ru');UI.achs();await new Promise(r=>setTimeout(r,20));L('ru card sample
 UI.sets();L('fx select options '+document.getElementById('sFx').options.length);
 // aspect ratio camera
 cam.aspect=.46;Game.cam(.016);L('portrait cam z '+cam.position.z.toFixed(1)+' fov '+cam.fov.toFixed(0));cam.aspect=1.8;Game.start();Game.cam(.016);L('landscape cam z '+cam.position.z.toFixed(1));
-}catch(e){L('ERR '+e.stack.split('\\n').slice(0,6).join('\\n'))}};`;
-try{w.eval(code+test);w.__t().then(()=>process.exit())}catch(e){console.log('EVAL ERR',e.stack.split('\n').slice(0,6).join('\n'))}
+};`;
+w.eval(code + test);
+w.__t().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => w.close());

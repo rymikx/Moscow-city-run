@@ -10,7 +10,7 @@ class FR{constructor(){this.shadowMap={}}setPixelRatio(){}setSize(){}render(){}}
 Object.defineProperty(w,'THREE',{value:Object.assign(Object.create(THREE),{WebGLRenderer:FR})});
 w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=()=>{};
 w.__log=m=>console.log(m);
-const test=`window.__t=async()=>{const L=__log,P=PlayerController,out=[];try{
+const test=`window.__t=async()=>{const L=__log,P=PlayerController,out=[];
 const snap=()=>JSON.stringify({d:+Game.dist.toFixed(3),sp:+Game.sp.toFixed(3),x:+P.x.toFixed(3),nz:+ObstacleManager.nextZ.toFixed(3),seg:WorldGenerator.segs.map(s=>+s.g.position.z.toFixed(2)),ob:ObstacleManager.act.map(o=>+o.z.toFixed(2)),bt:BonusManager.t,co:CoinManager.act.length});
 // --- PAUSE
 Game.start();Game.grace=1e9;for(let i=0;i<200;i++){Game.update(.016);Game.grace=1e9}const before=snap();Game.togglePause();
@@ -34,16 +34,24 @@ Game.state='revive';Game.showRevive();Game.doRevive();L('revive ok '+Game.state+
 // --- fountain bounds / clock / zones
 Game.home();const f=getLM('fount');const bb=new THREE.Box3().setFromObject(f);L('fountain y '+bb.min.y.toFixed(2)+'..'+bb.max.y.toFixed(2)+' x '+bb.min.x.toFixed(1)+'..'+bb.max.x.toFixed(1));
 const t=getLM('tower');let clk=0;t.traverse(m=>{if(m.material===CLK)clk++});L('clock dials '+clk);
-for(let z=0;z<7;z++){Game.dist=z*400+160;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s))}L('zones ok');
+for(let z=0;z<7;z++){Game.dist=ZSEG.slice(0,z).reduce((a,b)=>a+b,0)+160;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s))}L('zones ok');
 Game.dist=0;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s));
 let basil=0,bl=[];WorldGenerator.segs.forEach(s=>{s.lm.forEach(o=>{if(LMC.basil&&LMC.basil.includes(o))basil++})});L('basil present in initial segs: '+basil);
 // basil seg: left buildings cleared?
-Game.dist=8*40+5;WorldGenerator.segs.forEach(s=>s.g.position.z=0);WorldGenerator.segs.forEach((s,i)=>{s.g.position.z=40-i*40;WorldGenerator.reroll(s)});
-WorldGenerator.segs.forEach(s=>{const li=Math.floor(Math.max(0,Game.dist-s.g.position.z)%400/40);L('seg local idx '+li+' left near/far visible: '+s.b.filter((m,i)=>i%2==0&&m.visible).length)});const bs=WorldGenerator.segs.filter(s=>s.lm.some(o=>LMC.basil.includes(o)));L('basil seg found '+bs.length+' left near visible: '+(bs[0]?bs[0].b.filter((m,i)=>i%2==0&&m.visible).length:'-'));
+const basilSlot = ZONES[0].lm.find(([,id]) => id === 'basil');
+Game.dist = basilSlot[0] * 40 + 5;
+WorldGenerator.segs.forEach(s=>s.g.position.z=0);WorldGenerator.segs.forEach((s,i)=>{s.g.position.z=40-i*40;WorldGenerator.reroll(s)});
+WorldGenerator.segs.forEach(s=>{const li=Math.floor(Math.max(0,Game.dist-s.g.position.z)%ZSEG[0]/40);L('seg local idx '+li+' left near/far visible: '+s.b.filter((m,i)=>i%2==0&&m.visible).length)});const bs=WorldGenerator.segs.filter(s=>s.lm.some(o=>LMC.basil.includes(o)));L('basil seg found '+bs.length+' left near visible: '+(bs[0]?bs[0].b.filter((m,i)=>i%2==0&&m.visible).length:'-'));
+if (bs.length !== 1 || bs[0].b.slice(0,12).some((m,i) => i%2 === 0 && m.visible)) throw Error('Cathedral sightline blocked');
+if (before !== mid || after.d <= b.d) throw Error('Pause or resume failed');
 // --- UI: premium, shop buy
 Game.home();UI.prem();UI.show('premium');for(let i=0;i<30;i++)Game.update(.016);L('premium gem visible '+Game.gem.visible+' player hidden '+!P.g.visible+' gemScale '+Game.gem.scale.x.toFixed(2));
 UI.show('menu');Game.update(.016);L('player visible again '+P.g.visible);
 Save.d.coins=5000;Game.buySkin(1);L('bought skin1 owned '+Save.d.owned.includes(1)+' coins '+Save.d.coins);Game.buySkin(1);L('no double charge '+Save.d.coins);
 L('gems never negative '+(Save.spend('gems',99999)===false&&Save.d.gems>=0));
-}catch(e){L('ERR '+e.stack.split('\\n').slice(0,5).join('\\n'))}};`;
-try{w.eval(code+test);w.__t().then(()=>process.exit())}catch(e){console.log('EVAL ERR',e.stack.split('\n').slice(0,5).join('\n'))}
+};`;
+w.eval(code + test);
+w.__t().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => w.close());

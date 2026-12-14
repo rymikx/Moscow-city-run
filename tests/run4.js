@@ -9,7 +9,7 @@ w.HTMLCanvasElement.prototype.getContext=()=>px();
 class FR{constructor(){this.shadowMap={}}setPixelRatio(){}setSize(){}render(){}}
 Object.defineProperty(w,'THREE',{value:Object.assign(Object.create(THREE),{WebGLRenderer:FR})});
 w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=()=>{};w.__log=m=>console.log(m);
-const test=`window.__t=async()=>{const L=__log,P=PlayerController;try{
+const test=`window.__t=async()=>{const L=__log,P=PlayerController;
 const minY=()=>{P.g.updateMatrixWorld(true);let mn=9,pos=new THREE.Vector3(),v=new THREE.Vector3();P.m.traverse(o=>{if(o.isMesh&&o.geometry&&o!==P.flame){o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;for(const x of [bb.min.x,bb.max.x])for(const y of [bb.min.y,bb.max.y])for(const z of [bb.min.z,bb.max.z]){v.set(x,y,z).applyMatrix4(o.matrixWorld);mn=Math.min(mn,v.y)}}});return +mn.toFixed(3)};
 const legs=()=>P.legs.map(l=>+l.L.rotation.x.toFixed(4)).join(',');
 const low=()=>{P.g.updateMatrixWorld(true);const v=new THREE.Vector3(),r=[];P.m.traverse(o=>{if(o.isMesh&&o.geometry&&o!==P.flame){o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;let mn=9;for(const x of [bb.min.x,bb.max.x])for(const y of [bb.min.y,bb.max.y])for(const z of [bb.min.z,bb.max.z]){v.set(x,y,z).applyMatrix4(o.matrixWorld);mn=Math.min(mn,v.y)}let p=o.parent,nm='m';while(p&&p!==P.m){nm=(p===P.T?'T':p===P.H?'H':p===P.acc?'hat':p===P.bkg?'back':nm);p=p.parent}r.push([+mn.toFixed(2),o.geometry.type,nm])}});return r.sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x.join(':')).join(' | ')};
@@ -36,5 +36,9 @@ const b=getLM('basil');let meshes=0;b.traverse(m=>{if(m.isMesh)meshes++});const 
 Game.home();UI.prem();UI.show('premium');for(let i=0;i<20;i++)Game.update(.016);await new Promise(r=>setTimeout(r,30));
 const txt=document.getElementById('premium').textContent;L('premium text: '+txt.replace(/\\s+/g,' ').slice(0,160));L('has neon_ ids: '+/neon_(small|medium|large|mega)/.test(document.getElementById('premium').innerHTML)+' | gem mesh in scene: '+!!Game.gem+' | player visible: '+P.g.visible);
 setLang('ru');UI.prem();await new Promise(r=>setTimeout(r,30));L('ru packs: '+[...document.querySelectorAll('#packList small')].map(e=>e.textContent).join(' / '));
-}catch(e){L('ERR '+e.stack.split('\\n').slice(0,6).join('\\n'))}};`;
-try{w.eval(code+test);w.__t().then(()=>process.exit())}catch(e){console.log('EVAL ERR',e.stack.split('\n').slice(0,5).join('\n'))}
+};`;
+w.eval(code + test);
+w.__t().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => w.close());

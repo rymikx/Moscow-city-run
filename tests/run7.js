@@ -9,7 +9,7 @@ w.HTMLCanvasElement.prototype.getContext=()=>px();
 class FR{constructor(){this.shadowMap={}}setPixelRatio(){}setSize(){}render(){}}
 Object.defineProperty(w,'THREE',{value:Object.assign(Object.create(THREE),{WebGLRenderer:FR})});
 w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=()=>{};w.__log=m=>console.log(m);
-const test=`window.__t=async()=>{const L=__log;try{
+const test=`window.__t=async()=>{const L=__log;
  const cnt={};PATTERNS.forEach(p=>{const m=p.make;p.make=function(c){const z=zoneAt(Game.dist-c.f).zi;(cnt[z]=cnt[z]||{})[p.id]=((cnt[z]||{})[p.id]||0)+1;return m.call(this,c)}});
  const placed={};const rr=WorldGenerator.reroll.bind(WorldGenerator);WorldGenerator.reroll=function(s){rr(s);s.lm.forEach(o=>{for(const id in LMC)if(LMC[id].includes(o))placed[id]=(placed[id]||0)+1})};
  Game.start();Game.grace=1e12;let meshMax=0,objMax=0,coinMax=0,t0=Date.now(),sceneN0=scene.children.length,zv={};
@@ -23,6 +23,10 @@ const test=`window.__t=async()=>{const L=__log;try{
  L('landmarks placed: '+Object.keys(placed).length+' distinct -> '+Object.entries(placed).map(([k,v])=>k+':'+v).join(' '));
  ZONES.forEach((Z,i)=>L('zone '+i+' patterns: '+Object.entries(cnt[i]||{}).map(([k,v])=>k+':'+v).join(' ')));
  L('LM instances: '+Object.entries(LMC).map(([k,v])=>k+':'+v.length).join(' '));
- L('heapMB '+(process.memoryUsage().heapUsed/1e6).toFixed(0));
-}catch(e){L('ERR '+e.stack.split('\\n').slice(0,6).join('\\n'))}};`;
-try{w.eval(code+test);w.__t().then(()=>process.exit())}catch(e){console.log('EVAL ERR',e.stack.split('\n').slice(0,6).join('\n'))}
+ if (Object.keys(zv).length !== ZONES.length || Game.state !== 'play') throw Error('Incomplete route');
+};`;
+w.eval(code + test);
+w.__t().then(() => console.log("Heap MB", Math.round(process.memoryUsage().heapUsed / 1e6))).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => w.close());

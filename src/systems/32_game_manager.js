@@ -20,7 +20,15 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
   else if(Save.spend('gems',this.rcost))this.doRevive();else UI.toast('Not enough NEON GEMS')}finally{this.busy=false}},
  doRevive(){this.rv++;this.cf=false;ObstacleManager.act.slice().forEach(o=>{if(o.z>-60)ObstacleManager.kill(o)});const P=PlayerController;P.lane=0;P.x=0;P.y=0;P.vy=0;P.sl=0;P.crash=0;P.z=0;P.ct=null;P.dx=0;P.sT=0;P.aT=0;P.st='RUN';P.vx=0;P.ride=null;P.grounded=true;P.jb=0;P.cy=0;this.grace=2.5;this.sp=this.speed*.6;Input.q.length=0;this.state='play';UI.show('hud');UI.refresh();FX.emit(0,1,0,0x27e8ff,30,5);Platform.gameStart()},
  endRun(){this.state='over';this.over()},
- gemUpdate(dt){const G=this.gem,on=UI.cur=='premium';G.visible=on;PlayerController.g.visible=!on;if(!on)return;this._gp=this._gp||new THREE.Vector3();this.gt=(this.gt||0)+dt;
+ gemUpdate(dt){
+  const on = UI.cur === 'premium';
+  if (!this.gem && !on) return;
+  if (!this.gem) {
+    this.gem = makeGem();
+    scene.add(this.gem);
+  }
+  const G = this.gem;
+  G.visible=on;PlayerController.g.visible=!on;if(!on)return;this._gp=this._gp||new THREE.Vector3();this.gt=(this.gt||0)+dt;
   G.position.copy(cam.localToWorld(this._gp.set(0,.85,-3.4)));G.position.y+=Math.sin(this.gt*2)*.08;G.rotation.y+=dt*1.1;this.gp=Math.max(0,(this.gp||0)-dt*1.5);G.scale.setScalar(.95+this.gp*.45);G.userData.core.rotation.y-=dt*1.8;
   if(Math.random()<dt*14)FX.emit(G.position.x+R(-.8,.8),G.position.y+R(-.8,.9),G.position.z+R(-.2,.4),Math.random()<.5?0x66f0ff:0xb08cff,2,.8)},
  togglePause(){const P=PlayerController;
@@ -66,7 +74,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
   else if(s=='dead'){this.deadT+=dt;if(this.deadT>1){this.state='revive';PlayerController.st='DEAD';this.showRevive()}}
   if(s!='pause')P.animate(dt,s=='dead'||s=='over'||s=='revive');
   if(s=='play'&&this.grace>0)P.m.visible=Math.sin(performance.now()/50)>-.3;else P.m.visible=true;
-  Env.update(this.dist+110);if(play){const zi=zoneAt(this.dist).zi;if(zi!==this.zi){this.zi=zi;this.run.zn|=1<<zi;Save.d.st.zn|=1<<zi;UI.loc(zoneName(zi))}}sky.position.copy(cam.position);this.cam(dt)},
+  Env.update(this.dist+110);if(play){const zi=zoneAt(this.dist).zi;if(zi!==this.zi){this.zi=zi;this.run.zn|=1<<zi;Save.d.st.zn|=1<<zi;UI.loc(zoneName(zi))}}sky.position.copy(cam.position);this.cam(dt);this.gemUpdate(dt)},
  cam(dt){const P=PlayerController,e=this.menuT,k=e*e*(3-2*e),sh=UI.cur=='shop',a=sh?.3:Math.sin(performance.now()/2500)*.8;
   const asp=cam.aspect,pk=clamp((1-asp)/.55,0,1),rad=sh?this.shopRad():3.8,mp=this._mp.set(Math.sin(a)*rad,1.5+(rad-3.8)*.1,-Math.cos(a)*rad),ml=this._ml.set(0,.95,0),pp=this._pp.set(P.x*.6,4.3+pk*1.4+P.y*.45,7.3+pk*5),pl=this._pl.set(P.x*.4,1.5+P.y*.5,-9);
   cam.position.lerpVectors(pp,mp,k);const lk=this._l.lerpVectors(pl,ml,k);
