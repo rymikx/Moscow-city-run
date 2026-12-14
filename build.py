@@ -1,11 +1,40 @@
-#!/usr/bin/env python3
-"""Build: concatenates modules from manifest.json into ONE self-contained HTML (dist/moscow-city-run.html). Usage: python3 build.py (Python 3 only)."""
-import json,os
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
-man=json.load(open('manifest.json'))
-js=''.join(open(p,encoding='utf-8').read() for p in man)
-css=open('css/main.css',encoding='utf-8').read()
-html=open('index.template.html',encoding='utf-8').read().replace('{{CSS}}',css).replace('{{JS}}',js)
-os.makedirs('dist',exist_ok=True)
-open('dist/moscow-city-run.html','w',encoding='utf-8').write(html)
-print('built dist/moscow-city-run.html (%d KB, %d modules)'%(len(html)//1024,len(man)))
+"""Build the portable HTML and the optional Yandex Games archive."""
+import argparse
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parent
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def build(yandex):
+    modules = json.loads(read("manifest.json"))
+    if len(set(modules)) != len(modules):
+        raise ValueError("Duplicate script in manifest")
+    code = "\n".join(read(name) for name in modules)
+    css = read("css/main.css")
+    library = read("vendor/three/three.min.js")
+    license_text = read("vendor/three/LICENSE")
+    html = (read("index.template.html")
+            .replace("{{PLATFORM}}", "yandex" if yandex else "local")
+            .replace("{{THREE}}", f"/*\n{license_text}\n*/\n{library}")
+            .replace("{{CSS}}", css)
+            .replace("{{JS}}", code))
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    if yandex:
+        with ZipFile(dist / "yandex.zip", "w", ZIP_DEFLATED) as archive:
+            archive.writestr("index.html", html)
+    else:
+        (dist / "moscow-city-run.html").write_text(html, encoding="utf-8", newline="\n")
+    print(f"Built {len(modules)} modules, {len(html.encode('utf-8'))} bytes")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--yandex", action="store_true", help="Package for SDK testing")
+    build(parser.parse_args().yandex)

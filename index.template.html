@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>MOSCOW CITY RUN</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
-<style>{{CSS}}</style></head><body>
+<style>{{CSS}}</style></head><body data-platform="{{PLATFORM}}">
 <canvas id="c"></canvas>
 <div id="menu" class="scr on">
  <div class="logo"><span>MOSCOW</span><small>CITY RUN</small></div>
@@ -40,5 +39,5 @@
 <div id="ach" class="scr dim"><div class="panel"><h2>ACHIEVEMENTS</h2><div id="achBox"></div><button class="btn" data-back>BACK</button></div></div>
 <div id="unlock"></div><div id="loc"></div>
 <div id="toast"></div><div id="atoast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script data-engine="three">{{THREE}}</script>
 <script>{{JS}}</script></body></html>

@@ -16,3 +16,7 @@ const DICT={'MOSCOW':['МОСКВА','MOSKOVA'],'CITY RUN':['СИТИ РАН','�
 const TPAT=[[/^BUY (.+)$/,(i,a)=>['КУПИТЬ ','AL '][i]+a],[/^(.+) · OWNED$/,(i,a)=>tr(a)+' · '+['КУПЛЕНО','SAHİP'][i]],[/^([0-9]+) m$/,(i,a)=>a+[' м',' m'][i]],[/^✦ (.+) ✦$/,(i,a)=>'✦ '+tr(a)+' ✦'],
  [/^💎 REVIVE — ([0-9]+) NEON GEMS$/,(i,a)=>['💎 ВОЗРОДИТЬСЯ — '+a+' ГЕМОВ','💎 CANLAN — '+a+' ELMAS'][i]],[/^CONFIRM: spend ([0-9]+) 💎$/,(i,a)=>['ПОДТВЕРДИТЬ: потратить '+a+' 💎','ONAYLA: '+a+' 💎 harca'][i]],
  [/^Daily reward day ([0-9]+): (.*)$/,(i,a,b)=>['Ежедневная награда, день '+a+': '+b,'Günlük ödül, gün '+a+': '+b][i]],[/^🏆 (.+?) [+]([0-9]+)🪙(.*)$/,(i,t,c,r)=>'🏆 '+tr(t)+' +'+c+'🪙'+r],[/^Earn ([0-9]+) coins in total$/,(i,a)=>['Заработайте '+a+' монет за всё время','Toplamda '+a+' madeni para kazanın'][i]]];
+Object.assign(DICT, {
+  'Progress could not be saved on this device.': ['Не удалось сохранить прогресс на устройстве.', 'İlerleme bu cihaza kaydedilemedi.'],
+  'Cloud save unavailable': ['Облачное сохранение недоступно', 'Bulut kaydı kullanılamıyor']
+});

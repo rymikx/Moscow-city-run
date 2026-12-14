@@ -1,25 +1,29 @@
 /* ================= GAME MANAGER ================= */
 const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0},cc:0,state:'menu',menuT:1,speed:16,sp:0,dist:0,coins:0,runT:0,shake:0,grace:0,deadT:0,achT:0,prevBoost:0,
  _mp:new THREE.Vector3(),_ml:new THREE.Vector3(),_pp:new THREE.Vector3(),_pl:new THREE.Vector3(),_l:new THREE.Vector3(),
- init(){PlayerController.build();PlayerController.apply(Save.d.sel);WorldGenerator.init();ObstacleManager.init();CoinManager.init();BonusManager.init();FX.init();Ambient.init();UI.init();Input.init();Platform.ready();this.daily()},
+ init(){PlayerController.build();PlayerController.apply(Save.d.sel);WorldGenerator.init();ObstacleManager.init();CoinManager.init();BonusManager.init();FX.init();Ambient.init();UI.init();Input.init();this.daily()},
  clearAll(){this.zi=-1;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s));ObstacleManager.reset();CoinManager.clear();BonusManager.reset();PlayerController.reset()},
  start(){AudioManager.init();this.dist=0;this.clearAll();this.run={jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0};this.cc=0;this.rv=0;this.prevBoost=0;this.hit1=false;this.cf=false;Input.q.length=0;this.dist=0;this.coins=0;this.speed=16;this.runT=0;this.grace=0;this.achT=0;this.state='play';UI._d=UI._c=null;UI.show('hud');Platform.gameStart()},
  home(){this.dist=0;this.clearAll();this.state='menu';UI.refresh();UI.show('menu');Platform.gameStop()},
  daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`),800);UI.refresh()},
- buySkin(i){const S=SKINS[i],D=Save.d;if(D.owned.includes(i)){D.sel=i;PlayerController.apply(i);Save.save();UI.shop();return}
-  if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(!Save.spend(k,S.p[1])){UI.toast(k=='gems'?'Not enough NEON GEMS — open the GEMS shop':'Not enough coins');return}
-  D.owned.push(i);D.sel=i;PlayerController.apply(i);Save.save();this.checkAch();UI.unlock(S);UI.shop();UI.refresh()},
- showRevive(){const n=this.rv,cost=n?Math.min(CFG.reviveMax,CFG.reviveCosts[Math.min(n-1,CFG.reviveCosts.length-1)]):0,can=n==0?!!(YA.sdk||DEV):Save.d.gems>=cost;this.rcost=cost;this.cf=false;
+ buySkin(i){if(!Number.isInteger(i)||!SKINS[i])return;const S=SKINS[i],D=Save.d;if(D.owned.includes(i)){D.sel=i;PlayerController.apply(i);Save.save();UI.shop();return}
+  if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(D[k] < S.p[1]){UI.toast(k=='gems'?'Not enough NEON GEMS — open the GEMS shop':'Not enough coins');return}
+  if (!Save.spend(k, S.p[1], i)) {
+    UI.toast('Progress could not be saved on this device.');
+    return;
+  }
+  PlayerController.apply(i);this.checkAch();UI.unlock(S);UI.shop();UI.refresh()},
+ showRevive(){const n=this.rv,cost=n?Math.min(CFG.reviveMax,CFG.reviveCosts[Math.min(n-1,CFG.reviveCosts.length-1)]):0,can=n==0?Platform.canRevive:Save.d.gems>=cost;this.rcost=cost;this.cf=false;
   $('rd').textContent=Math.floor(this.dist)+' m';$('rcn').textContent='🪙 '+this.coins;UI.refresh();const b=$('bRev');
   b.textContent=n==0?'▶ REVIVE — watch ad (free)':`💎 REVIVE — ${cost} NEON GEMS`;b.disabled=!can;
   $('rnote').textContent=n==0?(can?'Watch a short video to continue this run.':'Video ads are unavailable right now.'):(can?'Gems are spent only after you confirm.':'Not enough NEON GEMS.');
   $('bShopG').style.display=(n>0&&!can)?'':'none';UI.show('revive')},
  async revive(){if(this.busy||this.state!='revive')return;this.busy=true;
-  try{if(this.rv==0){if(await YA.rewarded())this.doRevive();else UI.toast('Ad not completed — no revive')}
+  try{if(this.rv==0){if(await Platform.rewarded() && this.state==='revive')this.doRevive();else UI.toast('Ad not completed — no revive')}
   else if(!this.cf){this.cf=true;$('bRev').textContent=`CONFIRM: spend ${this.rcost} 💎`}
   else if(Save.spend('gems',this.rcost))this.doRevive();else UI.toast('Not enough NEON GEMS')}finally{this.busy=false}},
  doRevive(){this.rv++;this.cf=false;ObstacleManager.act.slice().forEach(o=>{if(o.z>-60)ObstacleManager.kill(o)});const P=PlayerController;P.lane=0;P.x=0;P.y=0;P.vy=0;P.sl=0;P.crash=0;P.z=0;P.ct=null;P.dx=0;P.sT=0;P.aT=0;P.st='RUN';P.vx=0;P.ride=null;P.grounded=true;P.jb=0;P.cy=0;this.grace=2.5;this.sp=this.speed*.6;Input.q.length=0;this.state='play';UI.show('hud');UI.refresh();FX.emit(0,1,0,0x27e8ff,30,5);Platform.gameStart()},
- endRun(){this.state='over';this.over()},
+ endRun(){if(this.busy||this.state!=='revive')return;this.state='over';this.over()},
  gemUpdate(dt){
   const on = UI.cur === 'premium';
   if (!this.gem && !on) return;
@@ -54,7 +58,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
  collide(){const boost=BonusManager.t.boost>0;for(const o of ObstacleManager.act.slice()){if(!this.sweep(o))continue;
    if(boost&&!o.d.solid){ObstacleManager.kill(o);FX.emit(PlayerController.x,1,0,0xffd23f,22,6);AudioManager.sfx('hit');this.shake=Math.max(this.shake,.22);continue}
    this.hit(o);return}},
- over(){const S=Save.d,nb=this.dist>S.best;S.coins+=this.coins;S.tc+=this.coins;S.runs++;if(nb)S.best=Math.floor(this.dist);this.fold();this.checkAch();Save.save();YA.submit(this.dist,this.coins);
+ over(){const S=Save.d,nb=this.dist>S.best;S.coins+=this.coins;S.tc+=this.coins;S.runs++;if(nb)S.best=Math.floor(this.dist);this.fold();this.checkAch();Save.save();Platform.submit(this.dist,this.coins);
   $('od').textContent=Math.floor(this.dist)+' m';$('oc').textContent='🪙 '+this.coins;$('ob').textContent=S.best+' m';$('onew').textContent=nb?'★ NEW RECORD! ★':'';UI.refresh();UI.show('over')},
  shopRad(){const r=$('stage').getBoundingClientRect();return r.height>20?clamp(2.15*innerHeight/r.height,3.8,13):3.8},
  noteJump(){this.run.jumps++},noteSlide(){this.run.slides++},noteDodge(){this.run.dodged++},
