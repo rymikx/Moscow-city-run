@@ -27,8 +27,44 @@ const setupA=()=>{ObstacleManager.spawn('garage',0,8.6);ObstacleManager.spawn('g
 for(const fps of [60,30,15]){for(const m of MODES){let d=0,r=0,o=0,v=0,n=0;for(let k=0;k<=30;k++){const dl=Math.round(k*fps/60);const x=run(setupA,fps,m,dl,5);n++;if(x.died)d++;else if(x.roof)r++;else o++;v+=x.viol}
  if (v) throw Error('Missed roof collision');
  L('A garage->train  fps '+String(fps).padEnd(2)+' | '+m[0].padEnd(14)+' | '+n+' timings: died '+d+', landed on roof '+r+', alive-elsewhere '+o+' | MISSED COLLISIONS '+v)}}
+// Use only jump input and the actual freight pattern. Both adjacent lanes stay open.
+for(const fps of [30,60]){
+  for(const speed of [16,24,32]){
+    const dt=1/fps;
+    Game.start();
+    Game.speed=Game.sp=speed;
+    Game.runT=(speed-16)/.2;
+    Game.grace=0;
+    ObstacleManager.nextZ=-999;
+    const drops=[];
+    const c={
+      f:-speed*.55,sh:[0,-1,1],speed,
+      put(k,l,z){
+        if(l!==0)throw Error('Freight path must leave adjacent lanes free');
+        ObstacleManager.spawn(k,0,z-OB[k].len/2,false);
+        return z-OB[k].len;
+      },
+      top(l,y,z){drops.push(z)}
+    };
+    PATTERNS.find(p=>p.id==='freight').make(c);
+    if(drops.length!==3)throw Error('Missing freight rewards');
+    const visited=[];
+    Input.q.push('U');
+    for(let i=0;i<fps*3;i++){
+      Game.update(dt);
+      if(Game.state!=='play')throw Error('Freight crash at '+speed+' m/s '+fps+' fps, roofs: '+visited);
+      if(P.ride&&P.ride.k!==visited.at(-1)){
+        visited.push(P.ride.k);
+        if(visited.length<3)Input.q.push('U');
+      }
+    }
+    if(visited.join()!=='crate,garage,train'||!P.grounded||P.y!==0)
+      throw Error('Freight route incomplete at '+speed+' m/s '+fps+' fps: '+visited);
+    L('Freight jumps and descent OK: '+speed+' m/s '+fps+' fps');
+  }
+}
 // B) thin / solid obstacle ahead, player simply runs into it at low FPS
-const OBS=['barr','duck','gate','cont','garage','train'];
+const OBS=Object.keys(OBSTACLES);
 for(const fps of [60,20,10]){for(const m of MODES.slice(0,2)){const res=OBS.map(k=>{const x=run(()=>ObstacleManager.spawn(k,0,-25),fps,m,-1,3);if (!x.died || x.viol) throw Error('Missed obstacle: '+k);return k+':'+(x.died?'dies':'PASSED')+(x.viol?'(missed '+x.viol+')':'')});L('B run into obstacle  fps '+String(fps).padEnd(2)+' | '+m[0].padEnd(14)+' | '+res.join('  '))}}
 };`;
 w.eval(code + test);

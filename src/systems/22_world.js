@@ -1,10 +1,10 @@
 
 /* ================= WORLD ================= */
 const WorldGenerator={segs:[],
- init(){const dk=M(0x252a40),trM=M(0xffffff,{map:trackTex,roughness:.85}),grM=M(0x2b2547,{roughness:.95}),trG=new THREE.PlaneGeometry(8.8,40),grG=new THREE.PlaneGeometry(200,40);
+ init(){const dk=M(0x252a40),grM=M(0x2b2547,{roughness:.95}),trG=new THREE.PlaneGeometry(8.8,40),grG=new THREE.PlaneGeometry(200,40);
   const neon=[B(0x27e8ff),B(0xff3d9a)],lamp=B(0xffe2a0);
   for(let i=0;i<7;i++){const g=new THREE.Group(),s={g,b:[],bb:[],rf:[],lm:[],tt:[]};
-   const tr=new THREE.Mesh(trG,trM);tr.rotation.x=-Math.PI/2;tr.receiveShadow=true;g.add(tr);s.tr=tr;
+   const tr=new THREE.Mesh(trG,ROAD[0]);tr.rotation.x=-Math.PI/2;tr.receiveShadow=true;g.add(tr);s.tr=tr;
    const gr=new THREE.Mesh(grG,grM.clone());gr.material.map=pavT;gr.rotation.x=-Math.PI/2;gr.position.y=-.06;gr.receiveShadow=true;g.add(gr);s.gr=gr;
    [-1,1].forEach(sd=>mesh(boxG,curbM,g,sd*4.6,.08,0,.5,.16,40,false));
    s.street=Square.lights();
