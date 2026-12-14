@@ -25,6 +25,17 @@ if (Save.d.gems !== initialGems + 1 || Game.runGems !== 1) throw Error('Crystal 
 BonusManager.spawn(2,0,-2);
 BonusManager.update(.1,5);
 if (!BonusManager.shield) throw Error('Missed shield at high speed');
+for (const bonus of BONUS) {
+  Game.start();
+  ObstacleManager.nextZ = -10000;
+  BonusManager.give(BONUS.indexOf(bonus), P.g.position);
+  Game.togglePause();
+  Game.update(5);
+  if (BonusManager.t[bonus.key] !== bonus.dur) throw Error('Paused timer changed');
+  Game.togglePause();
+  for (let frame=0; frame<=bonus.dur*60; frame++) Game.update(1/60);
+  if (BonusManager.t[bonus.key] !== 0) throw Error('Bonus did not expire: '+bonus.key);
+}
 // --- PAUSE
 Game.start();Game.grace=1e9;for(let i=0;i<200;i++){Game.update(.016);Game.grace=1e9}const before=snap();Game.togglePause();
 for(let i=0;i<625;i++)Game.update(.016); // ~10s paused

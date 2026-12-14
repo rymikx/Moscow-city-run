@@ -26,6 +26,13 @@ const assert = require('node:assert/strict');
       await shot('menu');
       for (const id of ['bShop','bGems','bAch','bRank','bSet']) {
         await click(id);
+        if (id === 'bSet') {
+          await page.selectOption('#quality','low');
+          assert.equal(await page.evaluate(() => renderer.shadowMap.enabled),false);
+          await page.selectOption('#quality','high');
+          assert.equal(await page.evaluate(() => renderer.shadowMap.enabled),true);
+          await page.selectOption('#quality','auto');
+        }
         if(id==='bGems') assert.equal(await page.locator('#packList button:enabled').count(),0);
         await page.locator('.scr.on [data-back]').click();
         await page.locator('#menu.on').waitFor();
@@ -74,6 +81,24 @@ const assert = require('node:assert/strict');
       await page.keyboard.press('Escape');
       await click('bPHome');
       await page.locator('#menu.on').waitFor();
+      await click('bPlay');
+      await page.evaluate(() => {
+        ObstacleManager.reset();
+        ObstacleManager.spawn('train',0,-2);
+        Game.update(.016);
+      });
+      await page.locator('#revive.on').waitFor();
+      assert.equal(await page.locator('#bRev').isDisabled(), true);
+      await click('bEnd');
+      await page.locator('#over.on').waitFor();
+      await page.evaluate(() => Game.endRun());
+      assert.equal(await page.evaluate(() => Save.d.runs),1);
+      await click('bHome');
+      await click('bTasks');
+      await page.locator('[data-rewards="gifts"]').click();
+      await page.locator('.rewardRow button').first().click();
+      assert.equal(await page.evaluate(() => Save.d.owned.includes(1)),true);
+      assert.equal(await page.locator('.rewardRow button').first().isDisabled(),true);
       assert.deepEqual(errors,[]);
       console.log(width,height,'OK');
       await context.close();

@@ -5,7 +5,7 @@ function newDay(day) {
 
 function defaultProgress() {
   return {
-    today: newDay(''), claimed: [], upgrades: {mag:0, boost:0, shield:0, dbl:0},
+    quality: 'auto', today: newDay(''), claimed: [], upgrades: {mag:0, boost:0, shield:0, dbl:0},
     v: 2, places: [], solved: [], coins: 0, gems: 0, best: 0, owned: [0], sel: 0, ach: {},
     tc: 0, tb: 0, runs: 0, mv: .5, sv: .8, mute: false, lang: '',
     tok: [], daily: '', streak: 0, fx: [], fxSel: '',
@@ -30,6 +30,7 @@ function normalizeProgress(raw) {
     if (Number.isFinite(raw[key])) data[key] = clamp(raw[key], 0, 1);
   }
   data.mute = raw.mute === true;
+  if (['auto', 'low', 'high'].includes(raw.quality)) data.quality = raw.quality;
   if (['en', 'ru', 'tr'].includes(raw.lang)) data.lang = raw.lang;
   for (const [target, source] of [[data.st, raw.st], [data.st.b, raw.st?.b]]) {
     for (const key of Object.keys(target)) {

@@ -28,7 +28,7 @@ const UI={cur:'menu',toastT:0,
  achs(){const li=LI(),ord={c:0,r:1,e:2,l:3},L=[...AC2].sort((a,b)=>(!!Save.d.ach[a.id]-!!Save.d.ach[b.id])||ord[a.r]-ord[b.r]);
   $('achBox').innerHTML=L.map(a=>{const d=!!Save.d.ach[a.id],cur=Math.min(a.n,Math.floor(AV[a.m]())),pc=Math.round(cur/a.n*100);
    return `<div class="ac${d?' d':''}" style="border-left:4px solid ${RC[a.r]}"><div class="ah"><b>${a.t[li]}</b><em style="background:${RC[a.r]}">${RAN[a.r][li]}</em></div><small>${DT[a.m][li].replace('{n}',a.n)}</small><div class="pb"><i style="width:${d?100:pc}%"></i></div><div class="pr"><span>${d?(li==1?'✔ ПОЛУЧЕНО':li==2?'✔ ALINDI':'✔ CLAIMED'):cur+' / '+a.n}</span><span>${rwText(a,li)}</span></div></div>`}).join('')},
- sets(){$('sM').value=Save.d.mv;$('sS').value=Save.d.sv;$('sMute').checked=Save.d.mute;const li=LI(),f=$('sFx');f.innerHTML='<option value="">'+tr('Default')+'</option>'+Save.d.fx.map(k=>`<option value="${k}">${FXN[k][li]}</option>`).join('');f.value=Save.d.fx.includes(Save.d.fxSel)?Save.d.fxSel:''},
+ sets(){$('quality').value=Save.d.quality;$('sM').value=Save.d.mv;$('sS').value=Save.d.sv;$('sMute').checked=Save.d.mute;const li=LI(),f=$('sFx');f.innerHTML='<option value="">'+tr('Default')+'</option>'+Save.d.fx.map(k=>`<option value="${k}">${FXN[k][li]}</option>`).join('');f.value=Save.d.fx.includes(Save.d.fxSel)?Save.d.fxSel:''},
  achPop(a){(this.aq=this.aq||[]).push(a);if(!this.ab)this.achNext()},
  achNext(){const a=(this.aq||[]).shift(),e=$('atoast');if(!a){this.ab=false;e.style.display='none';return}this.ab=true;const li=LI();e.style.setProperty('--c',RC[a.r]);
   e.innerHTML=`<div style="color:${RC[a.r]};font-size:12px">🏆 ${RAN[a.r][li]}</div><b>${a.t[li]}</b><small>${rwText(a,li)}</small>`;e.style.display='block';AudioManager.sfx('bonus');setTimeout(()=>this.achNext(),2800)},
@@ -37,6 +37,11 @@ const UI={cur:'menu',toastT:0,
   on('bPlay',()=>Game.start());on('bRetry',()=>Game.start());on('bShop',()=>{this.prev=Save.d.sel;this.shop();this.show('shop')});on('bSet',()=>{this.sets();this.show('settings')});
   on('bHome',()=>Game.home());on('bPHome',()=>Game.home());on('bResume',()=>Game.togglePause());on('bPause',()=>Game.togglePause());
   document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{Save.save();this.refresh();PlayerController.apply(Save.d.sel);PlayerController.g.rotation.y=0;if(Game.state=='revive')Game.showRevive();else this.show(this.from&&this.from!=this.cur?this.from:'menu')});
+  $('quality').onchange = event => {
+    Save.d.quality = event.target.value;
+    applyGraphics();
+    Save.save();
+  };
   $('sM').oninput=e=>{Save.d.mv=+e.target.value;AudioManager.vol()};$('sS').oninput=e=>{Save.d.sv=+e.target.value;AudioManager.vol()};$('sMute').onchange=e=>{Save.d.mute=e.target.checked;AudioManager.vol();Save.save()};
   on('bRev',()=>Game.revive());on('bEnd',()=>Game.endRun());on('bShopG',()=>{this.prem();this.show('premium')});on('bGems',()=>{this.prem();this.show('premium')});on('bRank',()=>{this.show('board');Platform.board('top')});on('bAch',()=>{this.achs();this.show('ach')});on('lbTop',()=>Platform.board('top'));on('lbMe',()=>Platform.board('me'));
   let lx=null;addEventListener('pointerdown',e=>lx=e.clientX);addEventListener('pointermove',e=>{if(lx!=null&&e.buttons&&this.cur=='shop'&&!e.target.closest('.panel,.sbody'))PlayerController.g.rotation.y+=(e.clientX-lx)*.012;lx=e.clientX});addEventListener('pointerup',()=>lx=null);

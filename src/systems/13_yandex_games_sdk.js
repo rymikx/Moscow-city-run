@@ -25,9 +25,9 @@ const YA={sdk:null,player:null,pay:null,auth:false,catalog:[],
  rewarded(){return new Promise(res=>{if(!this.sdk)return res(false);let ok=false;try{this.sdk.adv.showRewardedVideo({callbacks:{onOpen:()=>{AudioManager.ctx&&AudioManager.ctx.suspend()},onRewarded:()=>{ok=true},onClose:()=>{AudioManager.ctx&&AudioManager.ctx.resume();res(ok)},onError:()=>res(false)}})}catch(e){res(false)}})},
  async submit(d,c){if(!this.sdk||!this.auth)return;try{await this.sdk.leaderboards.setScore('distance',Math.floor(d),String(c))}catch(e){}},
  async buy(id){if(!this.pay || !this.catalog.some(item => item.id === id)) return;
-  try{const p=await this.pay.purchase({id,developerPayload:'ndcr'});await this.grant(p);UI.toast('+'+(CFG.packs[id]||0)+' 💎')}catch(e){UI.toast('Purchase cancelled or failed')}},
- async grant(p){const t=p.purchaseToken,D=Save.d;if(!Object.hasOwn(CFG.packs,p.productID) || !t) return;if(!D.tok.includes(t)){D.gems+=CFG.packs[p.productID];D.tok.push(t);if(!Save.save()){D.tok.pop();D.gems-=CFG.packs[p.productID];throw Error('Storage unavailable')}}
-  try{await this.pay.consumePurchase(t)}catch(e){}Game.gp=1;UI.refresh()},
+  try{const p=await this.pay.purchase({id,developerPayload:'ndcr'});if(await this.grant(p))UI.toast('+'+(CFG.packs[id]||0)+' 💎')}catch(e){UI.toast('Purchase cancelled or failed')}},
+ async grant(p){const t=p.purchaseToken,D=Save.d;if(!Object.hasOwn(CFG.packs,p.productID) || !t) return;const fresh=!D.tok.includes(t);if(fresh){D.gems+=CFG.packs[p.productID];D.tok.push(t);if(!Save.save()){D.tok.pop();D.gems-=CFG.packs[p.productID];throw Error('Storage unavailable')}}
+  try{await this.pay.consumePurchase(t)}catch(e){}Game.gp=1;UI.refresh();return fresh},
  async recover(){const l=await this.pay.getPurchases();for(const p of l)await this.grant(p)},
  async board(mode){const b=$('lbBox');$('lbTop').classList.toggle('on',mode=='top');$('lbMe').classList.toggle('on',mode=='me');
   if(!this.sdk){b.innerHTML='<p>The global leaderboard is available when the game runs on Yandex Games.</p>';return}

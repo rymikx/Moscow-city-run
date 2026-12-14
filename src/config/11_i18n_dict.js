@@ -50,3 +50,10 @@ Object.assign(DICT, {
   'Claim': ['Забрать','Al'],
   'Open': ['Открыть','Aç']
 });
+
+Object.assign(DICT, {
+  'Graphics': ['Графика','Grafik'],
+  'Adaptive': ['Авто','Otomatik'],
+  'Battery saver': ['Экономия','Tasarruf'],
+  'High': ['Высокая','Yüksek']
+});
