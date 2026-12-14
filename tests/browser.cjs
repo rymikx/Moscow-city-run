@@ -30,6 +30,27 @@ const assert = require('node:assert/strict');
         await page.locator('.scr.on [data-back]').click();
         await page.locator('#menu.on').waitFor();
       }
+      await click('bGuide');
+      await page.locator('#placeList button').first().click();
+      await page.locator('#answers button').nth(1).click();
+      assert.equal(await page.locator('#bGems b').textContent(), '1');
+      await shot('guide');
+      if (width === 1280) {
+        for (let i=1; i<7; i++) {
+          await click('guideBack');
+          await page.locator('#placeList button').nth(i).click();
+          await page.locator('#placeDetail').waitFor();
+          assert.ok(await page.locator('#placeTitle').textContent());
+        }
+      }
+      await click('guideBack');
+      await click('guideBack');
+      await page.reload();
+      await click('bGuide');
+      await page.locator('#placeList button').first().click();
+      assert.equal(await page.locator('#answers button:enabled').count(),0);
+      await click('guideBack');
+      await click('guideBack');
       await click('bPlay');
       await page.locator('#hud.on').waitFor();
       await page.keyboard.press('ArrowLeft');

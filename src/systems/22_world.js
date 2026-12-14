@@ -34,5 +34,15 @@ const WorldGenerator={segs:[],
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,R(-14,14));b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
   s.br.visible=Math.random()<(Z.bridge||0);s.br.position.z=R(-8,8);s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},
  animate(dt){for(const s of this.segs)for(const o of s.lm)if(o.userData.anim)o.userData.anim(dt)},
- update(mv){for(const s of this.segs){s.g.position.z+=mv;if(s.g.position.z>60){s.g.position.z-=280;this.reroll(s)}}}};
+ update(mv){for(const s of this.segs){const before = s.g.position.z;
+   s.g.position.z += mv;
+   if (Game.state === 'play' && before <= 3 && s.g.position.z >= -3) {
+     for (const model of s.lm) {
+       const offset = model.position.z;
+       if (before + offset < 0 && s.g.position.z + offset >= 0) {
+         Bus.emit('landmark', model.userData.placeId);
+       }
+     }
+   }
+   if(s.g.position.z>60){s.g.position.z-=280;this.reroll(s)}}}};
 

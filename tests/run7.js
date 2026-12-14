@@ -23,6 +23,9 @@ const test=`window.__t=async()=>{const L=__log;
  L('landmarks placed: '+Object.keys(placed).length+' distinct -> '+Object.entries(placed).map(([k,v])=>k+':'+v).join(' '));
  ZONES.forEach((Z,i)=>L('zone '+i+' patterns: '+Object.entries(cnt[i]||{}).map(([k,v])=>k+':'+v).join(' ')));
  L('LM instances: '+Object.entries(LMC).map(([k,v])=>k+':'+v.length).join(' '));
+ if (Save.d.places.length !== PLACES.length || new Set(Explore.found).size !== PLACES.length) {
+   throw Error('Collection did not match the route');
+ }
  if (Object.keys(zv).length !== ZONES.length || Game.state !== 'play') throw Error('Incomplete route');
 };`;
 w.eval(code + test);

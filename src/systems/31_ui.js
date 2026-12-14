@@ -1,6 +1,12 @@
 /* ================= UI ================= */
-const UI={toastT:0,
- show(n){if(n!=this.cur)this.from=this.cur;this.cur=n;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==n))},
+const UI={cur:'menu',toastT:0,
+ show(n){
+  if (n !== this.cur) {
+    this.from = this.cur;
+    $('toast').style.display = 'none';
+    clearTimeout(this.toastT);
+  }
+  this.cur=n;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==n))},
  refresh(){$('mc').textContent=Save.d.coins;$('mb').textContent=Save.d.best;$('sc').textContent=Save.d.coins;document.querySelectorAll('.gv').forEach(e=>e.textContent=Save.d.gems)},
  toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(this.toastT);this.toastT=setTimeout(()=>e.style.display='none',2600)},
  hud(){const d=Math.floor(Game.dist);if(d!==this._d){this._d=d;$('hd').textContent=d}

@@ -19,6 +19,7 @@ def build(yandex):
     code = "\n".join(read(name) for name in modules)
     artwork = base64.b64encode((ROOT / "assets/moscow-sunset.png").read_bytes()).decode("ascii")
     css = read("css/main.css") + read("css/metro.css").replace("{{COVER}}", artwork)
+    css += read("css/guide.css")
     library = read("vendor/three/three.min.js")
     license_text = read("vendor/three/LICENSE")
     html = (read("index.template.html")

@@ -12,6 +12,19 @@ w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;w.requestAnimationFrame=
 w.__log=m=>console.log(m);
 const test=`window.__t=async()=>{const L=__log,P=PlayerController,out=[];
 const snap=()=>JSON.stringify({d:+Game.dist.toFixed(3),sp:+Game.sp.toFixed(3),x:+P.x.toFixed(3),nz:+ObstacleManager.nextZ.toFixed(3),seg:WorldGenerator.segs.map(s=>+s.g.position.z.toFixed(2)),ob:ObstacleManager.act.map(o=>+o.z.toFixed(2)),bt:BonusManager.t,co:CoinManager.act.length});
+Game.start();
+CoinManager.spawn(0,.9,-2);
+CoinManager.update(.1,5);
+if (Game.coins !== 1) throw Error('Missed coin at high speed');
+CoinManager.sequence = 54;
+const initialGems = Save.d.gems;
+CoinManager.spawn(0,.9,-2);
+CoinManager.update(.1,5);
+CoinManager.update(.1,5);
+if (Save.d.gems !== initialGems + 1 || Game.runGems !== 1) throw Error('Crystal collection failed');
+BonusManager.spawn(2,0,-2);
+BonusManager.update(.1,5);
+if (!BonusManager.shield) throw Error('Missed shield at high speed');
 // --- PAUSE
 Game.start();Game.grace=1e9;for(let i=0;i<200;i++){Game.update(.016);Game.grace=1e9}const before=snap();Game.togglePause();
 for(let i=0;i<625;i++)Game.update(.016); // ~10s paused

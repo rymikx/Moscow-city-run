@@ -12,7 +12,7 @@ const localStorage = {
   }
 };
 const context = vm.createContext({
-  localStorage, console, clearTimeout, setTimeout,
+  localStorage, console, clearTimeout, setTimeout, placeById: new Map([['hist', {}]]),
   SKINS: Array(24).fill({}), FXN: {gd: []}, ZONES: Array(7),
   clamp: (v, min, max) => Math.min(max, Math.max(min, v))
 });

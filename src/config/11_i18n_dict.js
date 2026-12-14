@@ -20,3 +20,17 @@ Object.assign(DICT, {
   'Progress could not be saved on this device.': ['Не удалось сохранить прогресс на устройстве.', 'İlerleme bu cihaza kaydedilemedi.'],
   'Cloud save unavailable': ['Облачное сохранение недоступно', 'Bulut kaydı kullanılamıyor']
 });
+
+Object.assign(DICT, {
+  'Explore Moscow': ['Исследуй Москву', 'Moskova’yı keşfet'],
+  'My collection': ['Моя коллекция', 'Koleksiyonum'],
+  'New landmark': ['Новая достопримечательность', 'Yeni keşif'],
+  'Fact of the day': ['Факт дня', 'Günün bilgisi'],
+  'Did you know?': ['Знаешь ли ты?', 'Biliyor muydun?'],
+  'Run past a landmark to collect its card.': ['Пробеги мимо достопримечательности, чтобы получить карточку.', 'Kart almak için bir simge yapının yanından geç.'],
+  'Source': ['Источник', 'Kaynak'],
+  'Reward collected': ['Награда получена', 'Ödül alındı'],
+  'First correct answer': ['За первый верный ответ', 'İlk doğru cevap'],
+  'Correct!': ['Верно!', 'Doğru!'],
+  'Try again': ['Попробуй ещё раз', 'Tekrar dene']
+});

@@ -29,10 +29,12 @@
  "src/systems/27_neon_gems_3d_crystal.js",
  "src/systems/28_bonuses.js",
  "src/config/30_achievements.js",
+ "src/content/places.js",
  "src/systems/save.js",
  "src/systems/31_ui.js",
  "src/systems/32_game_manager.js",
  "src/systems/33_ambient.js",
+ "src/systems/explore.js",
  "src/systems/34_subscriptions.js",
  "src/systems/35_main_loop.js"
 ]

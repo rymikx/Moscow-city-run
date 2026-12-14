@@ -2,15 +2,20 @@
 const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0},cc:0,state:'menu',menuT:1,speed:16,sp:0,dist:0,coins:0,runT:0,shake:0,grace:0,deadT:0,achT:0,prevBoost:0,
  _mp:new THREE.Vector3(),_ml:new THREE.Vector3(),_pp:new THREE.Vector3(),_pl:new THREE.Vector3(),_l:new THREE.Vector3(),
  init(){PlayerController.build();PlayerController.apply(Save.d.sel);WorldGenerator.init();ObstacleManager.init();CoinManager.init();BonusManager.init();FX.init();Ambient.init();UI.init();Input.init();this.daily()},
- clearAll(){this.zi=-1;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s));ObstacleManager.reset();CoinManager.clear();BonusManager.reset();PlayerController.reset()},
+ clearAll(){this.zi=-1;WorldGenerator.segs.forEach((s, i) => {
+    s.g.position.z = 40 - i * 40;
+    WorldGenerator.reroll(s);
+  });ObstacleManager.reset();CoinManager.clear();BonusManager.reset();PlayerController.reset()},
  start(){
   this.menuT = 0;
+  Explore.found = [];
+  this.runGems = 0;
   this.sp = 0;
   this.shake = 0;
   $('toast').style.display = 'none';
   AudioManager.init();this.dist=0;this.clearAll();this.run={jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0};this.cc=0;this.rv=0;this.prevBoost=0;this.hit1=false;this.cf=false;Input.q.length=0;this.dist=0;this.coins=0;this.speed=16;this.runT=0;this.grace=0;this.achT=0;this.state='play';UI._d=UI._c=null;UI.show('hud');UI.hud();Platform.gameStart()},
  home(){this.dist=0;this.clearAll();this.state='menu';UI.refresh();UI.show('menu');Platform.gameStop()},
- daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>{if (this.state==='menu') UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`)},800);UI.refresh()},
+ daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>{if (UI.cur==='menu') UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`)},800);UI.refresh()},
  buySkin(i){if(!Number.isInteger(i)||!SKINS[i])return;const S=SKINS[i],D=Save.d;if(D.owned.includes(i)){D.sel=i;PlayerController.apply(i);Save.save();UI.shop();return}
   if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(D[k] < S.p[1]){UI.toast(k=='gems'?'Not enough NEON GEMS — open the GEMS shop':'Not enough coins');return}
   if (!Save.spend(k, S.p[1], i)) {
@@ -64,7 +69,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
    if(boost&&!o.d.solid){ObstacleManager.kill(o);FX.emit(PlayerController.x,1,0,0xffd23f,22,6);AudioManager.sfx('hit');this.shake=Math.max(this.shake,.22);continue}
    this.hit(o);return}},
  over(){const S=Save.d,nb=this.dist>S.best;S.coins+=this.coins;S.tc+=this.coins;S.runs++;if(nb)S.best=Math.floor(this.dist);this.fold();this.checkAch();Save.save();Platform.submit(this.dist,this.coins);
-  $('od').textContent=Math.floor(this.dist)+' m';$('oc').textContent='🪙 '+this.coins;$('ob').textContent=S.best+' m';$('onew').textContent=nb?'★ NEW RECORD! ★':'';UI.refresh();UI.show('over')},
+  $('runGems').textContent=this.runGems;$('od').textContent=Math.floor(this.dist)+' m';$('oc').textContent='🪙 '+this.coins;$('ob').textContent=S.best+' m';$('onew').textContent=nb?'★ NEW RECORD! ★':'';UI.refresh();$('bFound').hidden = !Explore.found.length;UI.show('over')},
  shopRad(){const r=$('stage').getBoundingClientRect();return r.height>20?clamp(2.15*innerHeight/r.height,3.8,13):3.8},
  noteJump(){this.run.jumps++},noteSlide(){this.run.slides++},noteDodge(){this.run.dodged++},
  noteLand(o){this.run.lands++;this.cc++;this.run.chain=this.cc;this.run.maxChain=Math.max(this.run.maxChain,this.cc);FX.emit(PlayerController.x,PlayerController.y+.1,PlayerController.z||0,0xffffff,5,2)},

@@ -13,6 +13,7 @@
   <h1 class="wordmark" aria-label="Moscow City Run"><span>Moscow</span><strong>City Run</strong></h1>
   <div class="record"><span>Best</span> <b id="mb">0</b> m</div>
   <button class="btn big" id="bPlay">PLAY</button>
+  <button class="btn" id="bGuide">Explore Moscow</button>
  </div>
  <nav class="dock">
   <button id="bShop">SKINS</button>
@@ -22,13 +23,14 @@
  <div class="hint">Lanes: ← → · Jump: ↑ / Space · Slide: ↓ · Swipe on mobile</div>
 </div>
 <div id="hud" class="scr">
- <div class="top"><div class="chip"><b id="hd">0</b> m</div><div class="chip"><i class="coin"></i> <b id="hc">0</b></div><button class="ib" id="bPause">❚❚</button></div>
+ <div class="top"><div class="chip"><b id="hd">0</b> m</div><div class="chip"><i class="coin"></i> <b id="hc">0</b></div><div class="chip"><i class="gi"></i><b class="gv">0</b></div><button class="ib" id="bPause">❚❚</button></div>
  <div id="bon"><div class="bc" id="b0">🧲<u></u></div><div class="bc" id="b1">⚡<u></u></div><div class="bc" id="b2">🛡️<u></u></div><div class="bc" id="b3">×2<u></u></div></div>
 </div>
 <div id="pause" class="scr dim"><div class="panel"><h2>PAUSE</h2><button class="btn big" id="bResume">RESUME</button><button class="btn" id="bPHome">HOME</button></div></div>
 <div id="over" class="scr dim"><div class="panel"><h2>CRASH!</h2>
- <div class="stat"><span>Distance</span><b id="od"></b></div><div class="stat"><span>Coins</span><b id="oc"></b></div><div class="stat"><span>Best</span><b id="ob"></b></div>
+ <div class="stat"><span>Distance</span><b id="od"></b></div><div class="stat"><span>Coins</span><b id="oc"></b></div><div class="stat"><span>NEON GEMS</span><b id="runGems"></b></div><div class="stat"><span>Best</span><b id="ob"></b></div>
  <div id="onew" style="color:var(--yl)"></div>
+ <button class="btn s" id="bFound" hidden>My collection</button>
  <button class="btn big" id="bRetry">RETRY</button><button class="btn" id="bHome">HOME</button></div></div>
 <div id="shop" class="scr"><div class="shopwin">
  <div class="stage" id="stage"><div class="stinfo"><b id="sn">-</b><em id="sr"></em></div><div class="chips"><div class="chip">🪙 <b id="sc">0</b></div><div class="chip"><i class="gi"></i> <b class="gv">0</b></div></div></div>
@@ -46,6 +48,28 @@
 <div id="premium" class="scr dim"><div class="panel"><h2 class="plaque">NEON GEMS</h2><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><div id="shopList2" style="display:none"></div><div id="packList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%"></div><p id="pnote" class="hint"></p><button class="btn" data-back>BACK</button></div></div>
 <div id="board" class="scr dim"><div class="panel"><h2>LEADERBOARD</h2><div class="row"><button class="tab on" id="lbTop">Global</button><button class="tab" id="lbMe">My Rank</button></div><div id="lbBox"></div><p class="hint">Ranked by best distance in one run. Shows up to 20 top entries (SDK limit).</p><button class="btn" data-back>BACK</button></div></div>
 <div id="ach" class="scr dim"><div class="panel"><h2>ACHIEVEMENTS</h2><div id="achBox"></div><button class="btn" data-back>BACK</button></div></div>
+<div id="guide" class="scr">
+ <section id="guidePanel" class="panel">
+  <button id="guideBack">← <span>BACK</span></button>
+  <div id="placeIndex">
+   <h2 id="guideTitle"></h2>
+   <button id="guideMode" class="btn s"></button><b id="guideProgress"></b>
+   <p id="dailyFact"></p>
+   <div id="placeList"></div>
+  </div>
+  <article id="placeDetail" hidden>
+   <h2 id="placeTitle"></h2>
+   <canvas id="landmarkView"></canvas>
+   <p id="placeText"></p>
+   <h3>Did you know?</h3>
+   <p id="placeFact"></p>
+   <small id="placeSource"></small>
+   <h3 id="question"></h3>
+   <p id="answerResult" aria-live="polite"></p>
+   <div id="answers"></div>
+  </article>
+ </section>
+</div>
 <div id="unlock"></div><div id="loc"></div>
 <div id="toast"></div><div id="atoast"></div>
 <script data-engine="three">{{THREE}}</script>

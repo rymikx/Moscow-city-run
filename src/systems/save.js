@@ -1,7 +1,7 @@
 // Keep the original key so upgrades also work with existing installations.
 function defaultProgress() {
   return {
-    v: 2, coins: 0, gems: 0, best: 0, owned: [0], sel: 0, ach: {},
+    v: 2, places: [], solved: [], coins: 0, gems: 0, best: 0, owned: [0], sel: 0, ach: {},
     tc: 0, tb: 0, runs: 0, mv: .5, sv: .8, mute: false, lang: '',
     tok: [], daily: '', streak: 0, fx: [], fxSel: '',
     st: {
@@ -34,6 +34,8 @@ function normalizeProgress(raw) {
   }
   data.st.zn &= (1 << ZONES.length) - 1;
   const unique = values => Array.isArray(values) ? [...new Set(values)] : [];
+  data.places = unique(raw.places).filter(id => placeById.has(id));
+  data.solved = unique(raw.solved).filter(id => placeById.has(id));
   data.tok = unique(raw.tok).filter(token => typeof token === 'string' && token.length);
   data.fx = unique(raw.fx).filter(key => typeof key === 'string' && Object.hasOwn(FXN, key));
   if (data.fx.includes(raw.fxSel)) data.fxSel = raw.fxSel;

@@ -11,8 +11,8 @@ const BonusManager={t:Object.fromEntries(BONUS.map(b=>[b.key,0])),get shield(){r
  rel(i){const g=this.act[i];g.visible=false;this.pool[g.userData.t].push(g);this.act.splice(i,1)},
  reset(){while(this.act.length)this.rel(this.act.length-1);this.t=Object.fromEntries(BONUS.map(b=>[b.key,0]))},
  update(dt,mv){const P=PlayerController,play=Game.state=='play';
-  for(let i=this.act.length-1;i>=0;i--){const g=this.act[i];g.position.z+=mv;g.rotation.y+=dt*3;g.position.y=1.1+Math.sin(performance.now()/300)*.12;
-   if(play&&Math.abs(g.position.z-(P.z||0))<1.1&&Math.abs(g.position.x-P.x)<1.2&&Math.abs(g.position.y-(P.y+.9))<1.5){this.give(g.userData.t,g.position);this.rel(i);continue}
+  for(let i=this.act.length-1;i>=0;i--){const g=this.act[i],before=g.position.z;g.position.z+=mv;g.rotation.y+=dt*3;g.position.y=1.1+Math.sin(performance.now()/300)*.12;
+   if(play&&before<P.z+1.1&&g.position.z>P.z-1.1&&Math.abs(g.position.x-P.x)<1.2&&Math.abs(g.position.y-(P.y+.9))<1.5){this.give(g.userData.t,g.position);this.rel(i);continue}
    if(g.position.z>8)this.rel(i)}
   if(play)for(const k in this.t)if(this.t[k]>0){this.t[k]=Math.max(0,this.t[k]-dt);if(this.t[k]==0&&k=='shield'){FX.emit(P.x,1,0,0x27e8ff,26,5);AudioManager.sfx('slide')}}},
  give(t,p){AudioManager.sfx('bonus');FX.emit(p.x,p.y,p.z,BONUS[t].color,18,4);PlayerController.pulse=.6;Save.d.tb++;
