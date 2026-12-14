@@ -1,6 +1,6 @@
 const SK=(n,r,p,d,jk,sh,pt,sk,hr,sn,gl,hg,bk,o)=>Object.assign({n,r,p,d,jk,sh,pt,sk,hr,sn,gl,hg,bk,tr:gl},o);
 const SKINS=[
-SK('Street Runner','c',['c',0],'Courier with goggles and glowing sneakers.',0x2b6cf0,0xffffff,0x252a3f,0xf2b48c,0x2a1a14,0xffffff,0x27e8ff,'hair','pack'),
+SK('Street Runner','c',['c',0],'City courier in a blue windbreaker with an orange bag.',0x2b6cf0,0xffffff,0x252a3f,0xf2b48c,0x2a1a14,0xffffff,0x27e8ff,'hair','pack'),
 SK('Skate Boy','c',['c',200],'Baggy hoodie, beanie, board on his back.',0xe0a030,0xf4f4f4,0x3b4a6b,0xd9a074,0x2b2b2b,0xff5a3a,0xff8a00,'beanie','board',{w:1.1}),
 SK('Neon Girl','c',['c',400],'Neon jacket and a flowing pink ponytail.',0xff3d9a,0x27e8ff,0x2a1a4a,0xffdbb5,0xff4fd8,0xffffff,0xff3d9a,'ponytail','pack'),
 SK('Cyber Kid','c',['c',700],'Techwear teen with HUD visor and jetpack.',0x3a2f6b,0x27e8ff,0x181a2e,0xf2b48c,0x27e8ff,0x7a3cff,0x27e8ff,'visor','jet'),

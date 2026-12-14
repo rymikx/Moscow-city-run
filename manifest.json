@@ -16,6 +16,7 @@
  "src/systems/14_skins_header.js",
  "src/config/15_skins.js",
  "src/systems/16_skin_builder.js",
+ "src/systems/courier.js",
  "src/systems/17_player.js",
  "src/systems/18_world_assets_base_landmarks.js",
  "src/content/19_landmarks.js",

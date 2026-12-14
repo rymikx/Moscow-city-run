@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+import struct
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -12,11 +13,27 @@ def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
 
+def embed_courier():
+    """Split our fixed single-buffer GLB at build time for synchronous file:// startup."""
+    raw = (ROOT / "assets/courier.glb").read_bytes()
+    magic, version, size, n, kind = struct.unpack_from("<4sIII4s", raw)
+    length, chunk = struct.unpack_from("<I4s", raw, 20+n)
+    if (magic, version, size, kind, chunk, length) != (
+            b"glTF", 2, len(raw), b"JSON", b"BIN\0", len(raw)-28-n):
+        raise ValueError("Invalid courier GLB")
+    model = json.loads(raw[20:20+n])
+    if model["asset"]["generator"] != "Moscow City Run / Courier":
+        raise ValueError("Expected the bundled courier format")
+    binary = base64.b64encode(raw[28+n:]).decode("ascii")
+    return json.dumps([model, binary], separators=(",", ":")).replace("<", "\\u003c")
+
+
 def build(yandex):
     modules = json.loads(read("manifest.json"))
     if len(set(modules)) != len(modules):
         raise ValueError("Duplicate script in manifest")
     code = "\n".join(read(name) for name in modules)
+    code = code.replace("/*@courier*/null", embed_courier())
     artwork = base64.b64encode((ROOT / "assets/moscow-sunset.png").read_bytes()).decode("ascii")
     css = read("css/main.css") + read("css/metro.css").replace("{{COVER}}", artwork)
     css += read("css/guide.css")

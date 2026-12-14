@@ -17,9 +17,18 @@ const PlayerController={g:new THREE.Group(),lane:0,x:0,y:0,vy:0,sl:0,ph:0,crash:
   this.arms=[-1,1].map(s=>{const A=new THREE.Group();A.position.set(s*.31,.46,0);T.add(A);mesh(sphG,mt.jk,A,0,0,0,.1,.1,.1);mesh(cylG,mt.jk,A,0,-.13,0,.075,.3,.075);
    const F=new THREE.Group();F.position.y=-.27;A.add(F);mesh(cylG,mt.jk,F,0,-.11,0,.065,.26,.065);mesh(sphG,mt.sk,F,0,-.26,0,.075,.075,.075);return{A,F}});
   this.shield=new THREE.Mesh(new THREE.SphereGeometry(1.15,20,14),new THREE.MeshBasicMaterial({color:0x27e8ff,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));this.shield.position.y=.9;this.shield.visible=false;this.g.add(this.shield);
+  this.courier=createCourier();
+  this.g.add(this.courier.mesh);
+  this.jet=this.flame.clone();
+  this.jet.position.set(0,1.04,.61);
+  this.g.add(this.jet);
   scene.add(this.g)},
- apply(i){const S=SKINS[i];dress(this,S);FX.pts&&FX.emit(this.x,1,0,S.tr,18,3)},
- reset(){this.lane=0;this.x=0;this.y=0;this.vy=0;this.sl=0;this.crash=0;this.dx=0;this.z=0;this.ct=null;this.sT=0;this.aT=0;this.st='RUN';this.vx=0;this.ride=null;this.grounded=true;this.jb=0;this.cy=0;this.g.position.set(0,0,0)},
+ apply(i){const S=SKINS[i];
+  this.courier.mesh.visible=i===0;
+  this.m.visible=i!==0;
+  if(i!==0)dress(this,S);
+  FX.pts&&FX.emit(this.x,1,0,S.tr,18,3)},
+ reset(){this.lane=0;this.x=0;this.y=0;this.vy=0;this.sl=0;this.crash=0;this.dx=0;this.z=0;this.ct=null;this.sT=0;this.aT=0;this.st='RUN';this.vx=0;this.pulse=0;this.ride=null;this.grounded=true;this.jb=0;this.cy=0;this.g.position.set(0,0,0)},
  get h(){return this.sl>0?.8:1.7},
  step(dt){this.y0=this.y;this.x0=this.x;this.z0=this.z||0;for(const a of Input.q.splice(0)){
    if(a=='L'&&this.lane>-1)this.lane--;else if(a=='R'&&this.lane<1)this.lane++;
@@ -41,6 +50,9 @@ const PlayerController={g:new THREE.Group(),lane:0,x:0,y:0,vy:0,sl:0,ph:0,crash:
   this.sT=lerp(this.sT,this.sl>0&&!dead?1:0,Math.min(1,dt*(dead?30:14)));this.aT=lerp(this.aT,air?1:0,Math.min(1,dt*12));
   if(dead)this.crash=Math.min(1,this.crash+dt*2.2);this.pulse=Math.max(0,this.pulse-dt);
   const sT=this.sT,aT=this.aT,cr=this.crash,pu=this.pulse>0?1:0;
+  const courier=this.courier.mesh.visible;
+  if(courier)this.courier.update(this,dt,UI.cur==='shop'||Game.state==='menu');
+  else {
   this.legs.forEach((l,i)=>{const a=ph+i*Math.PI;let lr=Math.sin(a)*.95,kr=-(.5+.5*Math.sin(a-1.3))*1.25;
    lr=lerp(lr,i?.7:-.4,aT);kr=lerp(kr,i?-.9:-.5,aT);lr=lerp(lr,.15,sT);kr=lerp(kr,0,sT);if(cr>0){lr=lerp(lr,(this.ct?1:-1)*(.35+.25*Math.sin(ph*2+i)),cr);kr=lerp(kr,-.3,cr)}
    l.L.rotation.x=lr;l.K.rotation.x=kr});
@@ -51,7 +63,12 @@ const PlayerController={g:new THREE.Group(),lane:0,x:0,y:0,vy:0,sl:0,ph:0,crash:
   m.rotation.x=Math.min(1.5,sT*1.2+(ct=='back'?ce*1.45:ct=='tumble'?ce*1.5:ct=='side'?0:-cr*1.4));m.rotation.z=-this.dx*.1+(ct=='side'?cd*ce*1.45:0);m.rotation.y=-this.dx*.15+(ct=='tumble'?ce*.7*cd:0);
   m.position.y+=(ct=='tumble'?Math.sin(cr*Math.PI)*1.1:ct=='back'?Math.sin(cr*Math.PI)*.25:0)+ce*(ct=='fwd'?.34:.38);
   this.T.rotation.x=lerp(-.22-aT*.08-(this.lean||0),.1,sT);this.H.rotation.x=-(this.T.rotation.x+m.rotation.x)*.8;
-  const b=BonusManager.t.boost>0;this.flame.visible=b;if(b)this.flame.scale.set(1,1+Math.random()*.5,1);
+  this.anim&&this.anim.forEach(f=>f(ph,dt));
+  }
+  const b=BonusManager.t.boost>0;
+  this.flame.visible=b&&!courier;
+  this.jet.visible=b&&courier;
+  if(b)(courier?this.jet:this.flame).scale.set(1,1+Math.random()*.5,1);
   const sr=BonusManager.t.shield,tn=performance.now();this.shield.visible=sr>0&&(sr>2.5||Math.sin(tn/70)>-.2);this.shield.scale.setScalar(1+Math.sin(tn/260)*.04);this.shield.material.opacity=sr>2.5?.22:.1+Math.abs(Math.sin(tn/90))*.2;this.shield.rotation.y+=dt*2;
-  this.anim&&this.anim.forEach(f=>f(ph,dt));if(Game.state=='play'){const S=SKINS[Save.d.sel];const fxs=Save.d.fxSel,col=fxs=='rb'?new THREE.Color().setHSL(performance.now()/700%1,1,.6).getHex():fxs=='gd'?0xffd23f:fxs=='ic'?0x9fe8ff:S.tr;FX.emit(this.x,.2+this.y,(this.z||0)+.5,col,1+(RK[S.r]>1?1:0),.4)}if(dead){const k=this.ct=='tumble'?5:this.ct=='back'?1.6:0;this.z=(this.z||0)+dt*k*(1-cr)}this.g.position.set(this.x,this.y,this.z||0)}};
+  if(Game.state=='play'){const S=SKINS[Save.d.sel];const fxs=Save.d.fxSel,col=fxs=='rb'?new THREE.Color().setHSL(performance.now()/700%1,1,.6).getHex():fxs=='gd'?0xffd23f:fxs=='ic'?0x9fe8ff:S.tr;FX.emit(this.x,.2+this.y,(this.z||0)+.5,col,1+(RK[S.r]>1?1:0),.4)}if(dead){const k=this.ct=='tumble'?5:this.ct=='back'?1.6:0;this.z=(this.z||0)+dt*k*(1-cr)}this.g.position.set(this.x,this.y,this.z||0)}};
 

@@ -8,6 +8,10 @@
 
 Команда `python build.py --yandex` создаёт `dist/yandex.zip` для проверки SDK в черновике Яндекс Игр. Авторизация, облако, реклама и платежи требуют проверки на площадке.
 
+## Курьер
+
+Готовая модель находится в [assets/courier.glb](assets/courier.glb). После изменений в [tools/courier](tools/courier) выполни из корня проекта `python tools/courier/build.py`, затем `python build.py`. Для генерации нужна только стандартная библиотека Python.
+
 ## Проверки
 
 Сначала собери локальную версию. В каталоге `tests` выполни `npm install --ignore-scripts`, затем `npm test`. Симуляция использует jsdom и проверяет логику без GPU. Для проверки экранов в установленном Chrome запусти `npm run browser`. Переменная SHOTS задаёт каталог для скриншотов.
