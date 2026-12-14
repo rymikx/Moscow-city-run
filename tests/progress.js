@@ -12,12 +12,14 @@ const localStorage = {
   }
 };
 const context = vm.createContext({
-  localStorage, console, clearTimeout, setTimeout, placeById: new Map([['hist', {}]]),
+  localStorage, console, clearTimeout, setTimeout, UI:{toast() {}}, placeById: new Map([['hist', {}]]),
   SKINS: Array(24).fill({}), FXN: {gd: []}, ZONES: Array(7),
   clamp: (v, min, max) => Math.min(max, Math.max(min, v))
 });
 const source = fs.readFileSync('../src/systems/save.js', 'utf8');
-const save = vm.runInContext(source + '\nSave', context);
+const rewards = fs.readFileSync('../src/config/progression.js', 'utf8');
+const logic = fs.readFileSync('../src/systems/progression.js', 'utf8');
+const save = vm.runInContext([rewards, source, logic, 'Save'].join('\n'), context);
 
 records.set('ndcr', JSON.stringify({coins: 10, owned: [0, 1, 1, 2]}));
 save.load();
@@ -49,9 +51,32 @@ save.load();
 assert.equal(save.d.coins, 550);
 assert.equal(save.d.sel, 2);
 assert.ok(save.d.owned.includes(2));
+const {Progression, GIFTS, MISSIONS} = vm.runInContext('({Progression, GIFTS, MISSIONS})', context);
+const shield = {key:'shield', dur:10};
+assert.ok(Progression.upgrade(shield));
+assert.equal(Progression.duration(shield), 11);
+assert.equal(save.d.coins,450);
+Progression.recordRun({jumps:3},5);
+assert.ok(Progression.claim(MISSIONS[0]));
+assert.ok(!Progression.claim(MISSIONS[0]));
+assert.equal(save.d.coins,525);
+save.d.runs = 1;
+assert.ok(Progression.claim(GIFTS[0]));
+assert.ok(!Progression.claim(GIFTS[0]));
+assert.equal(save.d.coins,625);
+save.d.solved = ['a','b','c'];
+assert.ok(Progression.claim(GIFTS[1]));
+assert.ok(save.d.owned.includes(5));
+assert.ok(!Progression.claim(GIFTS[1]));
+clearTimeout(save.timer);
+save.load();
+assert.equal(Progression.duration(shield),11);
+assert.ok(!Progression.claim(MISSIONS[0]));
 readOnly = true;
+assert.ok(!Progression.upgrade(shield));
+assert.equal(Progression.duration(shield),11);
 assert.ok(!save.spend('coins', 100, 3));
-assert.equal(save.d.coins, 550);
+assert.equal(save.d.coins, 625);
 assert.ok(!save.d.owned.includes(3));
 readOnly = false;
 records.set('ndcr', '{"v":50,"coins":1000}');

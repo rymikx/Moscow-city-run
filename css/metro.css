@@ -107,3 +107,22 @@ button:focus-visible {outline: 3px solid white; outline-offset: 3px}
   * {animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   #loc.sh {animation:none;opacity:0}
 }
+
+#rewards {background:linear-gradient(150deg,#102f59,#061734);justify-content:center}
+#rewards .panel {max-height:100%;gap:10px}
+#rewardBalance {font-size:18px;color:var(--gold)}
+#rewardDay {font-size:14px;color:var(--ice)}
+#rewardsList {width:100%;display:grid;gap:8px}
+.rewardRow {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;background:#ffffff0c}
+.rewardRow small {display:block;margin-top:5px;font-weight:500;color:var(--ice)}
+.rewardRow button {flex-shrink:0;min-height:40px;padding:8px 12px}
+#rewards .tabs {max-width:100%;padding-bottom:6px}
+#rewards [data-back] {position:sticky;bottom:0}
+#rewards .tab.on {box-shadow:none}
+#bTasks {text-transform:uppercase}
+@media(max-width:450px) {
+  .dock button {font-size:clamp(10px,2.7vw,12px)}
+  #rewards .panel {padding:12px}
+  #rewards .tab {padding:8px;font-size:12px}
+  .rewardRow {padding:10px;font-size:14px}
+}

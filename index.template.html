@@ -17,6 +17,7 @@
  </div>
  <nav class="dock">
   <button id="bShop">SKINS</button>
+  <button id="bTasks">Missions</button>
   <button id="bAch">AWARDS</button>
   <button id="bRank">RANK</button>
  </nav>
@@ -48,6 +49,20 @@
 <div id="premium" class="scr dim"><div class="panel"><h2 class="plaque">NEON GEMS</h2><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><div id="shopList2" style="display:none"></div><div id="packList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%"></div><p id="pnote" class="hint"></p><button class="btn" data-back>BACK</button></div></div>
 <div id="board" class="scr dim"><div class="panel"><h2>LEADERBOARD</h2><div class="row"><button class="tab on" id="lbTop">Global</button><button class="tab" id="lbMe">My Rank</button></div><div id="lbBox"></div><p class="hint">Ranked by best distance in one run. Shows up to 20 top entries (SDK limit).</p><button class="btn" data-back>BACK</button></div></div>
 <div id="ach" class="scr dim"><div class="panel"><h2>ACHIEVEMENTS</h2><div id="achBox"></div><button class="btn" data-back>BACK</button></div></div>
+<div id="rewards" class="scr">
+ <section class="panel">
+  <h2>Missions</h2>
+  <div id="rewardBalance"></div>
+  <div id="rewardDay"></div>
+  <div class="tabs">
+   <button class="tab" data-rewards="missions">Missions</button>
+   <button class="tab" data-rewards="gifts">Boxes</button>
+   <button class="tab" data-rewards="upgrades">Upgrades</button>
+  </div>
+  <div id="rewardsList"></div>
+  <button class="btn s" data-back>BACK</button>
+ </section>
+</div>
 <div id="guide" class="scr">
  <section id="guidePanel" class="panel">
   <button id="guideBack">← <span>BACK</span></button>

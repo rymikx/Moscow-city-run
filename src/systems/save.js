@@ -1,6 +1,11 @@
 // Keep the original key so upgrades also work with existing installations.
+function newDay(day) {
+  return {day, runs: 0, jumps: 0, coins: 0, claimed: []};
+}
+
 function defaultProgress() {
   return {
+    today: newDay(''), claimed: [], upgrades: {mag:0, boost:0, shield:0, dbl:0},
     v: 2, places: [], solved: [], coins: 0, gems: 0, best: 0, owned: [0], sel: 0, ach: {},
     tc: 0, tb: 0, runs: 0, mv: .5, sv: .8, mute: false, lang: '',
     tok: [], daily: '', streak: 0, fx: [], fxSel: '',
@@ -34,6 +39,18 @@ function normalizeProgress(raw) {
   }
   data.st.zn &= (1 << ZONES.length) - 1;
   const unique = values => Array.isArray(values) ? [...new Set(values)] : [];
+  for (const key of Object.keys(data.upgrades)) {
+    const level = raw.upgrades?.[key];
+    if (validCount(level)) data.upgrades[key] = Math.min(BOOST_PRICES.length, level);
+  }
+  data.claimed = unique(raw.claimed).filter(id => typeof id === 'string');
+  if (typeof raw.today?.day === 'string') {
+    data.today = newDay(raw.today.day);
+    for (const key of ['runs','jumps','coins']) {
+      if (validCount(raw.today[key])) data.today[key] = raw.today[key];
+    }
+    data.today.claimed = unique(raw.today.claimed).filter(id => typeof id === 'string');
+  }
   data.places = unique(raw.places).filter(id => placeById.has(id));
   data.solved = unique(raw.solved).filter(id => placeById.has(id));
   data.tok = unique(raw.tok).filter(token => typeof token === 'string' && token.length);
@@ -101,18 +118,23 @@ const Save = {
     if (!['coins', 'gems'].includes(currency) || !Number.isSafeInteger(amount) || amount < 0) return false;
     if (this.d[currency] < amount) return false;
     if (skin !== undefined && (!Number.isInteger(skin) || !SKINS[skin] || this.d.owned.includes(skin))) return false;
-    const previous = this.d;
-    this.d = {...previous, [currency]: previous[currency] - amount};
+    const next = {...this.d, [currency]: this.d[currency] - amount};
     if (skin !== undefined) {
-      this.d.owned = [...previous.owned, skin];
-      this.d.sel = skin;
+      next.owned = [...this.d.owned, skin];
+      next.sel = skin;
     }
+    return this.commit(next);
+  },
+  commit(next) {
+    const previous = this.d;
+    this.d = next;
     if (this.persist()) {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => Platform.cloud(), 1500);
       return true;
     }
     this.d = previous;
+    UI.toast('Progress could not be saved on this device.');
     return false;
   }
 };

@@ -34,3 +34,19 @@ Object.assign(DICT, {
   'Correct!': ['Верно!', 'Doğru!'],
   'Try again': ['Попробуй ещё раз', 'Tekrar dene']
 });
+
+Object.assign(DICT, {
+  'Missions': ['Задания','Görevler'],
+  'Daily streak': ['Серия входов','Giriş serisi'],
+  'Today': ['Сегодня','Bugün'],
+  'Boxes': ['Боксы','Kutular'],
+  'Upgrades': ['Улучшения','Yükseltmeler'],
+  'Upgraded': ['Улучшено','Yükseltildi'],
+  'sec': ['сек.','sn.'],
+  'Runs': ['Забеги','Koşular'],
+  'Quizzes': ['Викторины','Testler'],
+  'Landmarks': ['Места','Yerler'],
+  'Guaranteed': ['Гарантировано','Garantili'],
+  'Claim': ['Забрать','Al'],
+  'Open': ['Открыть','Aç']
+});

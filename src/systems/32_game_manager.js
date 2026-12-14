@@ -68,7 +68,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
  collide(){const boost=BonusManager.t.boost>0;for(const o of ObstacleManager.act.slice()){if(!this.sweep(o))continue;
    if(boost&&!o.d.solid){ObstacleManager.kill(o);FX.emit(PlayerController.x,1,0,0xffd23f,22,6);AudioManager.sfx('hit');this.shake=Math.max(this.shake,.22);continue}
    this.hit(o);return}},
- over(){const S=Save.d,nb=this.dist>S.best;S.coins+=this.coins;S.tc+=this.coins;S.runs++;if(nb)S.best=Math.floor(this.dist);this.fold();this.checkAch();Save.save();Platform.submit(this.dist,this.coins);
+ over(){const S=Save.d,nb=Math.floor(this.dist)>S.best;S.coins+=this.coins;S.tc+=this.coins;S.runs++;Progression.recordRun(this.run,this.coins);if(nb)S.best=Math.floor(this.dist);this.fold();this.checkAch();Save.save();Platform.submit(this.dist,this.coins);
   $('runGems').textContent=this.runGems;$('od').textContent=Math.floor(this.dist)+' m';$('oc').textContent='🪙 '+this.coins;$('ob').textContent=S.best+' m';$('onew').textContent=nb?'★ NEW RECORD! ★':'';UI.refresh();$('bFound').hidden = !Explore.found.length;UI.show('over')},
  shopRad(){const r=$('stage').getBoundingClientRect();return r.height>20?clamp(2.15*innerHeight/r.height,3.8,13):3.8},
  noteJump(){this.run.jumps++},noteSlide(){this.run.slides++},noteDodge(){this.run.dodged++},

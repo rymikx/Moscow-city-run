@@ -11,7 +11,7 @@ const UI={cur:'menu',toastT:0,
  toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(this.toastT);this.toastT=setTimeout(()=>e.style.display='none',2600)},
  hud(){const d=Math.floor(Game.dist);if(d!==this._d){this._d=d;$('hd').textContent=d}
   const c=Game.coins+(BonusManager.t.dbl>0?'  ×2':'');if(c!==this._c){this._c=c;$('hc').textContent=c}
-  const B=BonusManager,v=BONUS.map(b=>B.t[b.key]/b.dur);
+  const B=BonusManager,v=BONUS.map(b=>B.t[b.key]/Progression.duration(b));
   v.forEach((x,i)=>{const e=$('b'+i);e.classList.toggle('on',x>0);e.firstElementChild&&0;e.querySelector('u').style.transform=`scaleX(${x})`;e.dataset.t=x>0?Math.ceil(B.t[BONUS[i].key]):'';e.classList.toggle('low',x>0&&x<.25)})},
  prem(){const el=$('packList');el.innerHTML='';this.refresh();Game.gp=.6;Object.entries(CFG.packs).forEach(([id,g])=>{const pr=Platform.catalog.find(p=>p.id==id),d=document.createElement('div');d.className='card';
    d.innerHTML=`<div class="gem"></div><b>💎 ${g}</b><small>${esc(PN[id]||'')}</small><button class="btn s" ${Platform.payments&&pr?'':'disabled'}>${esc(pr?pr.price:'—')}</button>`;d.querySelector('button').onclick=()=>Platform.buy(id);el.appendChild(d)});

@@ -30,6 +30,14 @@ const assert = require('node:assert/strict');
         await page.locator('.scr.on [data-back]').click();
         await page.locator('#menu.on').waitFor();
       }
+      await click('bTasks');
+      await page.locator('[data-rewards="gifts"]').click();
+      assert.equal(await page.locator('.rewardRow').count(),4);
+      await page.locator('[data-rewards="upgrades"]').click();
+      await page.locator('.rewardRow button').first().click();
+      assert.equal(await page.locator('#mc').textContent(),'0');
+      await shot('upgrades');
+      await page.locator('#rewards [data-back]').click();
       await click('bGuide');
       await page.locator('#placeList button').first().click();
       await page.locator('#answers button').nth(1).click();
