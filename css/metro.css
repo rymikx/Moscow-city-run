@@ -1,0 +1,109 @@
+/* Deep evening blue, station signage and sunset orange. */
+:root {
+  --ink: #081b3b;
+  --panel: #102b53;
+  --orange: #ff722e;
+  --gold: #ffbf46;
+  --line: #c4deff38;
+  --ice: #c3e1ff;
+  --edge: clamp(18px, 5vw, 88px);
+  --radius: 18px;
+  --ease: 160ms ease-out;
+  --pk: #2164da;
+  --yl: var(--gold);
+}
+body {font-family: "Segoe UI", Arial, sans-serif; font-weight: 600; background: var(--ink)}
+button {cursor: pointer; color: inherit; font: inherit; border: 0}
+button:focus-visible {outline: 3px solid white; outline-offset: 3px}
+#menu {
+  padding: max(22px,env(safe-area-inset-top)) var(--edge) max(24px,env(safe-area-inset-bottom));
+  align-items: flex-start;
+  justify-content: center;
+  background: linear-gradient(90deg,#05183999,transparent 58%),linear-gradient(0deg,#041539a8,transparent 24%),url(data:image/png;base64,{{COVER}}) 64% 30% / cover no-repeat;
+}
+.wallet, .dock, .chip, .record {display:flex; align-items:center}
+.wallet {position:absolute; top:max(22px,env(safe-area-inset-top)); left:var(--edge); right:var(--edge); gap:10px}
+.chip,.ib,.dock {
+  border:1px solid var(--line); background:#071c3edb;
+  border-radius:14px; box-shadow:0 6px 16px #04143929;
+}
+.chip {gap:8px; font-size:17px; padding:9px 16px; font-variant-numeric:tabular-nums}
+.coin {display:inline-block; width:1em; height:1em; border:2px solid #ffe085; border-radius:50%;
+  box-shadow:0 2px #c47410,inset 0 0 0 2px #d98b1c; background:linear-gradient(130deg,#fff1a4,#ffb51c 65%)}
+#bGems .gi {width:1.15em;height:1.15em}
+#bGems span {color:var(--gold);line-height:1;font-size:21px}
+#bSet {margin-left:auto;justify-content:center;width:46px;height:46px;font-size:24px}
+.start {width:min(38vw,540px);margin-bottom:3vh}
+.wordmark {
+  font:italic 1000 min(8.15vw,14vh)/.88 "Arial Black","Segoe UI Black",system-ui,sans-serif;
+  text-transform:uppercase; letter-spacing:-.065em;
+  margin:0 0 .25em -.02em; transform:rotate(-5deg); transform-origin:left bottom;
+  text-shadow:0 .055em #08204a,0 .12em .25em #05102c66;
+}
+.wordmark span,.wordmark strong {display:block;white-space:nowrap;font-weight:1000}
+.wordmark strong {color:var(--gold);font-size:1.02em}
+.record {gap:6px; color:var(--ice); font-size:clamp(15px,2.4vh,24px); margin:0 0 3vh 4px}
+.record b {color:white; font-variant-numeric:tabular-nums}
+.record span {margin-right:5px}
+.btn,.btn.s,.tab,select,.ib,.btn.big2 {
+  background:#244876; border:1px solid var(--line); border-radius:14px;
+  box-shadow:none; font-weight:750; transition:background var(--ease),transform var(--ease);
+}
+.btn.big,.btn.big2:not(:disabled),.tab.on {
+  color:var(--ink);background:linear-gradient(120deg,#ffce59,#ff953e);
+  border:1px solid #ffdc8a;box-shadow:0 4px #b84919,0 8px 26px #16090325;
+}
+.btn.big {font-size:clamp(18px,3.8vh,32px);font-weight:900;padding:14px 36px}
+#bPlay {display:flex;align-items:center;justify-content:center;gap:16px;width:min(100%,340px);min-height:58px}
+#bPlay::before {content:"";border-block: .35em solid transparent;border-left: .56em solid currentColor}
+.dock {position:absolute;bottom:max(9vh,env(safe-area-inset-bottom));padding:5px;flex-wrap:wrap}
+.dock button {background:transparent;padding:14px clamp(14px,2vw,34px);border-radius:10px;letter-spacing:.025em;font-size:clamp(13px,1.15vw,18px);font-weight:800}
+.dock button+button {border-left:1px solid var(--line)}
+#menu .hint {position:absolute;bottom:3.2vh;left:var(--edge);color:var(--ice);opacity:1}
+.panel,.sbody {background:linear-gradient(155deg,var(--panel),var(--ink));border-color:var(--line)}
+.panel {border-radius:var(--radius);padding:clamp(14px,3vh,28px);gap:14px;box-shadow:0 20px 70px #0005}
+.panel>* {flex-shrink:0;max-width:100%}
+.panel h2 {font-size:clamp(21px,5vw,34px);color:white;text-shadow:none;text-align:center;letter-spacing:-.025em}
+.dim {background:#061a3ea6;backdrop-filter:blur(8px)}
+.shopwin,.stage,.card,.plaque {border-color:var(--line)}
+.plaque {background:transparent;box-shadow:none;padding:6px 12px}
+#toast {color:var(--ink);background:#ffcb64;font-weight:700;width:max-content;max-width:92vw;text-align:center;pointer-events:none}
+#loc {font-size:clamp(18px,4.7vw,30px);text-shadow:0 2px 6px #051535}
+#hud .top {max-width:960px}
+#hud .chip {font-weight:800;font-size:19px}
+#hud .top .chip:first-child {margin-right:auto}
+#bon {align-self:center}
+.ib {height:44px;width:44px;background:var(--ink)}
+@media(hover:hover) {
+  .dock button:hover,.btn:not(.big):not(:disabled):hover,.wallet button:hover {background:#3562a6;color:#fff}
+  #bPlay:hover {filter:brightness(1.09)}
+}
+@media(max-aspect-ratio: 1/1) {
+  #menu {align-items:center;justify-content:flex-end;background-position:center,center,79% top;background-size:cover,cover,auto 76%;background-color:var(--ink)}
+  #menu::before {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--ink) 24%,transparent 62%);pointer-events:none}
+  .wallet {top:max(12px,env(safe-area-inset-top));gap:7px}
+  .chip {padding:8px 12px;font-size:15px}
+  .start {position:relative;width:min(90vw,360px);margin:0 auto 2vh;display:grid;justify-items:center}
+  .wordmark {font-size:min(14vw,8vh);text-align:center;transform-origin:center}
+  .record {margin:1vh 0 2vh}
+  .dock {position:relative;bottom:auto;width:min(94vw,480px);justify-content:center;flex-wrap:nowrap}
+  .dock button {padding:13px 4px;flex:1;font-size:clamp(11px,3vw,15px)}
+  #menu .hint {position:relative;left:auto;bottom:auto;font-size:12px;text-align:center}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  #menu {--edge:4vw}
+  .wallet {top:10px}
+  .wallet .chip {font-size:14px;padding:5px 10px}
+  #bSet {height:36px;width:36px;font-size:20px}
+  .start {margin:0}
+  .wordmark {font-size:12vh}
+  .record {font-size:14px;margin:0 0 2vh}
+  #bPlay {padding:8px;min-height:42px;width:78%}
+  .dock {bottom:3vh;padding:3px}
+  .dock button {padding:10px 15px}
+  #menu .hint {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  * {animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  #loc.sh {animation:none;opacity:0}
+}

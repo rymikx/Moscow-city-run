@@ -1,5 +1,6 @@
 """Build the portable HTML and the optional Yandex Games archive."""
 import argparse
+import base64
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -16,7 +17,8 @@ def build(yandex):
     if len(set(modules)) != len(modules):
         raise ValueError("Duplicate script in manifest")
     code = "\n".join(read(name) for name in modules)
-    css = read("css/main.css")
+    artwork = base64.b64encode((ROOT / "assets/moscow-sunset.png").read_bytes()).decode("ascii")
+    css = read("css/main.css") + read("css/metro.css").replace("{{COVER}}", artwork)
     library = read("vendor/three/three.min.js")
     license_text = read("vendor/three/LICENSE")
     html = (read("index.template.html")

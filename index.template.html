@@ -4,16 +4,25 @@
 <style>{{CSS}}</style></head><body data-platform="{{PLATFORM}}">
 <canvas id="c"></canvas>
 <div id="menu" class="scr on">
- <div class="logo"><span>MOSCOW</span><small>CITY RUN</small></div>
- <div class="bar"><div class="chip">🪙 <b id="mc">0</b></div><div class="chip"><i class="gi"></i> <b class="gv">0</b></div><div class="chip">🏆 <b id="mb">0</b> m</div></div>
- <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+ <header class="wallet">
+  <div class="chip"><i class="coin"></i><b id="mc">0</b></div>
+  <button class="chip" id="bGems" aria-label="NEON GEMS"><i class="gi"></i><b class="gv">0</b><span>+</span></button>
+  <button class="chip" id="bSet" aria-label="Settings">⚙</button>
+ </header>
+ <div class="start">
+  <h1 class="wordmark" aria-label="Moscow City Run"><span>Moscow</span><strong>City Run</strong></h1>
+  <div class="record"><span>Best</span> <b id="mb">0</b> m</div>
   <button class="btn big" id="bPlay">PLAY</button>
-  <div class="row"><button class="btn" id="bShop">SKINS</button><button class="btn" id="bGems">💎 GEMS</button><button class="btn" id="bRank">RANK</button><button class="btn" id="bAch">AWARDS</button><button class="btn" id="bSet">⚙</button></div>
-  <div class="hint">Lanes: ← → · Jump: ↑ / Space · Slide: ↓ · Swipe on mobile</div>
  </div>
+ <nav class="dock">
+  <button id="bShop">SKINS</button>
+  <button id="bAch">AWARDS</button>
+  <button id="bRank">RANK</button>
+ </nav>
+ <div class="hint">Lanes: ← → · Jump: ↑ / Space · Slide: ↓ · Swipe on mobile</div>
 </div>
 <div id="hud" class="scr">
- <div class="top"><div class="chip">📏 <b id="hd">0</b> m</div><div class="chip">🪙 <b id="hc">0</b></div><button class="ib" id="bPause">❚❚</button></div>
+ <div class="top"><div class="chip"><b id="hd">0</b> m</div><div class="chip"><i class="coin"></i> <b id="hc">0</b></div><button class="ib" id="bPause">❚❚</button></div>
  <div id="bon"><div class="bc" id="b0">🧲<u></u></div><div class="bc" id="b1">⚡<u></u></div><div class="bc" id="b2">🛡️<u></u></div><div class="bc" id="b3">×2<u></u></div></div>
 </div>
 <div id="pause" class="scr dim"><div class="panel"><h2>PAUSE</h2><button class="btn big" id="bResume">RESUME</button><button class="btn" id="bPHome">HOME</button></div></div>

@@ -3,9 +3,14 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
  _mp:new THREE.Vector3(),_ml:new THREE.Vector3(),_pp:new THREE.Vector3(),_pl:new THREE.Vector3(),_l:new THREE.Vector3(),
  init(){PlayerController.build();PlayerController.apply(Save.d.sel);WorldGenerator.init();ObstacleManager.init();CoinManager.init();BonusManager.init();FX.init();Ambient.init();UI.init();Input.init();this.daily()},
  clearAll(){this.zi=-1;WorldGenerator.segs.forEach(s=>WorldGenerator.reroll(s));ObstacleManager.reset();CoinManager.clear();BonusManager.reset();PlayerController.reset()},
- start(){AudioManager.init();this.dist=0;this.clearAll();this.run={jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0};this.cc=0;this.rv=0;this.prevBoost=0;this.hit1=false;this.cf=false;Input.q.length=0;this.dist=0;this.coins=0;this.speed=16;this.runT=0;this.grace=0;this.achT=0;this.state='play';UI._d=UI._c=null;UI.show('hud');Platform.gameStart()},
+ start(){
+  this.menuT = 0;
+  this.sp = 0;
+  this.shake = 0;
+  $('toast').style.display = 'none';
+  AudioManager.init();this.dist=0;this.clearAll();this.run={jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:0};this.cc=0;this.rv=0;this.prevBoost=0;this.hit1=false;this.cf=false;Input.q.length=0;this.dist=0;this.coins=0;this.speed=16;this.runT=0;this.grace=0;this.achT=0;this.state='play';UI._d=UI._c=null;UI.show('hud');UI.hud();Platform.gameStart()},
  home(){this.dist=0;this.clearAll();this.state='menu';UI.refresh();UI.show('menu');Platform.gameStop()},
- daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`),800);UI.refresh()},
+ daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>{if (this.state==='menu') UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`)},800);UI.refresh()},
  buySkin(i){if(!Number.isInteger(i)||!SKINS[i])return;const S=SKINS[i],D=Save.d;if(D.owned.includes(i)){D.sel=i;PlayerController.apply(i);Save.save();UI.shop();return}
   if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(D[k] < S.p[1]){UI.toast(k=='gems'?'Not enough NEON GEMS — open the GEMS shop':'Not enough coins');return}
   if (!Save.spend(k, S.p[1], i)) {
