@@ -66,7 +66,6 @@ const roofG=new THREE.ConeGeometry(1,1,4);roofG.rotateY(Math.PI/4);const RFM=[0x
 const curbM=M(0x9a948a),waterM=M(0x2a6fa8,{roughness:.12,metalness:.3,emissive:0x0a2a4a,emissiveIntensity:.4}),waterG=new THREE.PlaneGeometry(44,40);
 const wallT=ctex(64,32,(x,w,h)=>{x.fillStyle='#a8452f';x.fillRect(0,0,w,h);x.fillStyle='#7a2c1e';for(let j=0;j<4;j++){x.fillRect(0,j*8,w,1);for(let i=0;i<4;i++)x.fillRect(i*16+(j%2)*8,j*8,1,8)}});wallT.wrapS=wallT.wrapT=THREE.RepeatWrapping;wallT.repeat.set(20,7);const wallM=M(0xffffff,{map:wallT,roughness:.85});
 const onionG=new THREE.LatheGeometry(V2([[.001,0],[.5,.08],[.9,.5],[1,.9],[.85,1.35],[.45,1.8],[.12,2.25],[.001,2.55]]),20);
-const domeMs=[['#2e9c4a','#f2c14e'],['#d9342b','#f6e7c8'],['#2f64c9','#f2c14e'],['#f2c14e','#c0392b'],['#2e9c4a','#f6e7c8']].map(([a,b])=>M(0xffffff,{map:ctex(64,64,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=-8;i<16;i++){x.beginPath();x.moveTo(i*8,h);x.lineTo(i*8+4,h);x.lineTo(i*8+20,0);x.lineTo(i*8+16,0);x.fill()}}),roughness:.35,metalness:.2}));
 const onion=(g,m,x,y,z,s)=>mesh(onionG,m,g,x,y,z,s,s,s),pyr=(g,m,x,y,z,sx,sy,sz)=>{const r=mesh(roofG,m,g,x,y,z,sx,sy,sz);return r},cone8=new THREE.ConeGeometry(1,1,8);
 const gold=()=>M(0xf2c14e,{metalness:.7,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.25}),ruby=()=>M(0xd01a2a,{emissive:0xd01a2a,emissiveIntensity:.8});
 const glM=(rx,ry)=>{const m=FACM[7].clone(),a=m.map.clone(),b=m.emissiveMap.clone();a.repeat.set(rx,ry);b.repeat.set(rx,ry);a.needsUpdate=b.needsUpdate=true;m.map=a;m.emissiveMap=b;FACM.push(m);return m};
@@ -77,11 +76,6 @@ function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();retu
   hand((hh+mm/60)/12*T,58,9);hand(mm/60*T,88,6);x.fillStyle='#f2d070';x.beginPath();x.arc(c,c,9,0,T);x.fill()})}
 const CLKT=clockTex(),CLK=M(0xffffff,{map:CLKT,emissiveMap:CLKT,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
 const LM={};
-LM.basil=()=>{const g=new THREE.Group(),br=M(0xb5452e,{roughness:.8}),wh=M(0xf1e8d6),gd=gold();
- mesh(boxG,br,g,0,3.5,0,17,7,17);mesh(boxG,wh,g,0,7.1,0,17.6,.4,17.6);mesh(cylG,br,g,0,11.5,0,2.6,9,2.6);mesh(cylG,wh,g,0,16.2,0,2.9,.5,2.9);
- mesh(cone8,M(0xc7452e,{roughness:.6}),g,0,20,0,2.7,7.5,2.7);mesh(cylG,gd,g,0,24,0,.12,1.2,.12);onion(g,gd,0,24.3,0,.7);
- [[-5.5,-5.5,0],[5.5,-5.5,1],[-5.5,5.5,2],[5.5,5.5,3]].forEach(([x,z,k])=>{mesh(cylG,k%2?wh:br,g,x,9,z,1.5,3.8,1.5);onion(g,domeMs[k],x,10.9,z,1.7)});
- [[-7.2,0,4],[7.2,0,1],[0,7.2,3],[0,-7.2,0]].forEach(([x,z,k])=>{mesh(cylG,br,g,x,8.4,z,1.1,2.6,1.1);onion(g,domeMs[k],x,9.7,z,1.2)});return g};
 LM.manege=()=>{const g=new THREE.Group(),wh=M(0xf4efe0);for(let i=-1;i<=1;i++)mesh(boxG,FACM[2],g,i*12,4.5,0,12,9,9);mesh(boxG,wh,g,0,9.2,0,36.4,.5,9.4);for(let i=-5;i<=5;i++)mesh(cylG,wh,g,i*3,4,4.8,.3,8,.3);pyr(g,M(0x6f7480),0,11,0,26,3.4,6.6);return g};
 LM.fount=()=>{const g=new THREE.Group(),wt=M(0x5ec8ff,{emissive:0x2a8ac0,emissiveIntensity:.6,roughness:.1});mesh(cylG,M(0xcfc8b8),g,0,.22,0,4.8,.6,4.8);mesh(cylG,wt,g,0,.55,0,4.4,.06,4.4,false);mesh(new THREE.TorusGeometry(4.7,.32,8,28),M(0xe6dfcf),g,0,.6,0,1,1,1).rotation.x=Math.PI/2;mesh(cylG,M(0xe6dfcf),g,0,1,0,.45,.8,.45);
  const d=new THREE.Mesh(new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xaee6ff,transparent:true,opacity:.45,roughness:.1,metalness:.4}));d.scale.set(1.9,1.7,1.9);d.position.y=.6;g.add(d);

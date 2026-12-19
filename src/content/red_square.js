@@ -1,6 +1,6 @@
 // Red Square. Distances are compressed for the runner's street-level camera.
 // The same builders serve the route and the free-standing collection models.
-(() => {
+const SquareArchitecture = (() => {
   const brick=0xb34130,red=0x932d25,shadow=0x622128,stone=0xf5dfbc,
     white=0xfff0d7,sand=0xcfac87,glass=0x22283c,bronze=0xeaa83d,
     tile=0x147464,ridge=0x44a581,slate=0x35485c;
@@ -24,7 +24,7 @@
   }
 
   // Local facade coordinates: u along the wall, v up, d out from the wall.
-  function facade(b,angle,distance,x=0,z=0) {
+  function facade(b,angle,distance,x=0,z=0,steps=10) {
     const c=cos(angle),s=sin(angle);
     const point=(u,v,d)=>[x+c*u+s*(distance+d),v,z-s*u+c*(distance+d)];
     function face(color,points,d){
@@ -36,8 +36,8 @@
     function arch(color,u,y,w,h,d,pointed=false){
       const r=w/2, spring=y+h-(pointed?1.55:1)*r;
       const pts=[[u-r,y],[u+r,y]];
-      for(let i=0;i<=10;i++){
-        const a=i*PI/10;
+      for(let i=0;i<=steps;i++){
+        const a=i*PI/steps;
         pts.push([u+r*cos(a),spring+r*(sin(a)+(pointed?.55*(1-Math.abs(cos(a))):0))]);
       }
       face(color,pts,d);
@@ -409,4 +409,6 @@
       }
     }
   });
+
+  return {monument,facade,drum};
 })();

@@ -29,8 +29,37 @@ const WorldGenerator={segs:[],
   Streets.select(s.poles,q.zi);
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
-  s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(o.userData.lit)LS.intensity=0});s.lm=[];
-  Z0.lm.forEach(([i,id,x])=>{if(i==li)skip[x>0?1:0]=1;if(i==li+1)cl[x>0?1:0]=id=='basil'?6:2;if(i==li+2&&id=='basil')cl[x>0?1:0]=3;if(i!=li||!LM[id])return;const o=getLM(id);o.position.set(x,0,R(-3,3));o.rotation.y=x<0?Math.PI/2:-Math.PI/2;o.scale.setScalar(id=='basil'?1.12:1);if(o.userData.lit){o.add(LS);LS.position.set(0,16,18);LS.intensity=2.4}s.g.add(o);s.lm.push(o)});
+  s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
+  let basilApproach=false;
+  Z0.lm.forEach(([i,id,x])=>{
+   const side=x>0?1:0;
+   if(i===li)skip[side]=1;
+   if(i===li+1)cl[side]=id==='basil'?6:2;
+   if(id==='basil'&&(i===li+1||i===li+2)){
+     basilApproach=true;
+     if(i===li+2)cl[side]=3;
+   }
+   if(i!==li||!LM[id])return;
+   const o=getLM(id);
+   o.position.set(x,0,R(-3,3));
+   o.rotation.y=x<0?Math.PI/2:-Math.PI/2;
+   o.scale.setScalar(id==='basil'?1.12:1);
+   if(o.userData.lit){
+     o.add(LS);
+     // Keep the cathedral fill light near the facade, off the player's lane.
+     if(id==='basil'){
+       LS.position.set(0,12,13);
+       LS.distance=22;
+       LS.intensity=.52;
+     }else{
+       LS.position.set(0,16,18);
+       LS.distance=70;
+       LS.intensity=2.4;
+     }
+   }
+   s.g.add(o);
+   s.lm.push(o);
+  });
   const pitch=40/Math.max(5,Z.nb);
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
    const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<Z.nb&&k>=cl[sd]));m.visible=!!on;if(!on)return;
@@ -40,11 +69,13 @@ const WorldGenerator={segs:[],
    const x=side*(far?R(26,40)+w/2+(skip[sd]?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,h+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
-  const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15).map(o=>Math.sign(o.position.x));
+  const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil').map(o=>Math.sign(o.position.x));
   Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,occupied);
   Planting.level(s.trees,s.g.position.z);
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
-  s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0);s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},
+  // Avoid hiding the skyline behind a pedestrian bridge on the approach.
+  s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0)&&!basilApproach;
+  s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},
  animate(dt){
    Streets.water(dt);
    for(const s of this.segs){

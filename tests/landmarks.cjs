@@ -20,7 +20,8 @@ const fs=require('node:fs');
       const result=await page.evaluate(shots=>{
         window.requestAnimationFrame=()=>{};
         Game.start();
-        const stats=[],ids=['tower2','tower','gum'];
+        const stats=[],locations=[['tower2',0],['tower',0],['gum',0],
+          ['kazan',0],['basil',0],['basil',5]];
         const portrait=innerWidth<innerHeight;
         function canvas(width,height){
           const c=document.createElement('canvas');
@@ -28,16 +29,16 @@ const fs=require('node:fs');
           return c.getContext('2d');
         }
         const w=portrait?190:420,h=portrait?411:236;
-        const route=canvas(w*3,h*3);
-        const studio=canvas(1440,540);
+        const route=canvas(w*3,h*3),churches=canvas(w*4,h*3);
+        const studio=canvas(1440,540),cathedrals=canvas(1440,540);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
         const sun=new THREE.DirectionalLight(0xfff1de,1.05);
         sun.position.set(-5,7,5);
         display.add(sun);
-        for(const [index,id] of ids.entries()){
-          const [segment,,side]=ZONES[0].lm.find(([,key])=>key===id);
+        for(const [index,[id,zone]] of locations.entries()){
+          const [segment,,side]=ZONES[zone].lm.find(([,key])=>key===id);
           const model=LM[id]();
           const box=new THREE.Box3().setFromObject(model);
           const size=box.getSize(new THREE.Vector3());
@@ -54,11 +55,11 @@ const fs=require('node:fs');
           if(Math.max(-box.min.x,box.max.x)+3>20)throw Error('Crosses segment '+id);
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:0))throw Error('Wrong dial count '+id);
-          stats.push({id,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots){
+          stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
+          if(!portrait && shots && !zone){
             display.add(model);
-            const width=index===2?780:330;
-            const elevation=id==='gum'?.26:.12;
+            const width=index>=3?720:index===2?780:330;
+            const elevation=index>=3?.19:id==='gum'?.26:.12;
             const extent=Math.max(size.y+size.z*elevation,(size.x+size.z*.3)*540/width)*.55;
             const span=extent*innerWidth/innerHeight;
             const camera=new THREE.OrthographicCamera(-span,span,extent,-extent,.1,250);
@@ -67,22 +68,43 @@ const fs=require('node:fs');
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sw=el.height*width/540;
-            studio.drawImage(el,(el.width-sw)/2,0,sw,el.height,index*330,0,width,540);
+            const target=index>=3?cathedrals:studio;
+            target.drawImage(el,(el.width-sw)/2,0,sw,el.height,index>=3?(index-3)*720:index*330,0,width,540);
             display.remove(model);
           }
-          Game.dist=segment*40-80;
+          const approach=index>=3?120:80;
+          Game.dist=ZSEG.slice(0,zone).reduce((a,b)=>a+b,0)+segment*40-approach;
           Game.clearAll();
-          Game.sp=19;
+          Game.speed=19;
           Env.update(Game.dist);
           for(let k=0;k<36;k++)Game.cam(.016);
           const s=WorldGenerator.segs.find(s=>s.lm.some(o=>o.userData.placeId===id));
+          if(!s)throw Error('Missing landmark '+id+' in zone '+zone);
           const active=s.lm.find(o=>o.userData.placeId===id);
           const worldBox=new THREE.Box3().setFromObject(active);
           if(side>0?worldBox.min.x<4.8:worldBox.max.x> -4.8)throw Error('Road overlap '+id);
+          if(Math.max(-box.min.x,box.max.x)*active.scale.x+3>20)
+            throw Error('Scaled model crosses segment '+id);
+          if(zone===5){
+            const approachSegments=WorldGenerator.segs.filter(seg=>
+              seg.g.position.z>=s.g.position.z && seg.g.position.z<=s.g.position.z+80);
+            if(approachSegments.length!==3||approachSegments.some(seg=>seg.br.visible))
+              throw Error('Bridge blocks the domes on the embankment');
+            const wall=new THREE.Box3().setFromObject(s.wall);
+            if(!s.wall.visible||worldBox.intersectsBox(wall))throw Error('Kremlin wall conflict '+id);
+          }
+          if(id==='basil'){
+            if(LS.parent!==active||LS.intensity<=0||LS.intensity>1)throw Error('Check basil fill light');
+            const local=new THREE.Matrix4();
+            for(let i=0;i<s.trees.count;i++){
+              s.trees.getMatrixAt(i,local);
+              if(local.elements[12]*side>0)throw Error('Trees in cathedral approach');
+            }
+          }
           const vertices=s.street.geometry.attributes.position;
           const point=new THREE.Vector3();
           s.street.updateWorldMatrix(true,false);
-          for(let j=0;j<vertices.count;j++){
+          if(s.street.visible)for(let j=0;j<vertices.count;j++){
             point.fromBufferAttribute(vertices,j).applyMatrix4(s.street.matrixWorld);
             if(worldBox.containsPoint(point))throw Error('Lamp or bollard inside '+id);
           }
@@ -100,10 +122,10 @@ const fs=require('node:fs');
           }
           s.g.position.z=start;
           let inFrame=false;
-          for(let k=0;k<=64;k++){
+          for(let k=0;k<=approach-16;k++){
             if(k){WorldGenerator.update(1);Game.dist++;}
             WorldGenerator.animate(1/19);
-            const column=[8,36,55].indexOf(k);
+            const column=(index>=3?[112,72,44,25]:[72,44,25]).indexOf(approach-k);
             if(column<0)continue;
             PlayerController.animate(.016,false);
             Game.cam(.016);
@@ -111,14 +133,23 @@ const fs=require('node:fs');
             renderer.render(scene,cam);
             const center=new THREE.Box3().setFromObject(active).getCenter(point).project(cam);
             if(Math.abs(center.x)<.95&&Math.abs(center.y)<.95&&Math.abs(center.z)<1)inFrame=true;
-            if(shots)route.drawImage(renderer.domElement,column*w,index*h,w,h);
+            if(shots)(index>=3?churches:route).drawImage(renderer.domElement,column*w,index%3*h,w,h);
           }
           if(!inFrame)throw Error("Outside camera view "+id);
         }
-        return {stats,route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
+        // The theatre borrows the same light. A cathedral visit must not
+        // change its original range or the brightness on the next visit.
+        const theatreZone=ZONES.findIndex(zone=>zone.lm.some(([,id])=>id==='bolshoi'));
+        const [slot]=ZONES[theatreZone].lm.find(([,id])=>id==='bolshoi');
+        Game.dist=ZSEG.slice(0,theatreZone).reduce((a,b)=>a+b,0)+slot*40-80;
+        Game.clearAll();
+        if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
+          throw Error('Theatre light settings did not reset');
+        return {stats,churches:shots&&churches.canvas.toDataURL(),
+          cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }
