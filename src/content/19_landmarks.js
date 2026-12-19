@@ -17,8 +17,6 @@ const mkTower=o=>{const g=new THREE.Group(),w=o.w,h=o.h;B_(g,wallM,0,h/2,0,w,h,w
  if(o.clock)[-1,1].forEach(s=>{mesh(cylG,gold(),g,0,h*.84,s*(w/2+.04),w*.39,.14,w*.39,false).rotation.x=Math.PI/2;clockFace(g,0,h*.84,s*(w/2+.12),w*.35,s<0)});
  if(o.cone)K_(g,o.rm,0,h+8.8,0,w*.6,7);else Y_(g,o.rm,0,h+9.4,0,w*.85,o.rh||8,w*.85);return g};
 LM.tower3=()=>{const g=mkTower({w:5.6,h:24,rm:M(0xb5452e),rh:11});C_(g,FACM[0],0,4.5,-7,3.4,9);for(let i=0;i<14;i++){const a=i/14*6.2832;B_(g,FACM[0],Math.sin(a)*3.4,9.6,-7+Math.cos(a)*3.4,.9,1.2,.9)}K_(g,gry,0,11.5,-7,3.6,3);mesh(OCT,ruby(),g,0,41,0,.8,1,.3);return g};
-LM.senate=()=>{const g=new THREE.Group();B_(g,FACM[2],0,6,0,22,12,18);B_(g,wht,0,12.3,0,22.6,.6,18.6);C_(g,wht,0,14.5,0,7,4);D_(g,grn,0,16.5,0,7.2,6);mesh(cylG,gold(),g,0,23,0,.1,3,.1);for(let i=-3;i<=3;i++)C_(g,wht,i*2.6,5,9.4,.35,10);return g};
-LM.ivan=()=>{const g=new THREE.Group(),gd=gold();B_(g,wht,0,8,0,7,16,7);C_(g,wht,0,20,0,2.9,8);C_(g,wht,0,26.5,0,2.3,6);C_(g,wht,0,30.5,0,1.7,3);C_(g,gd,0,32.5,0,1.9,.4);onion(g,gd,0,32.8,0,1.5);mesh(cylG,gd,g,0,38,0,.1,2.5,.1);B_(g,wht,9,5,3,12,10,12);[[6,6],[12,6],[6,0],[12,0],[9,3]].forEach(([x,z],i)=>{C_(g,wht,x,11,z,1.1,2);onion(g,gd,x,12,z,i==4?1.5:1.1)});return g};
 LM.duma=()=>{const g=new THREE.Group();B_(g,FACM[11],0,8,0,30,16,14);B_(g,wht,0,16.4,0,30.8,.8,14.8);for(let i=0;i<8;i++)C_(g,wht,-8.4+i*2.4,6.5,7.6,.5,13);B_(g,wht,0,13.6,7.6,20,1,2.4);pedi(g,wht,0,15.4,7.6,9.5,2.4,2.2);mesh(OCT,gold(),g,0,19.4,0,1.2,1.4,.4);return g};
 const hotelV=(m,sc)=>{const g=new THREE.Group(),sp=M(0x9ec9b0,{metalness:.4});B_(g,m,0,9*sc,0,32,18*sc,14);B_(g,m,0,22*sc,0,20,10*sc,10);B_(g,m,0,31*sc,0,10,8*sc,8);B_(g,stn,0,36*sc,0,11,1,9);Y_(g,sp,0,41*sc,0,6.4,9,6.4);mesh(cylG,gold(),g,0,48*sc,0,.12,5,.12);mesh(OCT,ruby(),g,0,50.8*sc,0,.8,.9,.3);[-1,1].forEach(s=>{B_(g,m,s*14,25*sc,0,5,12*sc,8);Y_(g,sp,s*14,33*sc,0,3.4,5,4.4)});return g};
 LM.hotel=()=>hotelV(FACM[11],1);LM.mossovet=()=>hotelV(FACM[4],.8);LM.stalinK=()=>hotelV(FACM[2],1.15);LM.mfa=()=>hotelV(FACM[1],1.25);
@@ -117,21 +115,6 @@ LM.tower5=()=>{const g=new THREE.Group();   /* \u0411\u0435\u043a\u043b\u0435\u0
 /*LM3-BLOCK lm3_bA.js*/
 /* ---- Batch A: Senate, Ivan the Great, churches, Duma, Hotel Moskva, obelisk, Eternal Flame, Grotto, Manege, fountain ---- */
 const fA=(g,half,y,w,h,o)=>[0,Math.PI,Math.PI/2,-Math.PI/2].forEach(ry=>arch(g,Math.sin(ry)*(half+.03),y,Math.cos(ry)*(half+.03),w,h,Object.assign({ry},o||{})));
-const flagA=M(0xffffff,{map:ctex(64,48,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h/3);x.fillStyle='#1c4ea0';x.fillRect(0,h/3,w,h/3);x.fillStyle='#d52b1e';x.fillRect(0,2*h/3,w,h/3)}),side:THREE.DoubleSide});
-const flagMesh=(g,x,y,z,w,h)=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),flagA);f.position.set(x,y,z);g.add(f);return f};
-/* Kremlin Senate: yellow neoclassical block, pilasters, portico + pediment, drum colonnade, ribbed green dome, lantern, flag */
-LM.senate=()=>{const g=new THREE.Group(),fm=(w,h)=>fxs('#e2b84a','#fbf5e6','#2e3340',w,h,{shape:'rect',pil:1,rust:1,band:[.94],j0:1,r:Math.max(3,Math.round(h/2.6))});
- B_(g,fm(22,12),0,6,0,22,12,16);B_(g,wht,0,12.3,0,22.8,.6,16.8);B_(g,wht,0,.4,0,23,.8,17);cols(g,wht,-4,4,.8,8.6,.45,10.4,6);B_(g,wht,0,11.5,8.6,10.4,1,1.6);pedi(g,wht,0,13.1,8.6,5.4,2.6,1.2);arch(g,0,.8,8.2,3,5.2);
- [-1,1].forEach(s=>{B_(g,fm(6,12),s*10,6,0,6,12,17.4);B_(g,wht,s*10,12.3,0,6.6,.6,18)});for(let i=0;i<5;i++)B_(g,wht,0,.15+i*.14,9.8+(4-i)*.35,7,.3,.5);
- C_(g,wht,0,15.4,0,6.8,6.2);for(let i=0;i<16;i++){const a=i/16*Math.PI*2;C_(g,wht,Math.sin(a)*6.4,15.4,Math.cos(a)*6.4,.28,5.2);arch(g,Math.sin(a+Math.PI/16)*6.3,14,Math.cos(a+Math.PI/16)*6.3,.7,2.4,{ry:a+Math.PI/16})}
- C_(g,wht,0,18.7,0,7.1,.6);D_(g,GRN,0,19,0,6.8,6.4);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,o=mesh(boxG,gold(),g,Math.sin(a)*3.2,22.2,Math.cos(a)*3.2,.22,6.2,.22,false);o.rotation.z=-Math.sin(a)*.52;o.rotation.x=Math.cos(a)*.52}
- C_(g,wht,0,26.2,0,1.2,1.6);mesh(sphG,gold(),g,0,27.4,0,.9,.9,.9);mesh(cylG,M(0xdddddd),g,0,30.5,0,.08,6,.08,false);flagMesh(g,1.5,32.6,0,2.8,1.8);return g};
-/* Ivan the Great Bell Tower: white tiered octagons with belfry arcades, gold cupola; Assumption Belfry + Filaret annex with gold domes */
-LM.ivan=()=>{const g=new THREE.Group(),gd=gold();B_(g,wht,0,8,0,8,16,8);fA(g,4,.4,2.2,5.2);fA(g,4,8,1.4,3.6);B_(g,stone,0,16.3,0,8.8,.6,8.8);
- let y=16.9;[[3.6,9,2],[3,7,1.7],[2.4,5.5,1.4]].forEach(([r,h,aw])=>{mesh(oct8,wht,g,0,y+h/2,0,r,h,r);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;arch(g,Math.sin(a)*r*.93,y+h*.2,Math.cos(a)*r*.93,aw*.7,h*.55,{ry:a})}B_(g,stone,0,y+h+.2,0,r*2.1,.4,r*2.1);y+=h+.4});
- C_(g,wht,0,y+1.2,0,1.8,2.4);C_(g,gd,0,y+2.6,0,1.95,.4);onion(g,gd,0,y+2.9,0,1.7);mesh(cylG,gd,g,0,y+7.4,0,.07,1.8,.07);B_(g,gd,0,y+7.9,0,.9,.1,.1);
- B_(g,wht,9,5,3,11,10,10);for(let i=0;i<5;i++)arch(g,5.5+i*2.2,.4,8.05,1.3,3.4);B_(g,stone,9,10.2,3,11.6,.4,10.6);[[5.5,8],[12.5,8],[5.5,-2],[12.5,-2],[9,3]].forEach(([x,z],i)=>{C_(g,wht,x,11.4,z,1.2,2.4);onion(g,gd,x,12.6,z,i==4?1.5:1.1)});
- B_(g,wht,-8,3.5,2,8,7,7);arch(g,-8,.2,5.55,1.6,3);C_(g,wht,-8,8.2,2,1.5,2.4);onion(g,gd,-8,9.4,2,1.2);return g};
 /* Orthodox church (two variants): arched windows, kokoshnik gables, apse, five domes, porch arcade, tent bell tower */
 const churchV2=(hex,css,trim,dm,tall)=>{const g=new THREE.Group(),gd=gold(),W=9,H=8,D=12,bm=(w,h)=>fxs(css,trim,'#26232b',w,h,{shape:'arch',band:[.7],j0:1,j1:1}),pm=M(hex,{roughness:.8});
  B_(g,bm(W,H),0,H/2,0,W,H,D);B_(g,stone,0,H+.25,0,W+.6,.5,D+.6);C_(g,pm,0,H/2,-D/2-1.2,2.6,H);K_(g,GRN,0,H+1.4,-D/2-1.2,2.8,2.8);

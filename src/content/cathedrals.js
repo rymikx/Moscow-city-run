@@ -1,6 +1,6 @@
 // The same relief switch and facade coordinate system as the Kremlin towers.
 // All dimensions are game units. +Z faces the street, -X faces the approach.
-(() => {
+const CathedralArchitecture = (() => {
   const {monument,facade,drum}=SquareArchitecture;
   const {PI,sin,cos}=Math;
   const red=0xb43929,coral=0xd85a43,ochre=0xa63826,shadow=0x6a282a,
@@ -354,4 +354,6 @@
   }
 
   LM.basil=monument(basilBody,basilRelief);
+
+  return {cupola};
 })();

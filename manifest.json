@@ -28,6 +28,7 @@
  "src/content/red_square.js",
  "src/content/cathedrals.js",
  "src/content/square_monuments.js",
+ "src/content/kremlin_ensemble.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",
