@@ -20,8 +20,10 @@ const fs=require('node:fs');
       const result=await page.evaluate(shots=>{
         window.requestAnimationFrame=()=>{};
         Game.start();
-        const stats=[],locations=[['tower2',0],['tower',0],['gum',0],
-          ['kazan',0],['basil',0],['basil',5]];
+        // Check the first discovery before any other route sample passes the museum.
+        const stats=[],locations=[['hist',0,0],['mauso',0,1],
+          ['tower2',0,0],['tower',0,1],['gum',0,2],
+          ['kazan',0,0],['basil',0,1],['basil',5,2]];
         const portrait=innerWidth<innerHeight;
         function canvas(width,height){
           const c=document.createElement('canvas');
@@ -31,6 +33,7 @@ const fs=require('node:fs');
         const w=portrait?190:420,h=portrait?411:236;
         const route=canvas(w*3,h*3),churches=canvas(w*4,h*3);
         const studio=canvas(1440,540),cathedrals=canvas(1440,540);
+        const civic=canvas(1440,540),square=canvas(w*3,h*2);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -47,7 +50,9 @@ const fs=require('node:fs');
           }
         }
         let gumView;
-        for(const [index,[id,zone]] of locations.entries()){
+        for(const [id,zone,row] of locations){
+          const isCivic=id==='hist'||id==='mauso';
+          const isChurch=id==='basil'||id==='kazan';
           const [segment,,side]=ZONES[zone].lm.find(([,key])=>key===id);
           const model=LM[id]();
           const box=new THREE.Box3().setFromObject(model);
@@ -68,8 +73,8 @@ const fs=require('node:fs');
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
           if(!portrait && shots && !zone){
             display.add(model);
-            const width=index>=3?720:index===2?780:330;
-            const elevation=index>=3?.19:id==='gum'?.26:.12;
+            const width=isCivic||isChurch?720:id==='gum'?780:330;
+            const elevation=isCivic||isChurch?.19:id==='gum'?.26:.12;
             const extent=Math.max(size.y+size.z*elevation,(size.x+size.z*.3)*540/width)*.55;
             const span=extent*innerWidth/innerHeight;
             const camera=new THREE.OrthographicCamera(-span,span,extent,-extent,.1,250);
@@ -78,11 +83,13 @@ const fs=require('node:fs');
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sw=el.height*width/540;
-            const target=index>=3?cathedrals:studio;
-            target.drawImage(el,(el.width-sw)/2,0,sw,el.height,index>=3?(index-3)*720:index*330,0,width,540);
+            const target=isCivic?civic:isChurch?cathedrals:studio;
+            target.drawImage(el,(el.width-sw)/2,0,sw,el.height,row*(isCivic||isChurch?720:330),0,width,540);
             display.remove(model);
           }
-          const approach=index>=3?120:80;
+          const distances=id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
+            isChurch?[112,72,44,25]:[72,44,25];
+          const approach=isChurch?120:80;
           Game.dist=ZSEG.slice(0,zone).reduce((a,b)=>a+b,0)+segment*40-approach;
           Game.clearAll();
           Game.speed=19;
@@ -116,6 +123,19 @@ const fs=require('node:fs');
               checkStreet(seg,plot,id);
             }
           }else if(reach>20)throw Error('Scaled model crosses segment '+id);
+          if(isCivic){
+            const plot=worldBox.clone();
+            plot.min.z=s.g.position.z-reach;
+            plot.max.z=s.g.position.z+reach;
+            checkStreet(s,plot,id);
+            for(const item of [s.wall,...s.b,...s.rf]){
+              if(item.visible&&plot.intersectsBox(new THREE.Box3().setFromObject(item)))
+                throw Error('Monument intersects scenery '+id);
+            }
+            if(id==='hist'&&(Game.dist!==0||worldBox.max.y<26))
+              throw Error('Museum should be visible from the starting line');
+            if(id==='mauso'&&size.x/size.y<2.5)throw Error('Mausoleum proportions');
+          }
           if(zone===5){
             const approachSegments=WorldGenerator.segs.filter(seg=>
               seg.g.position.z>=s.g.position.z && seg.g.position.z<=s.g.position.z+80);
@@ -151,7 +171,7 @@ const fs=require('node:fs');
           for(let k=0;k<=approach-16;k++){
             if(k){WorldGenerator.update(1);Game.dist++;}
             WorldGenerator.animate(1/19);
-            const column=(index>=3?[112,72,44,25]:[72,44,25]).indexOf(approach-k);
+            const column=distances.indexOf(approach-k);
             if(column<0)continue;
             PlayerController.animate(.016,false);
             Game.cam(.016);
@@ -160,9 +180,24 @@ const fs=require('node:fs');
             const center=new THREE.Box3().setFromObject(active).getCenter(point).project(cam);
             if(Math.abs(center.x)<.95&&Math.abs(center.y)<.95&&Math.abs(center.z)<1)inFrame=true;
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
-            if(shots)(index>=3?churches:route).drawImage(renderer.domElement,column*w,index%3*h,w,h);
+            if(shots){
+              const strip=isCivic?square:isChurch?churches:route;
+              strip.drawImage(renderer.domElement,column*w,row*h,w,h);
+            }
           }
           if(!inFrame)throw Error("Outside camera view "+id);
+          if(id==='hist'){
+            // Advance in small steps over the true offset of the museum.
+            for(let step=0;step<40;step++){
+              WorldGenerator.update(.5);
+              Game.dist+=.5;
+              const crossed=s.g.position.z+active.position.z>=0;
+              if(Save.d.places.includes(id)!==crossed ||
+                 Explore.found.filter(key=>key===id).length!==Number(crossed))
+                throw Error('Museum discovery at the wrong distance');
+            }
+            if(!Save.d.places.includes(id))throw Error('Museum discovery missing');
+          }
         }
         // The theatre borrows the same light. A cathedral visit must not
         // change its original range or the brightness on the next visit.
@@ -172,11 +207,12 @@ const fs=require('node:fs');
         Game.clearAll();
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
-        return {stats,gumView,churches:shots&&churches.canvas.toDataURL(),
+        return {stats,gumView,civic:shots&&!portrait&&civic.canvas.toDataURL(),square:shots&&square.canvas.toDataURL(),
+          churches:shots&&churches.canvas.toDataURL(),
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

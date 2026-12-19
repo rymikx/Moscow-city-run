@@ -30,13 +30,14 @@ const WorldGenerator={segs:[],
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
-  let basilApproach=false,gumSide=0;
+  let basilApproach=false,backdropSide=0;
   Z0.lm.forEach(([i,id,x,scale=1])=>{
-   // The long gallery extends into the two adjacent plots.
-   if(id==='gum'&&Math.abs(i-li)<=1)gumSide=Math.sign(x);
+   // Keep the skyline clear of the long gallery and museum spires.
+   if((id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
    const side=x>0?1:0;
    if(i===li)skip[side]=1;
-   if(i===li+1)cl[side]=id==='basil'?6:2;
+   if(i===li+1)cl[side]=id==='basil'||id==='hist'?6:2;
+   if(id==='hist'&&i===li+2)cl[side]=3;
    if(id==='basil'&&(i===li+1||i===li+2)){
      basilApproach=true;
      if(i===li+2)cl[side]=3;
@@ -68,9 +69,9 @@ const WorldGenerator={segs:[],
    const w=far?R(12,17):R(6,9),dp=far?R(10,14):pitch*R(.84,.9),h=far?R(Z.fh[0],Z.fh[1]):R(Z.bh[0],Z.bh[1]);
    m.material=FACM[far?Z.ff:fm[RI(0,fm.length-1)]];m.geometry=far?bldG:streetEnvelope(m.material);
    // Reserve depth for the wings and keep the roofline clear of the backdrop.
-   const behindGum=far&&side===gumSide;
-   m.scale.set(w,behindGum?h*.4:h,dp);
-   const x=side*(far?R(26,40)+w/2+(skip[sd]||behindGum?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
+   const backdrop=far&&side===backdropSide;
+   m.scale.set(w,backdrop?h*.4:h,dp);
+   const x=side*(far?R(26,40)+w/2+(skip[sd]||backdrop?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,h+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
   const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
