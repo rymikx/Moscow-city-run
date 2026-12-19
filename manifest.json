@@ -25,6 +25,7 @@
  "src/config/21_zones.js",
  "src/systems/square.js",
  "src/systems/obstacle_mesh.js",
+ "src/content/red_square.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",

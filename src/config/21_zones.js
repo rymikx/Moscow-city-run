@@ -1,7 +1,7 @@
 const ZONES=[
 {n:'\u041a\u0440\u0430\u0441\u043d\u0430\u044f \u043f\u043b\u043e\u0449\u0430\u0434\u044c',len:36,rd:0,gr:0x7d776b,fm:[0],bh:[10,18],nb:3,sd:[1,0],rf:0,tr:0,far:1,ff:0,fh:[24,40],wall:1,wt:0,bill:0,bridge:0,
  secs:[{to:8,fm:[2,0],bh:[12,20],nb:4},{to:26,fm:[0,11],bh:[10,14],nb:2},{to:36,fm:[2,11],bh:[10,18],nb:3,tr:2}],
- lm:[[1,'hist',-22],[3,'tower2',13],[6,'kazan',-22],[9,'mauso',9],[12,'gum',-22],[14,'tower',13],[17,'senate',22],[20,'ivan',23],[24,'tower4',13],[28,'church',-24],[32,'basil',-22]]},
+ lm:[[1,'hist',-22],[3,'tower2',13],[6,'kazan',-22],[9,'mauso',9],[12,'gum',-14],[14,'tower',13],[17,'senate',22],[20,'ivan',23],[24,'tower4',13],[28,'church',-24],[32,'basil',-22]]},
 {n:'\u041c\u0430\u043d\u0435\u0436\u043d\u0430\u044f \u043f\u043b\u043e\u0449\u0430\u0434\u044c',len:32,rd:0,gr:0x6d7a5a,fm:[1,2],bh:[12,20],nb:3,sd:[1,0],rf:0,tr:3,far:1,ff:1,fh:[26,44],wall:1,wt:0,bill:0,bridge:0,
  secs:[{to:8,fm:[1,8,9],bh:[16,28],nb:4,rd:1,gr:0x66665e},{to:22,fm:[2,11],bh:[10,16],nb:2,rd:3,tr:6,gr:0x5f8a4e,grass:1},{to:32,fm:[2,1,11],bh:[12,20],nb:3,rd:0,tr:3}],
  lm:[[1,'duma',-21],[4,'hotel',-24],[8,'obelisk',9],[11,'flame',9],[14,'tower3',13],[15,'kutafya',10.5],[17,'grotto',9],[21,'tower4',13],[25,'manege',-20],[28,'fount',-13],[30,'hotel',-24]]},
