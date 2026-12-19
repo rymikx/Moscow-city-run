@@ -37,6 +37,16 @@ const fs=require('node:fs');
         const sun=new THREE.DirectionalLight(0xfff1de,1.05);
         sun.position.set(-5,7,5);
         display.add(sun);
+        function checkStreet(seg,bounds,id){
+          if(!seg.street.visible)return;
+          const vertices=seg.street.geometry.attributes.position;
+          const point=new THREE.Vector3();
+          for(let j=0;j<vertices.count;j++){
+            point.fromBufferAttribute(vertices,j).applyMatrix4(seg.street.matrixWorld);
+            if(bounds.containsPoint(point))throw Error('Lamp or bollard inside '+id);
+          }
+        }
+        let gumView;
         for(const [index,[id,zone]] of locations.entries()){
           const [segment,,side]=ZONES[zone].lm.find(([,key])=>key===id);
           const model=LM[id]();
@@ -81,10 +91,31 @@ const fs=require('node:fs');
           const s=WorldGenerator.segs.find(s=>s.lm.some(o=>o.userData.placeId===id));
           if(!s)throw Error('Missing landmark '+id+' in zone '+zone);
           const active=s.lm.find(o=>o.userData.placeId===id);
+          scene.updateMatrixWorld(true);
           const worldBox=new THREE.Box3().setFromObject(active);
           if(side>0?worldBox.min.x<4.8:worldBox.max.x> -4.8)throw Error('Road overlap '+id);
-          if(Math.max(-box.min.x,box.max.x)*active.scale.x+3>20)
-            throw Error('Scaled model crosses segment '+id);
+          const reach=Math.max(-box.min.x,box.max.x)*active.scale.x+3;
+          if(id==='gum'){
+            // The enlarged gallery owns the central plot and up to 14 m of
+            // each neighbour. Test the entire footprint for all ±3 m offsets.
+            const width=worldBox.max.z-worldBox.min.z;
+            if(width<56||worldBox.max.y<28||reach>34)throw Error('Unexpected GUM scale');
+            const plot=worldBox.clone();
+            plot.min.z=s.g.position.z-reach;
+            plot.max.z=s.g.position.z+reach;
+            const neighbours=WorldGenerator.segs.filter(seg=>Math.abs(seg.g.position.z-s.g.position.z)<=40);
+            if(neighbours.length!==3)throw Error('Incomplete GUM block');
+            for(const seg of neighbours){
+              for(const item of [...seg.b,...seg.rf,...seg.lm]){
+                if(item===active||!item.visible)continue;
+                const bounds=new THREE.Box3().setFromObject(item);
+                if(bounds.intersectsBox(plot))throw Error('Building overlaps GUM '+JSON.stringify({plot,bounds,segment:seg.g.position.z}));
+                if(bounds.max.x<0&&bounds.max.y>worldBox.max.y*.56)
+                  throw Error('Neighbour hides GUM roofline');
+              }
+              checkStreet(seg,plot,id);
+            }
+          }else if(reach>20)throw Error('Scaled model crosses segment '+id);
           if(zone===5){
             const approachSegments=WorldGenerator.segs.filter(seg=>
               seg.g.position.z>=s.g.position.z && seg.g.position.z<=s.g.position.z+80);
@@ -101,13 +132,8 @@ const fs=require('node:fs');
               if(local.elements[12]*side>0)throw Error('Trees in cathedral approach');
             }
           }
-          const vertices=s.street.geometry.attributes.position;
+          checkStreet(s,worldBox,id);
           const point=new THREE.Vector3();
-          s.street.updateWorldMatrix(true,false);
-          if(s.street.visible)for(let j=0;j<vertices.count;j++){
-            point.fromBufferAttribute(vertices,j).applyMatrix4(s.street.matrixWorld);
-            if(worldBox.containsPoint(point))throw Error('Lamp or bollard inside '+id);
-          }
           if(model===active||model.children[0].geometry!==active.children[0].geometry)
             throw Error('Geometry should be shared between distinct instances '+id);
           const relief=active.getObjectByName('relief');
@@ -133,6 +159,7 @@ const fs=require('node:fs');
             renderer.render(scene,cam);
             const center=new THREE.Box3().setFromObject(active).getCenter(point).project(cam);
             if(Math.abs(center.x)<.95&&Math.abs(center.y)<.95&&Math.abs(center.z)<1)inFrame=true;
+            if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots)(index>=3?churches:route).drawImage(renderer.domElement,column*w,index%3*h,w,h);
           }
           if(!inFrame)throw Error("Outside camera view "+id);
@@ -145,11 +172,11 @@ const fs=require('node:fs');
         Game.clearAll();
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
-        return {stats,churches:shots&&churches.canvas.toDataURL(),
+        return {stats,gumView,churches:shots&&churches.canvas.toDataURL(),
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

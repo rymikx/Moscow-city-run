@@ -30,8 +30,10 @@ const WorldGenerator={segs:[],
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
-  let basilApproach=false;
-  Z0.lm.forEach(([i,id,x])=>{
+  let basilApproach=false,gumSide=0;
+  Z0.lm.forEach(([i,id,x,scale=1])=>{
+   // The long gallery extends into the two adjacent plots.
+   if(id==='gum'&&Math.abs(i-li)<=1)gumSide=Math.sign(x);
    const side=x>0?1:0;
    if(i===li)skip[side]=1;
    if(i===li+1)cl[side]=id==='basil'?6:2;
@@ -43,7 +45,7 @@ const WorldGenerator={segs:[],
    const o=getLM(id);
    o.position.set(x,0,R(-3,3));
    o.rotation.y=x<0?Math.PI/2:-Math.PI/2;
-   o.scale.setScalar(id==='basil'?1.12:1);
+   o.scale.setScalar(scale);
    if(o.userData.lit){
      o.add(LS);
      // Keep the cathedral fill light near the facade, off the player's lane.
@@ -65,11 +67,13 @@ const WorldGenerator={segs:[],
    const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<Z.nb&&k>=cl[sd]));m.visible=!!on;if(!on)return;
    const w=far?R(12,17):R(6,9),dp=far?R(10,14):pitch*R(.84,.9),h=far?R(Z.fh[0],Z.fh[1]):R(Z.bh[0],Z.bh[1]);
    m.material=FACM[far?Z.ff:fm[RI(0,fm.length-1)]];m.geometry=far?bldG:streetEnvelope(m.material);
-   m.scale.set(w,h,dp);
-   const x=side*(far?R(26,40)+w/2+(skip[sd]?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
+   // Reserve depth for the wings and keep the roofline clear of the backdrop.
+   const behindGum=far&&side===gumSide;
+   m.scale.set(w,behindGum?h*.4:h,dp);
+   const x=side*(far?R(26,40)+w/2+(skip[sd]||behindGum?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,h+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
-  const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil').map(o=>Math.sign(o.position.x));
+  const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
   Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,occupied);
   Planting.level(s.trees,s.g.position.z);
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
