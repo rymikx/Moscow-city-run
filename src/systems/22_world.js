@@ -36,7 +36,8 @@ const WorldGenerator={segs:[],
   Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
-   const wide=id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
+   const theatreSquare=id==='metropol'||id==='bolshoi';
+   const wide=theatreSquare||id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.
    if((id==='manege'&&i===li+2)||(id==='fount'&&i===li+1)||(i===li&&['grotto','obelisk','flame'].includes(id)))
@@ -45,15 +46,15 @@ const WorldGenerator={segs:[],
    const side=x>0?1:0;
    // Turning the facade brings one rear corner closer to the backdrop.
    if((wide||id==='metro'||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
-     setbacks[side]=Math.max(setbacks[side],turn?17:9);
-   if((id==='detmir'||id==='tsum')&&i===li+2){
+     setbacks[side]=Math.max(setbacks[side],id==='bolshoi'?21:turn?17:9);
+   if((theatreSquare||id==='detmir'||id==='tsum')&&i===li+2){
      cl[side]=3;
      clearTrees=Math.sign(x);
    }
    if(i===li)skip[side]=1;
    if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
    if(i===li+1){
-     if(id==='metro'||id==='tsum'){
+     if(theatreSquare||id==='metro'||id==='tsum'){
        // Keep two shops facing the forecourt without blocking the entrance.
        cl[side]=3;
        frontRow[side]=21;
@@ -78,7 +79,8 @@ const WorldGenerator={segs:[],
        LS.distance=22;
        LS.intensity=.52;
      }else{
-       LS.position.set(0,16,18);
+       // Grazing light from above the pediment avoids washing out the columns.
+       LS.position.set(0,53/scale,15/scale);
        LS.distance=70;
        LS.intensity=2.4;
      }

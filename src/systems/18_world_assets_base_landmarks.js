@@ -76,9 +76,6 @@ function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();retu
   hand((hh+mm/60)/12*T,58,9);hand(mm/60*T,88,6);x.fillStyle='#f2d070';x.beginPath();x.arc(c,c,9,0,T);x.fill()})}
 const CLKT=clockTex(),CLK=M(0xffffff,{map:CLKT,emissiveMap:CLKT,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
 const LM={};
-LM.bolshoi=()=>{const g=new THREE.Group(),cr=M(0xefe3c0),wh=M(0xfaf6ea),gd=gold();mesh(boxG,FACM[2],g,0,5.5,0,26,11,12);mesh(boxG,cr,g,0,11.3,0,26.6,.6,12.6);
- for(let i=0;i<8;i++)mesh(cylG,wh,g,-7+i*2,5,6.8,.6,10,.6);mesh(boxG,wh,g,0,10.4,6.3,16.4,1.2,2.2);mesh(boxG,cr,g,0,.5,6.3,17,1,2.6);
- mesh(new THREE.CylinderGeometry(1,1,1,3),wh,g,0,12,6.3,8.5,2.2,2).rotation.x=-Math.PI/2;mesh(boxG,gd,g,0,15.2,6.3,2.4,.6,1.2);for(let i=-1.5;i<=1.5;i++)mesh(sphG,gd,g,i*.6,16.1,6.3,.28,.6,.4);mesh(boxG,gd,g,0,16.6,6.3,.5,1.6,.5);return g};
 LM.stalin=()=>{const g=new THREE.Group(),m=FACM[1],gn=M(0xd7c9a0);mesh(boxG,m,g,0,8,0,22,16,14);mesh(boxG,m,g,0,21,0,15,10,10);mesh(boxG,m,g,0,30.5,0,9,9,8);mesh(boxG,gn,g,0,35.5,0,10,1,9);
  pyr(g,M(0x9ec9b0,{metalness:.4}),0,41,0,6.4,10,6.4);mesh(cylG,gold(),g,0,48,0,.12,5,.12);mesh(new THREE.OctahedronGeometry(1),ruby(),g,0,50.8,0,.8,.9,.3);[-1,1].forEach(s=>mesh(boxG,gn,g,s*8,17.4,0,4,2,8));return g};
 LM.cathedral=()=>{const g=new THREE.Group(),wh=FACM[8],gd=gold();mesh(boxG,wh,g,0,10,0,30,20,30);mesh(cylG,wh,g,0,25,0,7,10,7);mesh(domeG,gd,g,0,30,0,7.5,6,7.5);mesh(cylG,gd,g,0,38,0,.2,6,.2);mesh(boxG,gd,g,0,39,0,1.6,.3,.3);

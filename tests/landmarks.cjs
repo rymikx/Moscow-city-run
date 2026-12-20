@@ -28,12 +28,14 @@ const fs=require('node:fs');
           ['duma',1,0],['hotel',1,1],['hotel',1,2,1],['hotel',3,3],['duma',3,4],
           ['obelisk',1,0],['flame',1,1],['grotto',1,0],['manege',1,1],
           ['fount',1,0],['fount',2,1],['lubyanka',2,0],['detmir',2,1],
-          ['metro',2,0],['tsum',2,1]];
+          ['metro',2,0],['tsum',2,1],
+          ['metropol',2,0],['bolshoi',2,1],['metropol',3,2],
+          ['metropol',4,3],['metropol',4,4,1]];
         // The hotel appears twice in one zone. Track the actual segments so a
         // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
         ZONES.forEach((zone,i)=>{
-          for(const [segment,key] of zone.lm)if(['hotel','duma','lubyanka','detmir','tsum'].includes(key))
+          for(const [segment,key] of zone.lm)if(['hotel','duma','lubyanka','detmir','tsum','metropol','bolshoi'].includes(key))
             remaining.add([i,segment,key].join('/'));
         });
         const portrait=innerWidth<innerHeight;
@@ -54,6 +56,7 @@ const fs=require('node:fs');
         const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
         const lubyanka=canvas(1440,540),avenue=canvas(w*4,h*2);
         const passage=canvas(1440,540),theatre=canvas(w*4,h*2);
+        const opera=canvas(1440,540),plaza=canvas(w*4,h*5);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -118,7 +121,8 @@ const fs=require('node:fs');
         for(const [id,zone,row,occurrence=0] of locations){
           const isFountain=id==='fount',hall=id==='manege',grotto=id==='grotto';
           const station=id==='metro',shop=id==='tsum';
-          const angled=id==='lubyanka'||id==='detmir'||shop||station;
+          const inn=id==='metropol',stage=id==='bolshoi';
+          const angled=inn||stage||id==='lubyanka'||id==='detmir'||shop||station;
           const wide=(angled&&!station)||id==='duma'||id==='hotel';
           const memorial=id==='obelisk'||id==='flame';
           const isGarden=id==='tower3'||id==='kutafya';
@@ -149,6 +153,7 @@ const fs=require('node:fs');
               isFountain?[fountain,row*720,720,row?.87:.34]:
               hall||grotto?[manezhnaya,row*620,row?820:620,row?.33:.19]:
               memorial?[memorials,row*480,row?960:480,row?.64:.19]:
+              inn||stage?[opera,row*720,720,.215]:
               station||shop?[passage,row*640,row?800:640,.19]:
               angled?[lubyanka,row*720,720,.21]:
               wide?[offices,row*720,720,.21]:
@@ -196,6 +201,37 @@ const fs=require('node:fs');
           if(angled){
             const normal=new THREE.Vector3(0,0,1).transformDirection(active.matrixWorld);
             if(normal.z<.15||normal.x*side>=0)throw Error('Incorrect facing '+id);
+            if(inn){
+              const art=active.getObjectByName('ceramic-panel');
+              const other=model.getObjectByName('ceramic-panel');
+              if(!art.visible||art.geometry!==other.geometry||art.material!==other.material)
+                throw Error('Missing or uncached ceramic panel');
+              const ctx=art.material.map.image.getContext('2d');
+              const colors=new Set(),pixels=ctx.getImageData(0,0,768,256).data;
+              for(let y=16;y<256;y+=16)for(let x=16;x<768;x+=16){
+                const k=4*(y*768+x);
+                colors.add(pixels[k]*65536+pixels[k+1]*256+pixels[k+2]);
+              }
+              if(colors.size<15)throw Error('Empty ceramic panel');
+              for(const x of [-6.6,0,6.6])for(const y of [13.13,15.28,17.42]){
+                const start=active.localToWorld(new THREE.Vector3(x,y,9));
+                const ray=new THREE.Raycaster(start,normal.clone().negate());
+                if(ray.intersectObject(active,true)[0]?.object!==art)
+                  throw Error('Ceramic frame hides artwork');
+              }
+            }
+            if(stage){
+              if(LS.parent!==active||LS.getWorldPosition(new THREE.Vector3()).y<=worldBox.max.y)
+                throw Error('Theatre fill light below the pediment');
+              // Check all eight shafts and all seven gaps independently.
+              for(let k=-7;k<=7;k++){
+                const start=active.localToWorld(new THREE.Vector3(k*1.255,6.8,9));
+                const ray=new THREE.Raycaster(start,normal.clone().negate());
+                const hit=ray.intersectObject(active,true)[0];
+                if(!hit||(k%2?hit.distance>2.6:hit.distance<7))
+                  throw Error('Theatre colonnade blocked or incomplete at '+k);
+              }
+            }
             if(station){
               for(const x of [-4.12,4.12]){
                 const start=active.localToWorld(new THREE.Vector3(x,1.8,3.54));
@@ -269,7 +305,7 @@ const fs=require('node:fs');
               throw Error('Museum should be visible from the starting line');
             if(id==='mauso'&&size.x/size.y<2.5)throw Error('Mausoleum proportions');
           }
-          if(hall||grotto||id==='detmir'||shop){
+          if(hall||grotto||id==='detmir'||shop||inn||stage){
             const distance=grotto?40:80;
             const before=WorldGenerator.segs.find(seg=>seg.g.position.z===s.g.position.z+distance);
             const matrix=new THREE.Matrix4();
@@ -338,7 +374,9 @@ const fs=require('node:fs');
             const foamVersion=foam?.geometry.attributes.position.version;
             const dropVersion=drops?.geometry.attributes.position.version;
             WorldGenerator.animate(.016);
-            if(station||shop){
+            if(inn&&!active.getObjectByName('ceramic-panel').visible)
+              throw Error('Ceramic panel lost on '+quality);
+            if(station||shop||inn){
               const letters=active.children.find(part=>part.name==='light');
               if(!letters?.visible||!letters.geometry.attributes.color)
                 throw Error('Missing lit lettering on '+id+' at '+quality);
@@ -378,18 +416,19 @@ const fs=require('node:fs');
                 const edge=active.localToWorld(new THREE.Vector3(x,16.38,z)).project(cam);
                 if(Math.abs(edge.x)>=1||Math.abs(edge.y)>=1)throw Error('Lettering clipped '+JSON.stringify(edge));
               }
-              const aim=active.localToWorld(station?new THREE.Vector3(0,9,3.81):
+              const aim=active.localToWorld(inn?new THREE.Vector3(0,15.28,6.45):
+                stage?new THREE.Vector3(0,15.08,8.85):station?new THREE.Vector3(0,9,3.81):
                 shop?new THREE.Vector3(0,3.81,7.08):id==='lubyanka'?
                 new THREE.Vector3(0,17.55,6.735):new THREE.Vector3(16.23,16.38,2.15));
               const dir=aim.clone().sub(cam.position);
               const ray=new THREE.Raycaster(cam.position,dir.clone().normalize(),0,dir.length()-.05);
               const ndc=aim.project(cam);
               if(Math.max(Math.abs(ndc.x),Math.abs(ndc.y),Math.abs(ndc.z))>=1)
-                throw Error('Clock or sign outside frame '+id+JSON.stringify(ndc));
+                throw Error('Landmark detail outside frame '+id+JSON.stringify(ndc));
               for(const seg of WorldGenerator.segs){
                 for(const obj of [...seg.b,...seg.lm]){
                   if(obj.visible&&ray.intersectObject(obj,true).length)
-                    throw Error('Clock or sign blocked '+id+' by '+(obj.userData.placeId||'house'));
+                    throw Error('Landmark detail blocked '+id+' by '+(obj.userData.placeId||'house'));
                 }
               }
             }
@@ -423,7 +462,7 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=station||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=inn||stage?plaza:station||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
@@ -432,7 +471,7 @@ const fs=require('node:fs');
           if(id==='flame')checkAnimation(active,model,'eternal-flame');
           if(isFountain)checkAnimation(active,model,'water-jets');
           if(!inFrame)throw Error("Outside camera view "+id);
-          if(id==='hist'||hall){
+          if(id==='hist'||hall||stage){
             // Advance over the true offset of each collectible landmark.
             for(let step=0;step<40;step++){
               WorldGenerator.update(.5);
@@ -455,6 +494,7 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          opera:shots&&!portrait&&opera.canvas.toDataURL(),plaza:shots&&plaza.canvas.toDataURL(),
           passage:shots&&!portrait&&passage.canvas.toDataURL(),theatre:shots&&theatre.canvas.toDataURL(),
           lubyanka:shots&&!portrait&&lubyanka.canvas.toDataURL(),avenue:shots&&avenue.canvas.toDataURL(),
           fountain:shots&&!portrait&&fountain.canvas.toDataURL(),spray:shots&&spray.canvas.toDataURL(),
@@ -467,7 +507,7 @@ const fs=require('node:fs');
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

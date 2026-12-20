@@ -50,6 +50,9 @@ const SquareArchitecture = (() => {
   // from the street, even when the facade is nearly edge-on.
   function lettering(b,label,angle,distance,u0,y0,scale,front,edge,lit=false){
     const paths={
+      О:[[.19,0,0,.2,0,.8,.19,1,.69,1,.89,.8,.89,.2,.69,0,.19,0]],
+      П:[[0,0,0,1,.86,1,.86,0]],
+      Ь:[[0,1,0,0,.7,0,.86,.12,.86,.42,.7,.54,0,.54]],
       Л:[[0,0,.15,.13,.26,1,.84,1,.84,0]],
       У:[[0,1,.43,.43],[.91,1,.26,0,.04,0]],
       Б:[[.8,1,0,1,0,0,.7,0,.86,.12,.86,.42,.7,.54,0,.54]],
@@ -84,6 +87,50 @@ const SquareArchitecture = (() => {
         f.face(lit?'light':front,pts,.13,front);
       }
     }
+  }
+
+  // Rounded sections along a profile in the plane facing the approach.
+  // Each knot is [forward, height, radius, optional half-depth].
+  function sculpture(b,x0,y0,z0,yaw,sides=8){
+    const c=cos(yaw),s=sin(yaw),step=2*PI/sides;
+    return function sweep(color,path,depth=0){
+      let last;
+      for(let j=0;j<path.length;j++){
+        const [u,y,r,w=r]=path[j],a=path[j-1]||path[j],d=path[j+1]||path[j];
+        const angle=Math.atan2(d[1]-a[1],d[0]-a[0]);
+        const ring=[];
+        for(let i=0;i<sides;i++){
+          const t=i*step,x=u-sin(angle)*r*cos(t),z=depth+w*sin(t);
+          ring.push([x0+c*x+s*z,y0+y+cos(angle)*r*cos(t),z0+c*z-s*x]);
+        }
+        if(last)for(let i=0;i<sides;i++){
+          const k=(i+1)%sides,t=(i+.5)*step,dx=-sin(angle)*cos(t);
+          b.panel(color,[last[i],last[k],ring[k],ring[i]],
+            [c*dx+s*sin(t),cos(angle)*cos(t),c*sin(t)-s*dx]);
+        }
+        last=ring;
+      }
+    };
+  }
+
+  function horse(sweep,gold,bronze,gleam,ink){
+    sweep(bronze,[[-.78,1.04,.04],[-1.12,1,.14],[-1.38,.54,.11],[-1.66,.47,.006]]);
+    for(const side of [-1,1]){
+      const x=side*.16;
+      sweep(gold,[[-.58,.95,.21],[-.56+x,.63,.13],[-.79+x,.4,.075],
+        [-.72+x,.13,.06],[-.62+x,.06,.09],[-.56+x,.035,.01]],x);
+      sweep(gold,[[.5,1.29,.17],[.66+x,1.08,.12],[1+x,1.08+x,.085],
+        [.98+x,.8+x,.055],[.9+x,.72+x,.083],[.85+x,.68+x,.01]],x);
+    }
+    sweep(gold,[[-1,.91,.01],[-.86,1,.26],[-.59,1.04,.36],[-.18,1.03,.31],
+      [.32,1.15,.37],[.61,1.32,.32],[.7,1.67,.25],[.93,1.88,.18],[1,1.9,.01]]);
+    sweep(bronze,[[.2,1.33,.01],[.4,1.75,.13],[.7,1.99,.1],[.96,2,.01]]);
+    sweep(gold,[[.72,1.9,.01],[.94,1.89,.2],[1.14,1.71,.135],[1.27,1.6,.096],[1.33,1.57,.01]]);
+    for(const side of [-1,1]){
+      sweep(ink,[[1.01,1.88,.006],[1.045,1.88,.031],[1.08,1.88,.004]],side*.17);
+      sweep(bronze,[[.38,1.82,.017],[.76,1.56,.018],[1.19,1.65,.018]],side*.211);
+    }
+    sweep(gleam,[[.87,1.95,.07],[.86,2.2,.005]]);
   }
 
   // Horizontal sections of a polygonal drum or tent. Radius measured to
@@ -484,5 +531,5 @@ const SquareArchitecture = (() => {
     }
   });
 
-  return {monument,facade,drum,archway,star,tiles,flag,lettering};
+  return {monument,facade,drum,archway,star,tiles,flag,lettering,sculpture,horse};
 })();

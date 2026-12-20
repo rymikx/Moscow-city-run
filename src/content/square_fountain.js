@@ -6,45 +6,9 @@
     granite=0x663f46,rim=0xb47c6b,stone=0xe8b998,waterY=.84;
   const count=16,source=6.56,landing=4.66;
 
-  // Rounded sections along a profile in the plane facing the approach.
-  // Each knot is [forward, height, radius, optional half-depth].
   function rider(b){
-    const c=cos(-.82),s=sin(-.82);
-    function sweep(color,path,depth=0){
-      let last;
-      for(let j=0;j<path.length;j++){
-        const [u,y,r,w=r]=path[j],a=path[j-1]||path[j],d=path[j+1]||path[j];
-        const angle=Math.atan2(d[1]-a[1],d[0]-a[0]);
-        const ring=[];
-        for(let i=0;i<8;i++){
-          const t=i*turn/8,x=u-sin(angle)*r*cos(t),z=depth+w*sin(t);
-          ring.push([c*x+s*z,5.29+y+cos(angle)*r*cos(t),c*z-s*x]);
-        }
-        if(last)for(let i=0;i<8;i++){
-          const k=(i+1)%8,t=(i+.5)*turn/8,dx=-sin(angle)*cos(t);
-          b.panel(color,[last[i],last[k],ring[k],ring[i]],
-            [c*dx+s*sin(t),cos(angle)*cos(t),c*sin(t)-s*dx]);
-        }
-        last=ring;
-      }
-    }
-    sweep(bronze,[[-.78,1.04,.04],[-1.12,1,.14],[-1.38,.54,.11],[-1.66,.47,.006]]);
-    for(const side of [-1,1]){
-      const x=side*.16;
-      sweep(gold,[[-.58,.95,.21],[-.56+x,.63,.13],[-.79+x,.4,.075],
-        [-.72+x,.13,.06],[-.62+x,.06,.09],[-.56+x,.035,.01]],x);
-      sweep(gold,[[.5,1.29,.17],[.66+x,1.08,.12],[1+x,1.08+x,.085],
-        [.98+x,.8+x,.055],[.9+x,.72+x,.083],[.85+x,.68+x,.01]],x);
-    }
-    sweep(gold,[[-1,.91,.01],[-.86,1,.26],[-.59,1.04,.36],[-.18,1.03,.31],
-      [.32,1.15,.37],[.61,1.32,.32],[.7,1.67,.25],[.93,1.88,.18],[1,1.9,.01]]);
-    sweep(bronze,[[.2,1.33,.01],[.4,1.75,.13],[.7,1.99,.1],[.96,2,.01]]);
-    sweep(gold,[[.72,1.9,.01],[.94,1.89,.2],[1.14,1.71,.135],[1.27,1.6,.096],[1.33,1.57,.01]]);
-    for(const side of [-1,1]){
-      sweep(ink,[[1.01,1.88,.006],[1.045,1.88,.031],[1.08,1.88,.004]],side*.17);
-      sweep(bronze,[[.38,1.82,.017],[.76,1.56,.018],[1.19,1.65,.018]],side*.211);
-    }
-    sweep(gleam,[[.87,1.95,.07],[.86,2.2,.005]]);
+    const sweep=SquareArchitecture.sculpture(b,0,5.29,0,-.82);
+    SquareArchitecture.horse(sweep,gold,bronze,gleam,ink);
     // Cloak, boots, armour and crested helmet.
     sweep(bronze,[[-1.48,1.61,.01],[-1,1.57,.11,.18],[-.59,1.73,.16,.25],[-.1,1.99,.09]]);
     for(const side of [-1,1]){
