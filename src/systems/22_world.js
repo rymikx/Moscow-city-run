@@ -37,7 +37,8 @@ const WorldGenerator={segs:[],
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
    const historicChurch=id==='church'||id==='church2';
-   const tverskaya=id==='mossovet'||id==='stalin'||id==='mfa';
+   const gates=id==='station'||id==='arch';
+   const tverskaya=gates||id==='mossovet'||id==='stalin'||id==='mfa';
    const forecourt=tverskaya||id==='metropol'||id==='bolshoi'||id==='kgwall'||historicChurch;
    const wide=forecourt||id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
@@ -60,7 +61,9 @@ const WorldGenerator={segs:[],
      clearTrees=Math.sign(x);
    }
    if(i===li)skip[side]=1;
-   if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
+   // The station block has three longer plots. Its last plot would
+   // extend back into the landmark even with the usual three-house cap.
+   if(wide&&i===li-1)end[side]=Math.min(gates?Z.nb-1:Z.nb,3);
    if(i===li+1){
      if(forecourt||id==='metro'||id==='tsum'){
        // Keep two shops facing the forecourt without blocking the entrance.
@@ -70,7 +73,7 @@ const WorldGenerator={segs:[],
      else cl[side]=wide||id==='basil'||id==='hist'?6:2;
    }
    if(id==='hist'&&i===li+2)cl[side]=3;
-   if(historicChurch&&i>=li&&i<=li+2)clearBridges=true;
+   if((historicChurch||gates)&&i>=li&&i<=li+2)clearBridges=true;
    if(id==='basil'&&(i===li+1||i===li+2)){
      clearBridges=true;
      if(i===li+2)cl[side]=3;
@@ -87,6 +90,10 @@ const WorldGenerator={segs:[],
        LS.position.set(-2.2,12.25,5.4);
        LS.distance=15;
        LS.intensity=1.48;
+     }else if(id==='station'){
+       LS.position.set(-5.4,11.6,10.2);
+       LS.distance=25;
+       LS.intensity=1.46;
      }else if(id==='basil'){
        LS.position.set(0,12,13);
        LS.distance=22;

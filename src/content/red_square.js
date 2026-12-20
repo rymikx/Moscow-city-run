@@ -52,6 +52,7 @@ const SquareArchitecture = (() => {
     const paths={
       О:[[.19,0,0,.2,0,.8,.19,1,.69,1,.89,.8,.89,.2,.69,0,.19,0]],
       П:[[0,0,0,1,.86,1,.86,0]],
+      З:[[0,.83,.16,1,.68,1,.84,.83,.84,.63,.67,.51,.31,.51],[.67,.51,.86,.37,.86,.14,.7,0,.15,0,0,.16]],
       Ш:[[0,1,0,0,.9,0,.9,1],[.45,0,.45,1]],
       В:[[0,0,0,1,.69,1,.84,.86,.84,.64,.68,.51,0,.51],[.68,.51,.86,.38,.86,.13,.69,0,0,0]],
       Ь:[[0,1,0,0,.7,0,.86,.12,.86,.42,.7,.54,0,.54]],
@@ -533,5 +534,5 @@ const SquareArchitecture = (() => {
     }
   });
 
-  return {monument,facade,drum,archway,star,tiles,flag,lettering,sculpture,horse};
+  return {monument,facade,drum,archway,star,tiles,flag,lettering,sculpture,horse,dial};
 })();

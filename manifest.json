@@ -40,6 +40,7 @@
  "src/content/kitay_gorod.js",
  "src/content/tverskaya.js",
  "src/content/poets.js",
+ "src/content/tverskaya_gates.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",
