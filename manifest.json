@@ -37,6 +37,7 @@
  "src/content/lubyanka_square.js",
  "src/content/theatre_passage.js",
  "src/content/theatre_square.js",
+ "src/content/kitay_gorod.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",

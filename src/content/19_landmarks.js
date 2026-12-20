@@ -13,9 +13,6 @@ const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=
 const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
 const signT=(t,bg)=>ctex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
 const clockFace=(g,x,y,z,r,flip)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(r,40),CLK);d.position.set(x,y,z);if(flip)d.rotation.y=Math.PI;g.add(d)};
-LM.kgwall=()=>{const g=new THREE.Group();B_(g,wallM,0,3.2,0,34,6.4,1.8);for(let i=0;i<17;i++)B_(g,wallM,-16+i*2,7.2,0,1.2,1.6,1.1);B_(g,FACM[0],-10,6,0,5,12,5);Y_(g,grn,-10,14,0,3.6,5,3.6);return g};
-const churchV=(bm,dm,tall)=>{const g=new THREE.Group(),gd=gold();B_(g,bm,0,4.5,0,9,9,12);B_(g,wht,0,9.2,0,9.4,.5,12.4);C_(g,bm,0,11.5,0,2.4,4.6);onion(g,dm,0,13.8,0,1.9);[-3.6,3.6].forEach(x=>{C_(g,bm,x,10.5,-4,1,2.5);onion(g,dm,x,11.8,-4,.8)});B_(g,bm,0,tall/2,6.8,3.6,tall,3.6);K_(g,dm,0,tall+3,6.8,2.4,6);mesh(cylG,gd,g,0,tall+7.2,6.8,.1,2,.1);Y_(g,wht,0,3,8,5,2.4,2.4);return g};
-LM.church=()=>churchV(wht,DOMES[4],13);LM.church2=()=>churchV(FACM[3],DOMES[0],11);
 LM.pushkin=()=>{const g=new THREE.Group(),f=new THREE.Group();C_(g,stn,0,.1,0,3.6,.5);B_(g,M(0x8a8f96),0,1.8,0,2.6,3,2.6);f.position.y=3.3;g.add(f);stat(f,3.6,brz,1);return g};
 LM.mayak=()=>{const g=new THREE.Group(),f=new THREE.Group();B_(g,M(0x777c84),0,3,0,2.6,6,2.6);f.position.y=6;f.rotation.x=-.1;g.add(f);stat(f,7,M(0x55585f,{metalness:.6,roughness:.4}),1.4);return g};
 LM.station=()=>{const g=new THREE.Group();B_(g,FACM[13],0,7,0,38,14,14);B_(g,wht,0,14.3,0,38.6,.6,14.6);B_(g,FACM[13],0,10,0,11,20,15);B_(g,wht,0,20.3,0,11.6,.6,15.6);pedi(g,wht,0,22,7.6,5.4,3.4,2.6);clockFace(g,0,17,7.55,2.2);[-1,1].forEach(s=>{B_(g,FACM[13],s*14,17,0,6,6,12);Y_(g,gry,s*14,21,0,4.6,3,8)});B_(g,M(0x4a5a58),0,5.6,12.4,26,.5,6);for(let i=-2;i<=2;i++)C_(g,dkm,i*6,2.8,14.6,.25,5.6);return g};
@@ -86,17 +83,6 @@ LM.tower5=()=>{const g=new THREE.Group();   /* \u0411\u0435\u043a\u043b\u0435\u0
 
 /*LM3-BLOCK-END lm3_b1.js*/
 /*LM3-BLOCK lm3_bA.js*/
-/* ---- Batch A: Senate, Ivan the Great, churches, Duma, Hotel Moskva, obelisk, Eternal Flame, Grotto, Manege, fountain ---- */
-const fA=(g,half,y,w,h,o)=>[0,Math.PI,Math.PI/2,-Math.PI/2].forEach(ry=>arch(g,Math.sin(ry)*(half+.03),y,Math.cos(ry)*(half+.03),w,h,Object.assign({ry},o||{})));
-/* Orthodox church (two variants): arched windows, kokoshnik gables, apse, five domes, porch arcade, tent bell tower */
-const churchV2=(hex,css,trim,dm,tall)=>{const g=new THREE.Group(),gd=gold(),W=9,H=8,D=12,bm=(w,h)=>fxs(css,trim,'#26232b',w,h,{shape:'arch',band:[.7],j0:1,j1:1}),pm=M(hex,{roughness:.8});
- B_(g,bm(W,H),0,H/2,0,W,H,D);B_(g,stone,0,H+.25,0,W+.6,.5,D+.6);C_(g,pm,0,H/2,-D/2-1.2,2.6,H);K_(g,GRN,0,H+1.4,-D/2-1.2,2.8,2.8);
- for(let i=0;i<4;i++){Y_(g,stone,W/2+.1,H+1.2,-4.2+i*2.8,.9,1.5,1.3);Y_(g,stone,-W/2-.1,H+1.2,-4.2+i*2.8,.9,1.5,1.3)}Y_(g,stone,0,H+1.5,D/2-.3,3.4,2,1);
- C_(g,pm,0,H+2.4,0,2.3,4.8);for(let i=0;i<4;i++)arch(g,Math.sin(i*Math.PI/2)*2.32,H+1,Math.cos(i*Math.PI/2)*2.32,.9,2.4,{ry:i*Math.PI/2});C_(g,stone,0,H+4.9,0,2.5,.4);onion(g,dm,0,H+5.1,0,1.9);mesh(cylG,gd,g,0,H+10.2,0,.07,1.5,.07);B_(g,gd,0,H+10.6,0,.7,.08,.08);
- [[-3.3,-3.8],[3.3,-3.8],[-3.3,3.8],[3.3,3.8]].forEach(([x,z])=>{C_(g,pm,x,H+1.6,z,.8,2.4);onion(g,dm,x,H+2.8,z,.8)});
- B_(g,pm,-1.5,tall/2,D/2+1.9,3.6,tall,3.6);B_(g,stone,-1.5,tall+.25,D/2+1.9,4.2,.5,4.2);fA(g,1.8,tall-3.2,1.2,2.6,{});K_(g,GRN,-1.5,tall+3.6,D/2+1.9,2.3,6.8);mesh(cylG,gd,g,-1.5,tall+7.8,D/2+1.9,.07,1.5,.07);
- for(let i=-1;i<=1;i++)arch(g,2.4+i*1.5,0,D/2+.04,1.2,3);B_(g,stone,2.4,3.4,D/2+.15,5.2,.5,.8);for(let i=0;i<3;i++)B_(g,stone,0,.15+i*.15,D/2+1.2+(2-i)*.6,6,.3,.8);return g};
-LM.church=()=>churchV2(0xf2efe6,'#f2efe6','#c8b88a',DOMES[4],14);LM.church2=()=>churchV2(0xe6c25a,'#e6c25a','#f9f3e0',DOMES[0],12);
 // Existing stepped towers for the other districts.
 const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.9]});
  B_(g,M(0xb89a6a),0,1.5,0,36,3,15);B_(g,m(14,18*sc),-11,3+9*sc,0,14,18*sc,14);B_(g,m(14,14*sc),11,3+7*sc,0,14,14*sc,14);B_(g,m(14,28*sc),0,3+14*sc,0,14,28*sc,13);B_(g,stone,0,3+28*sc+.3,0,15,.6,14);
@@ -105,14 +91,6 @@ const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#3
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
 LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
 /*LM3-BLOCK-END lm3_bA.js*/
-
-/*LM3-BLOCK lm3_bB.js*/
-/* ---- Batch B: Theatre Square ---- */
-/* Kitay-gorod wall: red brick with swallowtail merlons, loopholes, gate tower with arch and hipped tile roof, small corner tower */
-LM.kgwall=()=>{const g=new THREE.Group();B_(g,wallM,0,3.6,0,34,7.2,2);for(let i=0;i<17;i++){const x=-16+i*2;B_(g,wallM,x,8,0,1.2,1.6,1.1);Y_(g,wallM,x,9.2,0,.75,.8,.75)}for(let i=0;i<8;i++)arch(g,-14+i*4,3.2,1.04,.35,1.2);B_(g,stone,0,.2,0,34.6,.4,2.5);
- B_(g,wallM,-9,7,0,6,14,6);arch(g,-9,0,3.04,2.6,5.6);arch(g,-9,0,-3.04,2.6,5.6,{ry:Math.PI});B_(g,stone,-9,14.2,0,6.8,.5,6.8);merl(g,wallM,-11.5,-6.5,15.1,2.8,5,.9,1,.6);Y_(g,M(0x6b3a2a,{roughness:.6}),-9,18,0,4.4,6.4,4.4);
- B_(g,wallM,10,6,0,4,12,4);B_(g,stone,10,12.2,0,4.6,.5,4.6);Y_(g,M(0x6b3a2a,{roughness:.6}),10,15.4,0,3.1,5.6,3.1);return g};
-/*LM3-BLOCK-END lm3_bB.js*/
 
 /*LM3-BLOCK lm3_bC.js*/
 /* ---- Batch C: Tverskaya + Arbat ---- */

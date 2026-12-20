@@ -32,12 +32,13 @@ const WorldGenerator={segs:[],
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
   // The two Lubyanka Square plots share a segment on opposite sides.
   const setbacks=[0,0],frontRow=[12,12];
-  let basilApproach=false,byHall=false,clearTrees=0,reverseLamps=false;
+  let clearBridges=false,byHall=false,clearTrees=0,reverseLamps=false;
   Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
-   const theatreSquare=id==='metropol'||id==='bolshoi';
-   const wide=theatreSquare||id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
+   const historicChurch=id==='church'||id==='church2';
+   const forecourt=id==='metropol'||id==='bolshoi'||id==='kgwall'||historicChurch;
+   const wide=forecourt||id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.
    if((id==='manege'&&i===li+2)||(id==='fount'&&i===li+1)||(i===li&&['grotto','obelisk','flame'].includes(id)))
@@ -47,14 +48,14 @@ const WorldGenerator={segs:[],
    // Turning the facade brings one rear corner closer to the backdrop.
    if((wide||id==='metro'||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
      setbacks[side]=Math.max(setbacks[side],id==='bolshoi'?21:turn?17:9);
-   if((theatreSquare||id==='detmir'||id==='tsum')&&i===li+2){
+   if((forecourt||id==='detmir'||id==='tsum')&&i===li+2){
      cl[side]=3;
      clearTrees=Math.sign(x);
    }
    if(i===li)skip[side]=1;
    if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
    if(i===li+1){
-     if(theatreSquare||id==='metro'||id==='tsum'){
+     if(forecourt||id==='metro'||id==='tsum'){
        // Keep two shops facing the forecourt without blocking the entrance.
        cl[side]=3;
        frontRow[side]=21;
@@ -62,8 +63,9 @@ const WorldGenerator={segs:[],
      else cl[side]=wide||id==='basil'||id==='hist'?6:2;
    }
    if(id==='hist'&&i===li+2)cl[side]=3;
+   if(historicChurch&&i>=li&&i<=li+2)clearBridges=true;
    if(id==='basil'&&(i===li+1||i===li+2)){
-     basilApproach=true;
+     clearBridges=true;
      if(i===li+2)cl[side]=3;
    }
    if(i!==li||!LM[id])return;
@@ -117,7 +119,7 @@ const WorldGenerator={segs:[],
   Planting.level(s.trees,s.g.position.z);
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
   // Avoid hiding the skyline behind a pedestrian bridge on the approach.
-  s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0)&&!basilApproach;
+  s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0)&&!clearBridges;
   s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},
  animate(dt){
    Streets.water(dt);

@@ -355,5 +355,5 @@ const CathedralArchitecture = (() => {
 
   LM.basil=monument(basilBody,basilRelief);
 
-  return {cupola};
+  return {cupola,crest};
 })();
