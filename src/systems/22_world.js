@@ -37,7 +37,8 @@ const WorldGenerator={segs:[],
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
    const historicChurch=id==='church'||id==='church2';
-   const forecourt=id==='metropol'||id==='bolshoi'||id==='kgwall'||historicChurch;
+   const tverskaya=id==='mossovet'||id==='stalin'||id==='mfa';
+   const forecourt=tverskaya||id==='metropol'||id==='bolshoi'||id==='kgwall'||historicChurch;
    const wide=forecourt||id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.

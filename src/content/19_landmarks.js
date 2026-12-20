@@ -83,13 +83,13 @@ LM.tower5=()=>{const g=new THREE.Group();   /* \u0411\u0435\u043a\u043b\u0435\u0
 
 /*LM3-BLOCK-END lm3_b1.js*/
 /*LM3-BLOCK lm3_bA.js*/
-// Existing stepped towers for the other districts.
+// The distant tower across the river on the embankment.
 const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.9]});
  B_(g,M(0xb89a6a),0,1.5,0,36,3,15);B_(g,m(14,18*sc),-11,3+9*sc,0,14,18*sc,14);B_(g,m(14,14*sc),11,3+7*sc,0,14,14*sc,14);B_(g,m(14,28*sc),0,3+14*sc,0,14,28*sc,13);B_(g,stone,0,3+28*sc+.3,0,15,.6,14);
  B_(g,m(10,10*sc),0,3+28*sc+5*sc+.6,0,10,10*sc,10);B_(g,m(6,7*sc),0,3+38*sc+3.6+.6,0,6,7*sc,6);B_(g,stone,0,3+45*sc+.9,0,7,.6,7);Y_(g,M(0x9ec9b0,{metalness:.4}),0,3+45*sc+6,0,4.4,10,4.4);mesh(cylG,gold(),g,0,3+45*sc+12.5,0,.1,4,.1);rstar(g,0,3+45*sc+15.2,0,1.2);
  [[-11,18*sc],[11,14*sc]].forEach(([x,h])=>{B_(g,stone,x,3+h+.3,0,14.8,.6,14.8);for(let i=0;i<9;i++)B_(g,stone,x-6+i*1.5,3+h+1,7,.25,1,.25);B_(g,M(0x9ec9b0,{metalness:.4}),x,3+h+3,0,6,4,6)});
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
-LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
+LM.stalinK=()=>hotelB('#d9c28a',1.15);
 /*LM3-BLOCK-END lm3_bA.js*/
 
 /*LM3-BLOCK lm3_bC.js*/
@@ -99,11 +99,6 @@ const grafT2=ctex(512,256,(x,w,h)=>{x.fillStyle='#8a7f78';x.fillRect(0,0,w,h);fo
  x.fillStyle='#2a2a30';x.beginPath();x.ellipse(256,100,50,64,0,0,6.29);x.fill();x.fillStyle='#e8c9a0';x.beginPath();x.ellipse(256,104,38,52,0,0,6.29);x.fill();x.fillStyle='#15151a';x.beginPath();x.moveTo(206,90);x.quadraticCurveTo(256,20,306,90);x.lineTo(296,70);x.quadraticCurveTo(256,40,216,70);x.fill();x.fillRect(228,96,16,6);x.fillRect(268,96,16,6);x.fillRect(240,132,32,4);
  x.fillStyle='#d9342b';x.fillRect(190,160,132,70);x.fillStyle='#fff';x.font='bold 44px Impact,sans-serif';x.textAlign='center';x.fillText('\u0426\u041e\u0419 \u0416\u0418\u0412',256,214);x.font='bold 26px Impact,sans-serif';x.fillStyle='#ffd23f';x.fillText('\u041a\u0418\u041d\u041e',70,50);x.fillText('\u0412\u0418\u041a\u0422\u041e\u0420',440,60);x.fillStyle='#27e8ff';x.font='22px Impact,sans-serif';x.fillText('\u0417\u0412\u0415\u0417\u0414\u0410 \u041f\u041e \u0418\u041c\u0415\u041d\u0418 \u0421\u041e\u041b\u041d\u0426\u0415',90,236);
  x.strokeStyle='#27e8ff';x.lineWidth=3;for(let i=0;i<12;i++){x.beginPath();x.moveTo(R(0,w),R(150,h));x.lineTo(R(0,w),h);x.stroke()}});
-/* Stalinist high-rise (Tverskaya, Arbat): stepped tiers, corner turrets, rusticated base, spire with star */
-LM.stalin=()=>{const g=new THREE.Group(),fm=(w,h)=>fxs('#e8dcb0','#ffffff','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.92]}),sp=M(0x9ec9b0,{metalness:.4,roughness:.4});
- B_(g,M(0xb8a070),0,1.4,0,24,2.8,15);B_(g,fm(22,16),0,10.8,0,22,16,14);B_(g,stone,0,19.1,0,23,.6,15);B_(g,fm(16,12),0,25.4,0,16,12,11);B_(g,stone,0,31.7,0,17,.6,12);B_(g,fm(10,9),0,36.5,0,10,9,8);B_(g,stone,0,41.2,0,11,.5,9);
- B_(g,fm(6,6),0,44.7,0,6,6,6);Y_(g,sp,0,52,0,4.4,9,4.4);mesh(cylG,gold(),g,0,58.5,0,.1,4,.1);rstar(g,0,61.2,0,1.3);[-1,1].forEach(s=>{B_(g,fm(5,14),s*9.5,26.8,0,5,12,9);Y_(g,sp,s*9.5,35.5,0,3.8,5.5,3.8);B_(g,fm(4,8),s*7.2,23,0,4,8,10)});
- for(let k=0;k<3;k++)for(let i=-3;i<=3;i+=2)B_(g,stone,i*2.6,6+k*4.5,7.2,2,.2,.5);arch(g,0,2.8,7.04,3.4,5);return g};
 /* Pushkin monument: gilded-bronze figure with hand behind back on a tall granite pedestal, steps, inscriptions and four lamps */
 LM.pushkin=()=>{const g=new THREE.Group(),gr=M(0x8a8f96,{roughness:.5}),br=M(0x4a3a24,{metalness:.6,roughness:.4});C_(g,stone,0,.15,0,4.6,.4);for(let i=0;i<3;i++)B_(g,gr,0,.5+i*.3,0,3.8-i*.5,.3,3.8-i*.5);B_(g,gr,0,3.2,0,2.6,3.2,2.6);B_(g,gr,0,5,0,3,.4,3);B_(g,M(0x2a2d33),0,3.2,1.32,1.8,1.2,.05);
  const f=figure(g,4.6,br,.05);f.position.y=5.2;mesh(boxG,br,f,0,2.4,-.15,.7,1.5,.25);[[-2.8,2.8],[2.8,2.8],[-2.8,-2.8],[2.8,-2.8]].forEach(([x,z])=>{C_(g,dkm,x,1.6,z,.07,3.2);mesh(sphG,M(0xffe2a0,{emissive:0xffcf70,emissiveIntensity:.8}),g,x,3.3,z,.22,.22,.22,false)});return g};
