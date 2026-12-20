@@ -22,7 +22,7 @@ const WorldGenerator={segs:[],
    g.add(s.wall);
    const wg=s.wt=new THREE.Group();wg.visible=false;g.add(wg);const wp=new THREE.Mesh(waterG,waterM);wp.rotation.x=-Math.PI/2;wp.position.set(-31,-.03,0);wg.add(wp);wg.add(Streets.embankment());
    g.position.z=40-i*40;this.segs.push(s);this.reroll(s);scene.add(g)}},
- reroll(s){const d=Math.max(0,Game.dist-s.g.position.z),q=zoneAt(d),Z0=q.Z,li=Math.floor(q.local/40),sec=Z0.secs.find(x=>li<x.to)||Z0.secs[Z0.secs.length-1],Z=Object.assign({},Z0,sec),skip=[0,0],cl=[0,0];
+ reroll(s){const d=Math.max(0,Game.dist-s.g.position.z),q=zoneAt(d),Z0=q.Z,li=Math.floor(q.local/40),sec=Z0.secs.find(x=>li<x.to)||Z0.secs[Z0.secs.length-1],Z=Object.assign({},Z0,sec),skip=[0,0],cl=[0,0],end=[Z.nb,Z.nb];
   let fm=Z.fm;if(li>=Z0.len-3){const nx=ZONES[(q.zi+1)%ZONES.length];fm=fm.concat(nx.secs[0].fm||nx.fm)}   /* \u043f\u043b\u0430\u0432\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434: \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 3 \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0430 \u0437\u043e\u043d\u044b \u043f\u0440\u0438\u043c\u0435\u0448\u0438\u0432\u0430\u044e\u0442 \u0444\u0430\u0441\u0430\u0434\u044b \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0439 */
   const square=q.zi===0;
   s.street.visible=square;
@@ -32,11 +32,14 @@ const WorldGenerator={segs:[],
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
   let basilApproach=false,backdropSide=0;
   Z0.lm.forEach(([i,id,x,scale=1])=>{
-   // Keep the skyline clear of the long gallery and museum spires.
-   if((id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
+   // Wide facades occupy part of both neighbours. Leave the approach clear
+   // and reserve two 8 m building slots beyond the far edge of the landmark.
+   const wide=id==='duma'||id==='hotel';
+   if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
    const side=x>0?1:0;
    if(i===li)skip[side]=1;
-   if(i===li+1)cl[side]=id==='basil'||id==='hist'?6:2;
+   if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
+   if(i===li+1)cl[side]=wide||id==='basil'||id==='hist'?6:2;
    if(id==='hist'&&i===li+2)cl[side]=3;
    if(id==='basil'&&(i===li+1||i===li+2)){
      basilApproach=true;
@@ -65,17 +68,21 @@ const WorldGenerator={segs:[],
   });
   const pitch=40/Math.max(5,Z.nb);
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
-   const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<Z.nb&&k>=cl[sd]));m.visible=!!on;if(!on)return;
+   const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<end[sd]&&k>=cl[sd]));m.visible=!!on;if(!on)return;
    const w=far?R(12,17):R(6,9),dp=far?R(10,14):pitch*R(.84,.9),h=far?R(Z.fh[0],Z.fh[1]):R(Z.bh[0],Z.bh[1]);
    m.material=FACM[far?Z.ff:fm[RI(0,fm.length-1)]];m.geometry=far?bldG:streetEnvelope(m.material);
    // Reserve depth for the wings and keep the roofline clear of the backdrop.
    const backdrop=far&&side===backdropSide;
-   m.scale.set(w,backdrop?h*.4:h,dp);
+   // At the far end of the landmark, step the first row back down to street scale.
+   const height=backdrop?h*.4:!far&&side===backdropSide?Math.min(h,20):h;
+   m.scale.set(w,height,dp);
    const x=side*(far?R(26,40)+w/2+(skip[sd]||backdrop?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
-   if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,h+r.scale.y/2,z)}});
+   if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,height+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
   const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
-  Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,occupied);
+  // Trees also need to clear the projecting wings on adjacent segments.
+  const treeExclusions=backdropSide?[...occupied,backdropSide]:occupied;
+  Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,treeExclusions);
   Planting.level(s.trees,s.g.position.z);
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
   // Avoid hiding the skyline behind a pedestrian bridge on the approach.

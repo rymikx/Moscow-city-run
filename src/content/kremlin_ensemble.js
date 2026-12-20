@@ -76,17 +76,7 @@
   function tricolour(b){
     drum(b,0,rotundaZ,8,[[25.78,.53],[26.28,.53,green],[26.47,.24,gilt],
       [26.54,.095,stone],[31.02,.08,ivory],[31.21,.048,gilt]]);
-    // A folded edge stays readable when viewed nearly parallel to the street.
-    const point=(t,y)=>[-3.73*t,30.86-y+.19*sin(7*t)-.19*t,
-      rotundaZ+2.42*t+.38*sin(7*t)];
-    for(const [row,color] of [0xfffaff,0x1956b4,0xc52737].entries()){
-      const y=row*.84;
-      for(let i=0;i<12;i++){
-        const a=i/12,c=(i+1)/12;
-        const cloth=[point(a,y),point(c,y),point(c,y+.84),point(a,y+.84)];
-        for(const sign of [-1,1])b.panel(color,cloth,[0,0,sign]);
-      }
-    }
+    SquareArchitecture.flag(b,30.86,rotundaZ);
   }
 
   function senate(b){

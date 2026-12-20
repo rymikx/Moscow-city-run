@@ -92,6 +92,20 @@ const SquareArchitecture = (() => {
       [y+h*.45,r,base],[y+h*.9,r*.11,roof],[y+h,r*.05,bronze]]);
   }
 
+  function flag(b,top,z,scale=1){
+    // A folded edge stays readable when viewed nearly parallel to the street.
+    const point=(t,y)=>[-3.73*t*scale,top+scale*(-y+.19*sin(7*t)-.19*t),
+      z+scale*(2.42*t+.38*sin(7*t))];
+    for(const [row,color] of [0xfffaff,0x1956b4,0xc52737].entries()){
+      const y=row*.84;
+      for(let i=0;i<12;i++){
+        const a=i/12,c=(i+1)/12;
+        const cloth=[point(a,y),point(c,y),point(c,y+.84),point(a,y+.84)];
+        for(const sign of [-1,1])b.panel(color,cloth,[0,0,sign]);
+      }
+    }
+  }
+
   function star(b,y) {
     drum(b,0,0,8,[[y-1.6,.105],[y-.15,.085,bronze]]);
     const points=Array.from({length:10},(_,i)=>{
@@ -429,5 +443,5 @@ const SquareArchitecture = (() => {
     }
   });
 
-  return {monument,facade,drum,archway,star,tiles};
+  return {monument,facade,drum,archway,star,tiles,flag};
 })();

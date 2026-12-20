@@ -24,7 +24,15 @@ const fs=require('node:fs');
         const stats=[],locations=[['hist',0,0],['mauso',0,1],
           ['tower2',0,0],['tower',0,1],['gum',0,2],
           ['kazan',0,0],['basil',0,1],['basil',5,2],['senate',0,0],['ivan',0,1],
-          ['tower3',1,0],['kutafya',1,1]];
+          ['tower3',1,0],['kutafya',1,1],
+          ['duma',1,0],['hotel',1,1],['hotel',1,2,1],['hotel',3,3],['duma',3,4]];
+        // The hotel appears twice in one zone. Track the actual segments so a
+        // repeated first appearance cannot stand in for another view.
+        const remaining=new Set();
+        ZONES.forEach((zone,i)=>{
+          for(const [segment,key] of zone.lm)if(key==='hotel'||key==='duma')
+            remaining.add([i,segment,key].join('/'));
+        });
         const portrait=innerWidth<innerHeight;
         function canvas(width,height){
           const c=document.createElement('canvas');
@@ -37,6 +45,7 @@ const fs=require('node:fs');
         const civic=canvas(1440,540),square=canvas(w*3,h*2);
         const kremlin=canvas(1440,540),skyline=canvas(w*4,h*2);
         const towers=canvas(1440,540),garden=canvas(w*4,h*2);
+        const offices=canvas(1440,540),blocks=canvas(w*4,h*5);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -57,12 +66,13 @@ const fs=require('node:fs');
           }
         }
         let gumView;
-        for(const [id,zone,row] of locations){
+        for(const [id,zone,row,occurrence=0] of locations){
+          const wide=id==='duma'||id==='hotel';
           const isGarden=id==='tower3'||id==='kutafya';
           const isCivic=id==='hist'||id==='mauso';
           const isChurch=id==='basil'||id==='kazan';
           const behindWall=id==='senate'||id==='ivan';
-          const [segment,,side]=ZONES[zone].lm.find(([,key])=>key===id);
+          const [segment,,side]=ZONES[zone].lm.filter(([,key])=>key===id)[occurrence];
           const model=LM[id]();
           const box=new THREE.Box3().setFromObject(model);
           const size=box.getSize(new THREE.Vector3());
@@ -80,9 +90,10 @@ const fs=require('node:fs');
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:0))throw Error('Wrong dial count '+id);
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots && (!zone||isGarden)){
+          if(!portrait && shots && (!zone||isGarden||(wide&&row<2))){
             display.add(model);
             const [target,left,width,elevation]=
+              wide?[offices,row*720,720,.21]:
               isGarden?[towers,row*580,row===0?580:860,.22]:
               behindWall?[kremlin,row*810,row===0?810:630,.21]:
               isCivic||isChurch?[isCivic?civic:cathedrals,row*720,720,.19]:
@@ -99,7 +110,7 @@ const fs=require('node:fs');
             display.remove(model);
           }
           const distances=id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
-            id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
+            wide?[110,80,54,30]:id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
             behindWall?[112,88,64,40]:isChurch?[112,72,44,25]:[72,44,25];
           const approach=Math.max(80,Math.ceil(distances[0]/40)*40);
           Game.dist=ZSEG.slice(0,zone).reduce((a,b)=>a+b,0)+segment*40-approach;
@@ -109,6 +120,8 @@ const fs=require('node:fs');
           for(let k=0;k<36;k++)Game.cam(.016);
           const s=WorldGenerator.segs.find(s=>s.lm.some(o=>o.userData.placeId===id));
           if(!s)throw Error('Missing landmark '+id+' in zone '+zone);
+          if(wide&&(!remaining.delete([zone,segment,id].join('/'))||s.g.position.z!==-approach))
+            throw Error('Wrong or repeated view of '+id);
           const active=s.lm.find(o=>o.userData.placeId===id);
           scene.updateMatrixWorld(true);
           const worldBox=new THREE.Box3().setFromObject(active);
@@ -117,23 +130,35 @@ const fs=require('node:fs');
           if(behindWall&&(!s.wall.visible||wallBounds.isEmpty()||worldBox.min.x<=wallBounds.max.x))
             throw Error('Building must clear the Kremlin wall '+id);
           const reach=Math.max(-box.min.x,box.max.x)*active.scale.x+3;
-          if(id==='gum'){
-            // The enlarged gallery owns the central plot and up to 14 m of
-            // each neighbour. Test the entire footprint for all ±3 m offsets.
+          if(id==='gum'||wide){
+            // Allow up to 14 m of each neighbour for the GUM arcade and
+            // 10 m for Okhotny Ryad. Cover the entire ±3 m offset range.
             const width=worldBox.max.z-worldBox.min.z;
-            if(width<56||worldBox.max.y<28||reach>34)throw Error('Unexpected GUM scale');
+            if(wide){
+              if(width<50||reach>30||worldBox.max.y<28||worldBox.max.y>36)
+                throw Error('Unexpected scale '+id);
+            }else if(width<56||worldBox.max.y<28||reach>34)throw Error('Unexpected GUM scale');
             const plot=worldBox.clone();
             plot.min.z=s.g.position.z-reach;
             plot.max.z=s.g.position.z+reach;
             const neighbours=WorldGenerator.segs.filter(seg=>Math.abs(seg.g.position.z-s.g.position.z)<=40);
-            if(neighbours.length!==3)throw Error('Incomplete GUM block');
+            if(neighbours.length!==3)throw Error('Incomplete block '+id);
             for(const seg of neighbours){
-              for(const item of [...seg.b,...seg.rf,...seg.lm]){
+              for(const item of [...seg.b,...seg.rf,...seg.lm,...seg.bb]){
                 if(item===active||!item.visible)continue;
                 const bounds=new THREE.Box3().setFromObject(item);
-                if(bounds.intersectsBox(plot))throw Error('Building overlaps GUM '+JSON.stringify({plot,bounds,segment:seg.g.position.z}));
-                if(bounds.max.x<0&&bounds.max.y>worldBox.max.y*.56)
+                if(bounds.intersectsBox(plot))throw Error('Overlap '+id+JSON.stringify({zone,segment,plot,bounds}));
+                if(!wide&&bounds.max.x<0&&bounds.max.y>worldBox.max.y*.56)
                   throw Error('Neighbour hides GUM roofline');
+                if(wide&&bounds.min.x*side>0&&bounds.max.y>worldBox.max.y*.78)
+                  throw Error('Neighbour hides roofline '+JSON.stringify({id,zone,segment,bounds}));
+              }
+              if(wide){
+                const m=new THREE.Matrix4();
+                for(let i=0;i<seg.trees.count;i++){
+                  seg.trees.getMatrixAt(i,m);
+                  if(m.elements[12]*side>0)throw Error('Tree in reserved plot '+id);
+                }
               }
               checkStreet(seg,plot,id);
             }
@@ -226,7 +251,7 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
@@ -246,6 +271,7 @@ const fs=require('node:fs');
             if(!Save.d.places.includes(id))throw Error('Museum discovery missing');
           }
         }
+        if(remaining.size)throw Error('Missing route views '+[...remaining].join(', '));
         // The theatre borrows the same light. A cathedral visit must not
         // change its original range or the brightness on the next visit.
         const theatreZone=ZONES.findIndex(zone=>zone.lm.some(([,id])=>id==='bolshoi'));
@@ -255,13 +281,14 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          offices:shots&&!portrait&&offices.canvas.toDataURL(),blocks:shots&&blocks.canvas.toDataURL(),
           towers:shots&&!portrait&&towers.canvas.toDataURL(),garden:shots&&garden.canvas.toDataURL(),
           civic:shots&&!portrait&&civic.canvas.toDataURL(),square:shots&&square.canvas.toDataURL(),
           churches:shots&&churches.canvas.toDataURL(),
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

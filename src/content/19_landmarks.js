@@ -13,9 +13,6 @@ const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=
 const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
 const signT=(t,bg)=>ctex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
 const clockFace=(g,x,y,z,r,flip)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(r,40),CLK);d.position.set(x,y,z);if(flip)d.rotation.y=Math.PI;g.add(d)};
-LM.duma=()=>{const g=new THREE.Group();B_(g,FACM[11],0,8,0,30,16,14);B_(g,wht,0,16.4,0,30.8,.8,14.8);for(let i=0;i<8;i++)C_(g,wht,-8.4+i*2.4,6.5,7.6,.5,13);B_(g,wht,0,13.6,7.6,20,1,2.4);pedi(g,wht,0,15.4,7.6,9.5,2.4,2.2);mesh(OCT,gold(),g,0,19.4,0,1.2,1.4,.4);return g};
-const hotelV=(m,sc)=>{const g=new THREE.Group(),sp=M(0x9ec9b0,{metalness:.4});B_(g,m,0,9*sc,0,32,18*sc,14);B_(g,m,0,22*sc,0,20,10*sc,10);B_(g,m,0,31*sc,0,10,8*sc,8);B_(g,stn,0,36*sc,0,11,1,9);Y_(g,sp,0,41*sc,0,6.4,9,6.4);mesh(cylG,gold(),g,0,48*sc,0,.12,5,.12);mesh(OCT,ruby(),g,0,50.8*sc,0,.8,.9,.3);[-1,1].forEach(s=>{B_(g,m,s*14,25*sc,0,5,12*sc,8);Y_(g,sp,s*14,33*sc,0,3.4,5,4.4)});return g};
-LM.hotel=()=>hotelV(FACM[11],1);LM.mossovet=()=>hotelV(FACM[4],.8);LM.stalinK=()=>hotelV(FACM[2],1.15);LM.mfa=()=>hotelV(FACM[1],1.25);
 LM.obelisk=()=>{const g=new THREE.Group(),r=M(0x8f3a30,{roughness:.5});B_(g,stn,0,.6,0,4,1.2,4);B_(g,r,0,2,0,3,1.6,3);const o=new THREE.Mesh(new THREE.CylinderGeometry(.4,1,14,4),r);o.rotation.y=Math.PI/4;o.position.y=10.8;g.add(o);Y_(g,r,0,18.3,0,.6,1.4,.6);mesh(sphG,gold(),g,0,19.6,0,.45,.35,.45);return g};
 LM.flame=()=>{const g=new THREE.Group(),gr=M(0x5c5f66,{roughness:.5});B_(g,gr,0,.25,0,8,.5,6);B_(g,gr,0,.6,0,6.6,.3,5);mesh(OCT,brz,g,0,1,0,2.4,.35,2.4);const f=mesh(new THREE.ConeGeometry(.5,1.6,10),M(0xffa030,{emissive:0xff7a10,emissiveIntensity:1.6}),g,0,1.8,0,1,1,1,false);g.userData.anim=()=>{const t=performance.now();f.scale.y=1+Math.sin(t/90)*.25;f.scale.x=1+Math.sin(t/70)*.1};return g};
 LM.grotto=()=>{const g=new THREE.Group(),ro=M(0xb59d78,{roughness:.9});B_(g,ro,0,3,0,10,6,5);for(let i=-1;i<=1;i++)B_(g,dkm,i*3,2.2,2.55,1.8,3.6,.2);[-5,5].forEach(x=>{C_(g,ro,x,4.5,0,1.5,9);K_(g,brk,x,10.4,0,1.9,2.6)});B_(g,wht,0,6.2,0,10.6,.4,5.6);return g};
@@ -110,17 +107,13 @@ const churchV2=(hex,css,trim,dm,tall)=>{const g=new THREE.Group(),gd=gold(),W=9,
  B_(g,pm,-1.5,tall/2,D/2+1.9,3.6,tall,3.6);B_(g,stone,-1.5,tall+.25,D/2+1.9,4.2,.5,4.2);fA(g,1.8,tall-3.2,1.2,2.6,{});K_(g,GRN,-1.5,tall+3.6,D/2+1.9,2.3,6.8);mesh(cylG,gd,g,-1.5,tall+7.8,D/2+1.9,.07,1.5,.07);
  for(let i=-1;i<=1;i++)arch(g,2.4+i*1.5,0,D/2+.04,1.2,3);B_(g,stone,2.4,3.4,D/2+.15,5.2,.5,.8);for(let i=0;i<3;i++)B_(g,stone,0,.15+i*.15,D/2+1.2+(2-i)*.6,6,.3,.8);return g};
 LM.church=()=>churchV2(0xf2efe6,'#f2efe6','#c8b88a',DOMES[4],14);LM.church2=()=>churchV2(0xe6c25a,'#e6c25a','#f9f3e0',DOMES[0],12);
-/* State Duma: Stalinist neoclassical block with colossal portico, pilaster wings, roof balustrade and star */
-LM.duma=()=>{const g=new THREE.Group(),fm=(w,h)=>fxs('#e4d8b8','#ffffff','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.9]});B_(g,fm(36,17),0,8.5,0,36,17,15);B_(g,stone,0,.5,0,37,1,16);B_(g,wht,0,17.3,0,37,.8,16);
- cols(g,wht,-8.5,8.5,1,8.4,.6,14.4,8);B_(g,wht,0,15.8,8.4,19.5,1.4,1.8);pedi(g,wht,0,17.5,8.4,9.8,2.8,1.4);arch(g,0,1,7.55,4,6);for(let i=0;i<6;i++)B_(g,stone,0,.15+i*.14,9.8+(5-i)*.4,16,.3,.6);
- [-1,1].forEach(s=>{B_(g,fm(8,19),s*14,9.5,0,8,19,15.6);B_(g,wht,s*14,19.3,0,8.8,.7,16.4)});B_(g,stone,0,18.4,0,36,1,15.6);for(let i=0;i<24;i++)B_(g,stone,-17+i*1.5,19.1,7.6,.3,1.2,.3);rstar(g,0,22.4,0,1.8);B_(g,wht,0,19.6,-2,8,2.4,6);return g};
-/* Hotel Moskva: famous asymmetric wings (different heights), rusticated base, stepped central tower, balconies, spire with star */
+// Existing stepped towers for the other districts.
 const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.9]});
  B_(g,M(0xb89a6a),0,1.5,0,36,3,15);B_(g,m(14,18*sc),-11,3+9*sc,0,14,18*sc,14);B_(g,m(14,14*sc),11,3+7*sc,0,14,14*sc,14);B_(g,m(14,28*sc),0,3+14*sc,0,14,28*sc,13);B_(g,stone,0,3+28*sc+.3,0,15,.6,14);
  B_(g,m(10,10*sc),0,3+28*sc+5*sc+.6,0,10,10*sc,10);B_(g,m(6,7*sc),0,3+38*sc+3.6+.6,0,6,7*sc,6);B_(g,stone,0,3+45*sc+.9,0,7,.6,7);Y_(g,M(0x9ec9b0,{metalness:.4}),0,3+45*sc+6,0,4.4,10,4.4);mesh(cylG,gold(),g,0,3+45*sc+12.5,0,.1,4,.1);rstar(g,0,3+45*sc+15.2,0,1.2);
  [[-11,18*sc],[11,14*sc]].forEach(([x,h])=>{B_(g,stone,x,3+h+.3,0,14.8,.6,14.8);for(let i=0;i<9;i++)B_(g,stone,x-6+i*1.5,3+h+1,7,.25,1,.25);B_(g,M(0x9ec9b0,{metalness:.4}),x,3+h+3,0,6,4,6)});
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
-LM.hotel=()=>hotelB('#e8d9a8',1);LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
+LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
 /* Romanov obelisk: stepped base, red-granite shaft with plaques, pyramidion and gilded double-headed eagle */
 LM.obelisk=()=>{const g=new THREE.Group(),r=M(0x8f3a30,{roughness:.45}),gd=gold();for(let i=0;i<3;i++)B_(g,stone,0,.3+i*.5,0,5-i*.8,.6,5-i*.8);B_(g,r,0,2.6,0,2.8,2.4,2.8);for(const[x,z,ry]of[[0,1.45,0],[0,-1.45,Math.PI],[1.45,0,Math.PI/2],[-1.45,0,-Math.PI/2]])B_(g,gd,x,2.6,z,.9,.9,.06).rotation.y=ry;
  const o=new THREE.Mesh(new THREE.CylinderGeometry(.45,1.05,13,4),r);o.rotation.y=Math.PI/4;o.position.y=10.3;g.add(o);Y_(g,r,0,17.2,0,.62,1.4,.62);
