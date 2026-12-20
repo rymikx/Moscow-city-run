@@ -30,11 +30,16 @@ const WorldGenerator={segs:[],
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
-  let basilApproach=false,backdropSide=0;
+  let basilApproach=false,backdropSide=0,byHall=false,clearTrees=0,reverseLamps=false;
   Z0.lm.forEach(([i,id,x,scale=1])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
-   const wide=id==='duma'||id==='hotel';
+   const wide=id==='duma'||id==='hotel'||id==='manege';
+   if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
+   // Put the left lamp farther from the gable and the right lamps beyond the monuments.
+   if((id==='manege'&&i===li+2)||(i===li&&['grotto','obelisk','flame'].includes(id)))
+     reverseLamps=true;
+   if((id==='grotto'&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
    const side=x>0?1:0;
    if(i===li)skip[side]=1;
@@ -66,10 +71,8 @@ const WorldGenerator={segs:[],
    s.g.add(o);
    s.lm.push(o);
   });
-  // Put the right lamp beyond these low monuments, mirroring its light pool
-  // with the furniture. Explicitly restore both when recycling the segment.
-  const reverse=s.lm.some(o=>['obelisk','flame'].includes(o.userData.placeId));
-  s.poles.scale.z=s.pools.scale.y=reverse?-1:1;
+  // Always restore both transforms when recycling a segment.
+  s.poles.scale.z=s.pools.scale.y=reverseLamps?-1:1;
   const pitch=40/Math.max(5,Z.nb);
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
    const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<end[sd]&&k>=cl[sd]));m.visible=!!on;if(!on)return;
@@ -78,14 +81,17 @@ const WorldGenerator={segs:[],
    // Reserve depth for the wings and keep the roofline clear of the backdrop.
    const backdrop=far&&side===backdropSide;
    // At the far end of the landmark, step the first row back down to street scale.
-   const height=backdrop?h*.4:!far&&side===backdropSide?Math.min(h,20):h;
+   const height=byHall&&side===backdropSide?Math.min(h,10):
+     backdrop?h*.4:!far&&side===backdropSide?Math.min(h,20):h;
    m.scale.set(w,height,dp);
    const x=side*(far?R(26,40)+w/2+(skip[sd]||backdrop?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,height+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
   const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
   // Trees also need to clear the projecting wings on adjacent segments.
-  const treeExclusions=backdropSide?[...occupied,backdropSide]:occupied;
+  const treeExclusions=occupied.slice();
+  if(backdropSide)treeExclusions.push(backdropSide);
+  if(clearTrees)treeExclusions.push(clearTrees);
   Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,treeExclusions);
   Planting.level(s.trees,s.g.position.z);
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});

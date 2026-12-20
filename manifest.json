@@ -32,6 +32,7 @@
  "src/content/garden_towers.js",
  "src/content/okhotny_ryad.js",
  "src/content/garden_memorials.js",
+ "src/content/manege_square.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",

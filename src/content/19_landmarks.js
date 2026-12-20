@@ -13,7 +13,6 @@ const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=
 const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
 const signT=(t,bg)=>ctex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
 const clockFace=(g,x,y,z,r,flip)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(r,40),CLK);d.position.set(x,y,z);if(flip)d.rotation.y=Math.PI;g.add(d)};
-LM.grotto=()=>{const g=new THREE.Group(),ro=M(0xb59d78,{roughness:.9});B_(g,ro,0,3,0,10,6,5);for(let i=-1;i<=1;i++)B_(g,dkm,i*3,2.2,2.55,1.8,3.6,.2);[-5,5].forEach(x=>{C_(g,ro,x,4.5,0,1.5,9);K_(g,brk,x,10.4,0,1.9,2.6)});B_(g,wht,0,6.2,0,10.6,.4,5.6);return g};
 LM.lubyanka=()=>{const g=new THREE.Group();B_(g,FACM[3],0,8,0,34,16,13);B_(g,wht,0,16.3,0,34.8,.7,13.8);B_(g,FACM[3],0,19,0,14,6,9);B_(g,wht,0,22.2,0,14.6,.5,9.6);D_(g,grn,0,22.5,0,3,2.6);for(let i=-3;i<=3;i++)B_(g,wht,i*4.2,2,6.6,.8,4,.4);return g};
 LM.detmir=()=>{const g=new THREE.Group(),sg=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:signT('\u0414\u0415\u0422\u0421\u041a\u0418\u0419 \u041c\u0418\u0420','#c8231f')}));B_(g,FACM[1],0,9,0,34,18,14);B_(g,wht,0,18.4,0,34.8,.8,14.8);B_(g,FACM[1],-13,25,0,8,14,9);B_(g,wht,-13,32.3,0,8.8,.6,9.8);Y_(g,gry,-13,35,0,6,5,6);clockFace(g,-13,29,4.56,2.4);sg.position.set(3,15.2,7.1);g.add(sg);return g};
 const mTex=ctex(64,64,(x,w,h)=>{x.fillStyle='#d6212a';x.beginPath();x.arc(32,32,30,0,6.28);x.fill();x.fillStyle='#fff';x.font='bold 44px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',32,36)});
@@ -112,13 +111,6 @@ const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#3
  [[-11,18*sc],[11,14*sc]].forEach(([x,h])=>{B_(g,stone,x,3+h+.3,0,14.8,.6,14.8);for(let i=0;i<9;i++)B_(g,stone,x-6+i*1.5,3+h+1,7,.25,1,.25);B_(g,M(0x9ec9b0,{metalness:.4}),x,3+h+3,0,6,4,6)});
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
 LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
-/* Ruins Grotto (Alexander Garden): rusticated pavilion, three arched grottoes, corner turrets with tent roofs, dentil cornice */
-LM.grotto=()=>{const g=new THREE.Group(),ro=fx('#b59d78','#9c8660','#1b1b1b',{shape:'arch',c:3,r:2,rust:1,j0:0,j1:0});B_(g,M(0xb59d78,{roughness:.95}),0,3,0,11,6,5.4);B_(g,stone,0,6.2,0,11.6,.5,6);for(let i=0;i<12;i++)B_(g,stone,-5.2+i*.95,5.7,2.8,.5,.4,.3);
- [-3.6,0,3.6].forEach(x=>{arch(g,x,0,2.72,2.4,4.6);B_(g,stone,x,4.8,2.76,2.8,.3,.3)});[-1,1].forEach(s=>{C_(g,M(0xb59d78),s*5.6,5,0,1.5,10);C_(g,stone,s*5.6,10.2,0,1.8,.5);K_(g,brk,s*5.6,12.4,0,1.9,4.4)});B_(g,M(0x4a4a44),0,.15,3.3,10,.3,1.4);return g};
-/* Manege: long neoclassical exhibition hall: ochre walls with white pilasters, portico with pediment, low hipped roof, cupola */
-LM.manege=()=>{const g=new THREE.Group(),fm=(w,h)=>fxs('#d6a84a','#fbf5e6','#2e3340',w,h,{shape:'rect',pil:1,rust:1,band:[.9],j0:1});B_(g,fm(48,10),0,5,0,48,10,12);B_(g,wht,0,10.2,0,49,.6,13);Y_(g,M(0x6f7480),0,11.8,0,32,3.2,6.6);
- cols(g,wht,-5,5,.6,6.7,.4,8.4,6);B_(g,wht,0,9.4,6.7,11.2,1,1.4);pedi(g,wht,0,10.9,6.7,5.8,2.3,1.2);arch(g,0,.6,6.1,2.8,5);[-1,1].forEach(s=>{B_(g,fm(5,10),s*22,5,0,5,10,12.6);B_(g,wht,s*22,10.3,0,5.6,.5,13.2)});
- for(let i=0;i<22;i++)B_(g,wht,-23+i*2.1,9.7,6.1,.25,.5,.3);C_(g,wht,0,13.2,0,1.8,1.4);D_(g,grn,0,13.9,0,2,1.6);return g};
 /* Manezhnaya fountain: concentric basins, glass dome with ribs, ring of gilded horse groups, animated jets and lamp ring */
 LM.fount=()=>{const g=new THREE.Group(),wt=M(0x5ec8ff,{emissive:0x2a8ac0,emissiveIntensity:.6,roughness:.1}),gd=gold();C_(g,M(0xcfc8b8),0,.22,0,5.2,.6);C_(g,wt,0,.55,0,4.7,.06);mesh(new THREE.TorusGeometry(5,.3,8,36),M(0xe6dfcf),g,0,.6,0,1,1,1).rotation.x=Math.PI/2;
  C_(g,M(0xcfc8b8),0,.8,0,2.6,.5);C_(g,wt,0,1.1,0,2.3,.05);const d=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xaee6ff,transparent:true,opacity:.4,roughness:.1,metalness:.4}));d.scale.set(2.1,1.7,2.1);d.position.y=1.0;g.add(d);
