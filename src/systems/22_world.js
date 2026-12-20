@@ -30,18 +30,26 @@ const WorldGenerator={segs:[],
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
-  let basilApproach=false,backdropSide=0,byHall=false,clearTrees=0,reverseLamps=false;
-  Z0.lm.forEach(([i,id,x,scale=1])=>{
+  // The two Lubyanka Square plots share a segment on opposite sides.
+  const setbacks=[0,0];
+  let basilApproach=false,byHall=false,clearTrees=0,reverseLamps=false;
+  Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
-   const wide=id==='duma'||id==='hotel'||id==='manege';
+   const wide=id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.
    if((id==='manege'&&i===li+2)||(id==='fount'&&i===li+1)||(i===li&&['grotto','obelisk','flame'].includes(id)))
      reverseLamps=true;
    if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
-   if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
    const side=x>0?1:0;
+   // Turning the facade brings one rear corner closer to the backdrop.
+   if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
+     setbacks[side]=Math.max(setbacks[side],turn?17:9);
+   if(id==='detmir'&&i===li+2){
+     cl[side]=3;
+     clearTrees=Math.sign(x);
+   }
    if(i===li)skip[side]=1;
    if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
    if(i===li+1)cl[side]=wide||id==='basil'||id==='hist'?6:2;
@@ -53,7 +61,7 @@ const WorldGenerator={segs:[],
    if(i!==li||!LM[id])return;
    const o=getLM(id);
    o.position.set(x,0,R(-3,3));
-   o.rotation.y=x<0?Math.PI/2:-Math.PI/2;
+   o.rotation.y=-Math.sign(x)*(Math.PI/2-turn);
    o.scale.setScalar(scale);
    if(o.userData.lit){
      o.add(LS);
@@ -79,18 +87,22 @@ const WorldGenerator={segs:[],
    const w=far?R(12,17):R(6,9),dp=far?R(10,14):pitch*R(.84,.9),h=far?R(Z.fh[0],Z.fh[1]):R(Z.bh[0],Z.bh[1]);
    m.material=FACM[far?Z.ff:fm[RI(0,fm.length-1)]];m.geometry=far?bldG:streetEnvelope(m.material);
    // Reserve depth for the wings and keep the roofline clear of the backdrop.
-   const backdrop=far&&side===backdropSide;
+   const backdrop=far&&setbacks[sd]>0;
    // At the far end of the landmark, step the first row back down to street scale.
-   const height=byHall&&side===backdropSide?Math.min(h,10):
-     backdrop?h*.4:!far&&side===backdropSide?Math.min(h,20):h;
+   const height=byHall&&setbacks[sd]>0?Math.min(h,10):
+     backdrop?h*.4:!far&&setbacks[sd]>0?Math.min(h,20):h;
    m.scale.set(w,height,dp);
-   const x=side*(far?R(26,40)+w/2+(skip[sd]||backdrop?9:0):12+w/2+R(0,3)),z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);m.position.set(x,0,z);
+   const setback=setbacks[sd]||(skip[sd]?9:0);
+   const x=side*(far?R(26,40)+w/2+setback:12+w/2+R(0,3));
+   const z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);
+   m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,height+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
   const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
   // Trees also need to clear the projecting wings on adjacent segments.
   const treeExclusions=occupied.slice();
-  if(backdropSide)treeExclusions.push(backdropSide);
+  if(setbacks[0])treeExclusions.push(-1);
+  if(setbacks[1])treeExclusions.push(1);
   if(clearTrees)treeExclusions.push(clearTrees);
   Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,treeExclusions);
   Planting.level(s.trees,s.g.position.z);
