@@ -23,7 +23,8 @@ const fs=require('node:fs');
         // Check the first discovery before any other route sample passes the museum.
         const stats=[],locations=[['hist',0,0],['mauso',0,1],
           ['tower2',0,0],['tower',0,1],['gum',0,2],
-          ['kazan',0,0],['basil',0,1],['basil',5,2],['senate',0,0],['ivan',0,1]];
+          ['kazan',0,0],['basil',0,1],['basil',5,2],['senate',0,0],['ivan',0,1],
+          ['tower3',1,0],['kutafya',1,1]];
         const portrait=innerWidth<innerHeight;
         function canvas(width,height){
           const c=document.createElement('canvas');
@@ -35,6 +36,7 @@ const fs=require('node:fs');
         const studio=canvas(1440,540),cathedrals=canvas(1440,540);
         const civic=canvas(1440,540),square=canvas(w*3,h*2);
         const kremlin=canvas(1440,540),skyline=canvas(w*4,h*2);
+        const towers=canvas(1440,540),garden=canvas(w*4,h*2);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -42,16 +44,21 @@ const fs=require('node:fs');
         sun.position.set(-5,7,5);
         display.add(sun);
         function checkStreet(seg,bounds,id){
-          if(!seg.street.visible)return;
-          const vertices=seg.street.geometry.attributes.position;
           const point=new THREE.Vector3();
-          for(let j=0;j<vertices.count;j++){
-            point.fromBufferAttribute(vertices,j).applyMatrix4(seg.street.matrixWorld);
-            if(bounds.containsPoint(point))throw Error('Lamp or bollard inside '+id);
+          for(const group of [seg.street,seg.poles]){
+            group.traverseVisible(mesh=>{
+              if(!mesh.isMesh)return;
+              const vertices=mesh.geometry.attributes.position;
+              for(let j=0;j<vertices.count;j++){
+                point.fromBufferAttribute(vertices,j).applyMatrix4(mesh.matrixWorld);
+                if(bounds.containsPoint(point))throw Error('Street furniture inside '+id);
+              }
+            });
           }
         }
         let gumView;
         for(const [id,zone,row] of locations){
+          const isGarden=id==='tower3'||id==='kutafya';
           const isCivic=id==='hist'||id==='mauso';
           const isChurch=id==='basil'||id==='kazan';
           const behindWall=id==='senate'||id==='ivan';
@@ -73,10 +80,13 @@ const fs=require('node:fs');
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:0))throw Error('Wrong dial count '+id);
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots && !zone){
+          if(!portrait && shots && (!zone||isGarden)){
             display.add(model);
-            const width=behindWall?(row===0?810:630):isCivic||isChurch?720:id==='gum'?780:330;
-            const elevation=behindWall?.21:isCivic||isChurch?.19:id==='gum'?.26:.12;
+            const [target,left,width,elevation]=
+              isGarden?[towers,row*580,row===0?580:860,.22]:
+              behindWall?[kremlin,row*810,row===0?810:630,.21]:
+              isCivic||isChurch?[isCivic?civic:cathedrals,row*720,720,.19]:
+              [studio,row*330,id==='gum'?780:330,id==='gum'?.26:.12];
             const extent=Math.max(size.y+size.z*elevation,(size.x+size.z*.3)*540/width)*.55;
             const span=extent*innerWidth/innerHeight;
             const camera=new THREE.OrthographicCamera(-span,span,extent,-extent,.1,250);
@@ -85,13 +95,13 @@ const fs=require('node:fs');
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sw=el.height*width/540;
-            const target=behindWall?kremlin:isCivic?civic:isChurch?cathedrals:studio;
-            target.drawImage(el,(el.width-sw)/2,0,sw,el.height,row*(behindWall?810:isCivic||isChurch?720:330),0,width,540);
+            target.drawImage(el,(el.width-sw)/2,0,sw,el.height,left,0,width,540);
             display.remove(model);
           }
           const distances=id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
+            id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
             behindWall?[112,88,64,40]:isChurch?[112,72,44,25]:[72,44,25];
-          const approach=isChurch||behindWall?120:80;
+          const approach=Math.max(80,Math.ceil(distances[0]/40)*40);
           Game.dist=ZSEG.slice(0,zone).reduce((a,b)=>a+b,0)+segment*40-approach;
           Game.clearAll();
           Game.speed=19;
@@ -141,6 +151,20 @@ const fs=require('node:fs');
               throw Error('Museum should be visible from the starting line');
             if(id==='mauso'&&size.x/size.y<2.5)throw Error('Mausoleum proportions');
           }
+          if(isGarden){
+            // The first tower straddles the wall, the second is a detached barbican.
+            const wall=new THREE.Box3().setFromObject(s.wall);
+            if(!s.wall.visible||!s.poles.visible)throw Error('Missing garden scenery');
+            if(id==='tower3'){
+              if(worldBox.min.x>=wall.min.x||worldBox.max.x<=wall.max.x||size.y<40)
+                throw Error('Trinity tower must span the wall and rise above the other gate towers');
+            }else if(worldBox.max.x>=wall.min.x||size.y>=size.x)
+              throw Error('Kutafya must be low and stand outside the wall');
+            const plot=worldBox.clone();
+            plot.min.z=s.g.position.z-reach;
+            plot.max.z=s.g.position.z+reach;
+            checkStreet(s,plot,id);
+          }
           if(zone===5){
             const approachSegments=WorldGenerator.segs.filter(seg=>
               seg.g.position.z>=s.g.position.z && seg.g.position.z<=s.g.position.z+80);
@@ -149,15 +173,15 @@ const fs=require('node:fs');
             const wall=new THREE.Box3().setFromObject(s.wall);
             if(!s.wall.visible||worldBox.intersectsBox(wall))throw Error('Kremlin wall conflict '+id);
           }
-          if(id==='basil'){
-            if(LS.parent!==active||LS.intensity<=0||LS.intensity>1)throw Error('Check basil fill light');
+          if(id==='basil'||isGarden){
+            if(id==='basil'&&(LS.parent!==active||LS.intensity<=0||LS.intensity>1))throw Error('Check basil fill light');
             const local=new THREE.Matrix4();
             for(let i=0;i<s.trees.count;i++){
               s.trees.getMatrixAt(i,local);
-              if(local.elements[12]*side>0)throw Error('Trees in cathedral approach');
+              if(local.elements[12]*side>0)throw Error('Trees in landmark approach '+id);
             }
           }
-          checkStreet(s,worldBox,id);
+          if(!isGarden)checkStreet(s,worldBox,id);
           const point=new THREE.Vector3();
           if(model===active||model.children[0].geometry!==active.children[0].geometry)
             throw Error('Geometry should be shared between distinct instances '+id);
@@ -172,8 +196,9 @@ const fs=require('node:fs');
               throw Error('Unexpected relief visibility '+id);
           }
           s.g.position.z=start;
-          let inFrame=false,crownVisible=false;
-          for(let k=0;k<=approach-16;k++){
+          let inFrame=false,crownVisible=false,wholeTower=false;
+          const endDistance=Math.min(16,distances[distances.length-1]);
+          for(let k=0;k<=approach-endDistance;k++){
             if(k){WorldGenerator.update(1);Game.dist++;}
             WorldGenerator.animate(1/19);
             const column=distances.indexOf(approach-k);
@@ -184,6 +209,11 @@ const fs=require('node:fs');
             renderer.render(scene,cam);
             const center=new THREE.Box3().setFromObject(active).getCenter(point).project(cam);
             if(Math.abs(center.x)<.95&&Math.abs(center.y)<.95&&Math.abs(center.z)<1)inFrame=true;
+            if(isGarden){
+              const bounds=new THREE.Box3().setFromObject(active).applyMatrix4(cam.matrixWorldInverse)
+                .applyMatrix4(cam.projectionMatrix);
+              if(bounds.min.x>-1&&bounds.max.x<1&&bounds.min.y>-1&&bounds.max.y<1)wholeTower=true;
+            }
             if(behindWall){
               // Check sightlines to the dome, including the wall's raised battlements.
               const crown=active.localToWorld(id==='senate'?
@@ -196,10 +226,11 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
+          if(isGarden&&!wholeTower)throw Error('Tower never fits entirely on screen '+id);
           if(behindWall&&!crownVisible)throw Error('Dome hidden on approach '+id);
           if(!inFrame)throw Error("Outside camera view "+id);
           if(id==='hist'){
@@ -224,12 +255,13 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          towers:shots&&!portrait&&towers.canvas.toDataURL(),garden:shots&&garden.canvas.toDataURL(),
           civic:shots&&!portrait&&civic.canvas.toDataURL(),square:shots&&square.canvas.toDataURL(),
           churches:shots&&churches.canvas.toDataURL(),
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

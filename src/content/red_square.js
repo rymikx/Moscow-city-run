@@ -68,6 +68,25 @@ const SquareArchitecture = (() => {
     b.panel(rows[rows.length-1][2],last,[0,1,0]);
   }
 
+  // A real opening between piers. Build both edges of the arch, the
+  // underside and the lintel so that sky is visible through the upper tiers.
+  function archway(b,angle,x,z,y,width,height,depth,front,back,soffit){
+    const c=cos(angle),s=sin(angle),r=width/2;
+    const point=(u,v,d)=>[x+u*c+d*s,y+v,z-u*s+d*c];
+    const spring=height-r-.25;
+    for(let i=0;i<8;i++){
+      const a=i*PI/8,t=(i+1)*PI/8;
+      const u=r*cos(a),v=spring+r*sin(a),w=r*cos(t),h=spring+r*sin(t);
+      for(const sign of [-1,1]){
+        const d=sign*depth/2;
+        b.panel(sign===1?front:back,[point(u,v,d),point(w,h,d),
+          point(w,height,d),point(u,height,d)],[sign*s,0,sign*c]);
+      }
+      b.panel(soffit,[point(u,v,-depth/2),point(w,h,-depth/2),
+        point(w,h,depth/2),point(u,v,depth/2)],[-cos(a)*c,-sin(a),cos(a)*s]);
+    }
+  }
+
   function spire(b,x,z,y,r,h,roof,base) {
     drum(b,x,z,4,[[y,r],[y+h*.35,r,base],[y+h*.4,r*1.14,stone],
       [y+h*.45,r,base],[y+h*.9,r*.11,roof],[y+h,r*.05,bronze]]);
@@ -410,5 +429,5 @@ const SquareArchitecture = (() => {
     }
   });
 
-  return {monument,facade,drum};
+  return {monument,facade,drum,archway,star,tiles};
 })();

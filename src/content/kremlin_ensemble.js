@@ -1,7 +1,7 @@
 // The palace and the belfry share the skyline above the Kremlin wall.
 // Local +Z points towards the road, +X towards the approaching runner.
 (() => {
-  const {monument,facade,drum}=SquareArchitecture;
+  const {monument,facade,drum,archway}=SquareArchitecture;
   const {cupola}=CathedralArchitecture;
   const {PI,cos,sin}=Math;
   const stone=0xefdabb,ivory=0xfff0d7,shade=0xbb9673,ochre=0xe6ac59,
@@ -164,25 +164,6 @@
       [y+1.33*r,.58*r,0xc08642],[y+1.48*r,.26*r,gilt]]);
   }
 
-  // A real opening between piers. Build both edges of the arch, the
-  // underside and the lintel so that sky is visible through the upper tiers.
-  function archway(b,angle,x,z,y,width,height,depth){
-    const c=cos(angle),s=sin(angle),r=width/2;
-    const point=(u,v,d)=>[x+u*c+d*s,y+v,z-u*s+d*c];
-    const spring=height-r-.25;
-    for(let i=0;i<8;i++){
-      const a=i*PI/8,t=(i+1)*PI/8;
-      const u=r*cos(a),v=spring+r*sin(a),w=r*cos(t),h=spring+r*sin(t);
-      for(const sign of [-1,1]){
-        const d=sign*depth/2;
-        b.panel(sign===1?milk:plaster,[point(u,v,d),point(w,h,d),
-          point(w,height,d),point(u,height,d)],[sign*s,0,sign*c]);
-      }
-      b.panel(shadow,[point(u,v,-depth/2),point(w,h,-depth/2),
-        point(w,h,depth/2),point(u,v,depth/2)],[-cos(a)*c,-sin(a),cos(a)*s]);
-    }
-  }
-
   function ringingTier(b,y,r,h,scale){
     const half=PI/8,depth=r*.192,face=r*cos(half),pitch=r*sin(half);
     const span=1.48*pitch;
@@ -191,7 +172,7 @@
       const px=towerX+r*sin(a+half),pz=towerZ+r*cos(a+half);
       drum(b,px,pz,6,[[y-.08,.155*r],[y+h-.31,.155*r,milk],[y+h,.186*r,plaster]]);
       const x=towerX+face*sin(a),z=towerZ+face*cos(a);
-      archway(b,a,x,z,y,span,h,depth);
+      archway(b,a,x,z,y,span,h,depth,milk,plaster,shadow);
       const bx=towerX+(face-.27)*sin(a),bz=towerZ+(face-.27)*cos(a);
       const radius=scale*(i%2?.84:1);
       const base=y+h*.24;
@@ -258,7 +239,7 @@
       }
       for(const u of [-4,0,4]){
         const frontZ=z+sign*4.44;
-        archway(b,sign>0?0:PI,x+u,frontZ,12.37,3.08,5.96,1.13);
+        archway(b,sign>0?0:PI,x+u,frontZ,12.37,3.08,5.96,1.13,milk,plaster,shadow);
         const r=u?1.12:1.45;
         bell(b,x+u,frontZ-sign*.71,13.34,r);
         b.trim(slate,x+u,16.76,frontZ-sign*.71,.16,3.1,.18);
@@ -266,7 +247,7 @@
       // A transverse pair of openings also reads from the approaching side.
       b.trim(milk,x+sign*6,15.28,z,.96,6.12,1.05);
       for(const shift of [-2.2,2.2]){
-        archway(b,sign*PI/2,x+sign*6,z+shift,12.37,3.5,5.96,.97);
+        archway(b,sign*PI/2,x+sign*6,z+shift,12.37,3.5,5.96,.97,milk,plaster,shadow);
       }
       for(const u of [-3.02,0,3.02]){
         const s=facade(b,sign*PI/2,6.21,x,z);
