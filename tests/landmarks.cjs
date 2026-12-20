@@ -35,7 +35,7 @@ const fs=require('node:fs');
           ['church',0,4],['church',4,5],['church2',4,6],['church2',5,7],
           ['mossovet',3,0],['stalin',3,1],['mfa',3,2],['stalin',3,3,1],
           ['mfa',4,4],['stalin',4,5],['pushkin',3,0],['mayak',3,1],
-          ['station',3,0],['arch',3,1]];
+          ['station',3,0],['arch',3,1],['tsoi',4,0],['turandot',4,1]];
         // The hotel appears twice in one zone. Track the actual segments so a
         // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
@@ -60,6 +60,7 @@ const fs=require('node:fs');
         const manezhnaya=canvas(1440,340),walk=canvas(w*4,h*2);
         const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
         const lubyanka=canvas(1440,540),avenue=canvas(w*4,h*2);
+        const arbatArt=canvas(1440,540),alley=canvas(w*4,h*2);
         const gates=canvas(1440,540),departure=canvas(w*4,h*2);
         const poets=canvas(1440,540),verse=canvas(w*4,h*2);
         const tver=canvas(2160,540),boulevard=canvas(w*4,h*6);
@@ -88,6 +89,7 @@ const fs=require('node:fs');
         function checkAnimation(active,other,name){
           const mesh=active.getObjectByName(name);
           const water=name==='water-jets';
+          const small=active.userData.placeId==='turandot',count=small?12:16;
           const geom=mesh.geometry,positions=geom.attributes.position;
           const control=other.getObjectByName(name).geometry.attributes.position;
           if(positions===control||(!water&&!active.getObjectByName('flame-glow').visible))
@@ -116,19 +118,20 @@ const fs=require('node:fs');
                 throw Error('Animation outside its bounds '+name);
               if(water){
                 const radius=Math.hypot(point.x,point.z);
-                if(radius<=4.26||radius>=6.84)throw Error('Water outside the basin');
-                if(point.y<=.84&&radius<5){
-                  const sector=Math.round(Math.atan2(point.x,point.z)*8/Math.PI);
-                  impacts.add((sector+16)%16);
+                if(radius<=(small?2.45:4.26)||radius>=(small?4.7:6.84))throw Error('Water outside the basin');
+                if(point.y<=(small?1.04:.84)&&radius<(small?3.11:5)){
+                  const sector=Math.round(Math.atan2(point.x,point.z)*count/(2*Math.PI));
+                  impacts.add((sector+count)%count);
                 }
               }
             }
-            if(water&&impacts.size!==16)throw Error('Jets stop above the water');
+            if(water&&impacts.size!==count)throw Error('Jets stop above the water');
           }
         }
-        let gumView;
+        let gumView,wallView;
         for(const [id,zone,row,occurrence=0] of locations){
           const isFountain=id==='fount',hall=id==='manege',grotto=id==='grotto';
+          const wallArt=id==='tsoi',princess=id==='turandot',arbat=wallArt||princess;
           const rail=id==='station',arch=id==='arch',exitBlock=rail||arch;
           const metro=id==='metro',shop=id==='tsum';
           const inn=id==='metropol',stage=id==='bolshoi';
@@ -160,12 +163,13 @@ const fs=require('node:fs');
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:(rail||id==='lubyanka')?1:0))throw Error('Wrong dial count '+id);
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots && (tverskaya||oldTown?row<3:poet||!zone||metro||isFountain||isGarden||memorial||hall||grotto||(wide&&row<2))){
+          if(!portrait && shots && (tverskaya||oldTown?row<3:arbat||poet||!zone||metro||isFountain||isGarden||memorial||hall||grotto||(wide&&row<2))){
             display.add(model);
             const [target,left,width,elevation]=
               isFountain?[fountain,row*720,720,row?.87:.34]:
               hall||grotto?[manezhnaya,row*620,row?820:620,row?.33:.19]:
               memorial?[memorials,row*480,row?960:480,row?.64:.19]:
+              arbat?[arbatArt,row*720,720,wallArt?.11:.21]:
               exitBlock?[gates,row*720,720,.21]:
               poet?[poets,row*720,720,.09]:
               tverskaya?[tver,row*720,720,.21]:
@@ -184,14 +188,14 @@ const fs=require('node:fs');
             const camera=new THREE.OrthographicCamera(-span,span,
               span*innerHeight/innerWidth,-span*innerHeight/innerWidth,.1,250);
             const center=box.getCenter(new THREE.Vector3());
-            camera.position.copy(center).add(new THREE.Vector3(isFountain?(row?-25:-100):metro||shop||poet||exitBlock?-36:36,elevation*100,100));
+            camera.position.copy(center).add(new THREE.Vector3(isFountain?(row?-25:-100):arbat?(wallArt?-18:-32):metro||shop||poet||exitBlock?-36:36,elevation*100,100));
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sh=Math.min(el.height,el.width*height/width),sw=sh*width/height;
             target.drawImage(el,(el.width-sw)/2,(el.height-sh)/2,sw,sh,left,0,width,height);
             display.remove(model);
           }
-          const distances=poet?[62,46,34,21]:tower?[154,112,73,36]:metro?[78,55,36,22]:isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
+          const distances=arbat?(portrait?[80,62,47,30]:[65,45,30,17]):poet?[62,46,34,21]:tower?[154,112,73,36]:metro?[78,55,36,22]:isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
             id==='obelisk'?[82,62,41,23]:id==='flame'?[46,32,22,14]:
             grotto?[65,44,31,18]:wide||hall?[110,80,54,30]:id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
             behindWall?[112,88,64,40]:isChurch?[112,72,44,25]:[72,44,25];
@@ -416,6 +420,35 @@ const fs=require('node:fs');
             }
             for(let k=0;k<60;k++)solid(0,(k+.5)*base/60);
             for(const x of [-foot,foot])for(const dy of [-.01,.01,.16])solid(x,base+dy);
+          }
+          if(arbat){
+            if(worldBox.max.x> -6.55)throw Error('Insufficient pavement '+id);
+            const plot=worldBox.clone();
+            plot.min.z-=3;
+            plot.max.z+=3;
+            checkStreet(s,plot,id);
+            for(const obj of [...s.b,...s.rf]){
+              if(obj.visible&&plot.intersectsBox(new THREE.Box3().setFromObject(obj)))
+                throw Error('Building inside '+id);
+            }
+            if(princess&&(LS.parent!==active||LS.distance!==13||LS.intensity<=0))
+              throw Error('Missing canopy lighting');
+            if(wallArt){
+              const art=active.getObjectByName('arbat-mural'),copy=model.getObjectByName('arbat-mural');
+              const image=art.material.map.image;
+              if(copy.material!==art.material||copy.geometry!==art.geometry||image.width!==1536||image.height!==576)
+                throw Error('Mural must reuse one canvas and plane');
+              const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
+              let light=0,dark=0;
+              for(let i=0;i<pixels.length;i+=256){
+                if(pixels[i]>225&&pixels[i+1]>200)light++;
+                if(pixels[i]<60&&pixels[i+1]<60)dark++;
+              }
+              if(light<500||dark<2000)throw Error('Mural missing lettering or ink');
+              wallView=shots&&!portrait&&image.toDataURL();
+            }
+          }
+          if(poet||arbat){
             const m=new THREE.Matrix4();
             for(const offset of [0,40,80]){
               const seg=WorldGenerator.segs.find(item=>item.g.position.z===s.g.position.z+offset);
@@ -500,7 +533,9 @@ const fs=require('node:fs');
                 (fire.geometry.attributes.position.version!==previous)!==(z===-45))
                 throw Error('Unexpected fire or glow visibility at '+z+' on '+quality);
             }
-            if(isFountain){
+            if(wallArt&&!active.getObjectByName('arbat-mural').visible)
+              throw Error('Mural lost on '+quality);
+            if(isFountain||princess){
               if(!jets.visible||foam.visible!==visible||drops.visible!==visible||
                 (drops.geometry.attributes.position.version!==dropVersion)!==visible||
                 (jets.geometry.attributes.position.version!==previous)!==(z===-45)||
@@ -563,20 +598,22 @@ const fs=require('node:fs');
                 }
               }
             }
-            if(poet&&column<2){
-              // Check the whole figure and the name at the two longer distances.
-              for(const y of [0,4,10,box.max.y]){
-                const target=active.localToWorld(new THREE.Vector3(0,y,0));
+            if((poet||arbat)&&column<2){
+              // Aim at the painted portrait, the throne or the full poet and inscription.
+              const samples=wallArt?[[-3.6,4.15,.62]]:princess?[[.13,7.45,.54]]:
+                [0,4,10,box.max.y].map(y=>[0,y,0]);
+              for(const [x,y,z] of samples){
+                const target=active.localToWorld(new THREE.Vector3(x,y,z));
                 const dir=target.clone().sub(cam.position);
                 const ray=new THREE.Raycaster(cam.position,dir.clone().normalize(),0,dir.length());
                 target.project(cam);
                 if(Math.max(Math.abs(target.x),Math.abs(target.y),Math.abs(target.z))>=1)
-                  throw Error('Poet outside frame '+id);
+                  throw Error('Monument outside frame '+id+' at '+distances[column]);
                 for(const seg of WorldGenerator.segs){
                   const poles=seg.poles.children.find(group=>group.visible);
                   for(const obj of [...seg.bb,...seg.b,...seg.lm,poles]){
                     if(obj?.visible&&obj!==active&&ray.intersectObject(obj,true).length)
-                      throw Error('Poet obscured '+id+' at '+distances[column]+' / '+y);
+                      throw Error('Monument obscured '+id+' at '+distances[column]+' / '+y);
                   }
                 }
               }
@@ -620,16 +657,23 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=exitBlock?departure:poet?verse:tverskaya?boulevard:oldTown?lanes:inn||stage?plaza:metro||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=arbat?alley:exitBlock?departure:poet?verse:tverskaya?boulevard:oldTown?lanes:inn||stage?plaza:metro||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
           if(isGarden&&!wholeTower)throw Error('Tower never fits entirely on screen '+id);
           if(behindWall&&!crownVisible)throw Error('Dome hidden on approach '+id);
           if(id==='flame')checkAnimation(active,model,'eternal-flame');
+          if(princess){
+            LandmarkView.show(id);
+            const preview=LandmarkView.model;
+            if(preview===active||preview.children[0].geometry!==active.children[0].geometry)
+              throw Error('Collection must share only static geometry');
+            checkAnimation(active,preview,'water-jets');
+          }
           if(isFountain)checkAnimation(active,model,'water-jets');
           if(!inFrame)throw Error("Outside camera view "+id);
-          if(id==='hist'||hall||stage){
+          if(id==='hist'||hall||stage||princess){
             // Advance over the true offset of each collectible landmark.
             for(let step=0;step<40;step++){
               WorldGenerator.update(.5);
@@ -652,6 +696,7 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          arbatArt:shots&&!portrait&&arbatArt.canvas.toDataURL(),alley:shots&&alley.canvas.toDataURL(),wallView,
           gates:shots&&!portrait&&gates.canvas.toDataURL(),departure:shots&&departure.canvas.toDataURL(),
           poets:shots&&!portrait&&poets.canvas.toDataURL(),verse:shots&&verse.canvas.toDataURL(),
           tver:shots&&!portrait&&tver.canvas.toDataURL(),boulevard:shots&&boulevard.canvas.toDataURL(),
@@ -669,7 +714,7 @@ const fs=require('node:fs');
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard','poets','verse','gates','departure'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard','poets','verse','gates','departure','arbatArt','alley','wallView'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

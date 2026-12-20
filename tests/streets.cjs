@@ -77,6 +77,10 @@ const fs=require('node:fs');
         if(s.wt.visible!==(zone===5))throw Error('Unexpected river at '+d);
         if(s.poles.visible!==(zone!==0))throw Error('Wrong street light at '+d);
         if(s.poles.children.filter(c=>c.visible).length!==1)throw Error('Duplicated lights');
+        const festoon=zone===4&&ZONES[zone].lm.some(([i,id])=>
+          (id==='tsoi'||id==='turandot')&&i===Math.floor(zoneAt(d).local/40)+1);
+        if(s.poles.getObjectByName('festoon').visible!==festoon||s.pools.visible===festoon)
+          throw Error('Wrong Arbat garland or light pools after recycling at '+d);
         if(s.trees.count>6)throw Error('Excess tree instances');
         for(let i=0;i<s.trees.count;i++){
           s.trees.getMatrixAt(i,matrix);

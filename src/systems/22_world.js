@@ -26,13 +26,12 @@ const WorldGenerator={segs:[],
   let fm=Z.fm;if(li>=Z0.len-3){const nx=ZONES[(q.zi+1)%ZONES.length];fm=fm.concat(nx.secs[0].fm||nx.fm)}   /* \u043f\u043b\u0430\u0432\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434: \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 3 \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0430 \u0437\u043e\u043d\u044b \u043f\u0440\u0438\u043c\u0435\u0448\u0438\u0432\u0430\u044e\u0442 \u0444\u0430\u0441\u0430\u0434\u044b \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0439 */
   const square=q.zi===0;
   s.street.visible=square;
-  Streets.select(s.poles,q.zi);
   s.tr.material=square?Square.road:ROAD[Z.rd];
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
   // The two Lubyanka Square plots share a segment on opposite sides.
   const setbacks=[0,0],frontRow=[12,12];
-  let clearBridges=false,byHall=false,clearTrees=0,reverseLamps=false;
+  let clearBridges=false,byHall=false,clearTrees=0,reverseLamps=false,festoon=false;
   Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
@@ -47,11 +46,14 @@ const WorldGenerator={segs:[],
      reverseLamps=true;
    if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    const side=x>0?1:0;
-   // Clear the near billboard and trees along the sightline to the two poets.
-   if((id==='pushkin'||id==='mayak')&&(i===li+1||i===li+2)){
+   // Keep the approaches to the street monuments clear of trees and signs.
+   const arbat=id==='tsoi'||id==='turandot';
+   if(arbat&&i===li)clearTrees=Math.sign(x);
+   if((arbat||id==='pushkin'||id==='mayak')&&(i===li+1||i===li+2)){
      clearTrees=Math.sign(x);
      cl[side]=Math.max(cl[side],1);
-     if(i===li+1)reverseLamps=true;
+     if(arbat&&i===li+1)festoon=true;
+     else if(i===li+1)reverseLamps=true;
    }
    // Turning the facade brings one rear corner closer to the backdrop.
    if((wide||id==='metro'||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
@@ -90,6 +92,10 @@ const WorldGenerator={segs:[],
        LS.position.set(-2.2,12.25,5.4);
        LS.distance=15;
        LS.intensity=1.48;
+     }else if(id==='turandot'){
+       LS.position.set(-2.2,7.4,5.4);
+       LS.distance=13;
+       LS.intensity=1.04;
      }else if(id==='station'){
        LS.position.set(-5.4,11.6,10.2);
        LS.distance=25;
@@ -108,6 +114,8 @@ const WorldGenerator={segs:[],
    s.g.add(o);
    s.lm.push(o);
   });
+  Streets.select(s.poles,q.zi,festoon);
+  s.pools.visible=!festoon;
   // Always restore both transforms when recycling a segment.
   s.poles.scale.z=s.pools.scale.y=reverseLamps?-1:1;
   const pitch=40/Math.max(5,Z.nb);

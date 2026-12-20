@@ -43,10 +43,10 @@ const Streets=(()=>{
   }
 
   const designs={};
-  for(const style of ['classic','city','arbat']){
+  for(const style of ['classic','city','arbat','festoon']){
     designs[style]=StreetMesh(m=>{
       for(const s of [-1,1]){
-        lamp(m,s,style);
+        if(style!=='festoon')lamp(m,s,style);
         if(style!=='city')bench(m,s,5*s);
       }
       if(style==='city'){
@@ -62,14 +62,15 @@ const Streets=(()=>{
           }
         }
       }
-      if(style==='arbat'){
-        // A slack festoon with two supports, safely above the highest roof.
-        for(const s of [-1,1])m.trim(iron,s*5.5,4.72,0,.076,9.55,.075);
-        const point=t=>[5.5*t,8.36+1.09*t*t];
+      if(style==='arbat'||style==='festoon'){
+        // Extend the garland across the open left pavement on the Arbat approaches.
+        const left=style==='festoon'?-11.4:-5.5,right=5.5,z=style==='festoon'?10:0;
+        for(const x of [left,right])m.trim(iron,x,4.72,z,.076,9.55,.075);
+        const point=t=>[left+(right-left)*(t+1)/2,8.36+1.09*t*t];
         for(let i=0;i<20;i++){
           const [x,y]=point(i/10-1),[u,v]=point((i+1)/10-1);
-          m.face(iron,.021,[[x,y],[u,v],[u,v+.035],[x,y+.035]]);
-          m.trim('light',(x+u)/2,(y+v)/2-.092,0,.115,.187,.117,.042);
+          m.face(iron,z+.021,[[x,y],[u,v],[u,v+.035],[x,y+.035]]);
+          m.trim('light',(x+u)/2,(y+v)/2-.092,z,.115,.187,.117,.042);
         }
       }
     });
@@ -91,8 +92,8 @@ const Streets=(()=>{
     }
     return group;
   }
-  function select(group,i){
-    const style=i===3||i===6?'city':i===4?'arbat':'classic';
+  function select(group,i,festoon){
+    const style=festoon?'festoon':i===3||i===6?'city':i===4?'arbat':'classic';
     group.visible=i!==0;
     for(const child of group.children)child.visible=child.name===style;
   }
