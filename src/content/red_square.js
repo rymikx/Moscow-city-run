@@ -13,11 +13,12 @@ const SquareArchitecture = (() => {
       const g=build(),ornament=detail();
       ornament.name='relief';
       g.add(ornament);
-      if(extras)extras(g);
+      const animate=extras?.(g);
       g.traverse(o=>{o.castShadow=false;});
-      g.userData.anim=()=>{
+      g.userData.anim=dt=>{
         const z=g.position.z+(g.parent?g.parent.position.z:0);
         ornament.visible=Save.d.quality!=='low' && z>-85 && z<32;
+        if(animate)animate(dt,z);
       };
       return g;
     };

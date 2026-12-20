@@ -31,6 +31,7 @@
  "src/content/kremlin_ensemble.js",
  "src/content/garden_towers.js",
  "src/content/okhotny_ryad.js",
+ "src/content/garden_memorials.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/22_world.js",

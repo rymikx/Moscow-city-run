@@ -66,6 +66,10 @@ const WorldGenerator={segs:[],
    s.g.add(o);
    s.lm.push(o);
   });
+  // Put the right lamp beyond these low monuments, mirroring its light pool
+  // with the furniture. Explicitly restore both when recycling the segment.
+  const reverse=s.lm.some(o=>['obelisk','flame'].includes(o.userData.placeId));
+  s.poles.scale.z=s.pools.scale.y=reverse?-1:1;
   const pitch=40/Math.max(5,Z.nb);
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
    const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<end[sd]&&k>=cl[sd]));m.visible=!!on;if(!on)return;
