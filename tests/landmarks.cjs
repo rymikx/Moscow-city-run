@@ -34,7 +34,7 @@ const fs=require('node:fs');
           ['kgwall',2,0],['church',2,1],['church2',2,2],['kgwall',2,3,1],
           ['church',0,4],['church',4,5],['church2',4,6],['church2',5,7],
           ['mossovet',3,0],['stalin',3,1],['mfa',3,2],['stalin',3,3,1],
-          ['mfa',4,4],['stalin',4,5]];
+          ['mfa',4,4],['stalin',4,5],['pushkin',3,0],['mayak',3,1]];
         // The hotel appears twice in one zone. Track the actual segments so a
         // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
@@ -59,6 +59,7 @@ const fs=require('node:fs');
         const manezhnaya=canvas(1440,340),walk=canvas(w*4,h*2);
         const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
         const lubyanka=canvas(1440,540),avenue=canvas(w*4,h*2);
+        const poets=canvas(1440,540),verse=canvas(w*4,h*2);
         const tver=canvas(2160,540),boulevard=canvas(w*4,h*6);
         const kitay=canvas(2160,540),lanes=canvas(w*4,h*8);
         const passage=canvas(1440,540),theatre=canvas(w*4,h*2);
@@ -132,6 +133,7 @@ const fs=require('node:fs');
           const tower=id==='stalin'||id==='mfa',cityHall=id==='mossovet',tverskaya=tower||cityHall;
           const angled=tverskaya||oldTown||inn||stage||id==='lubyanka'||id==='detmir'||shop||station;
           const wide=(angled&&!station)||id==='duma'||id==='hotel';
+          const poet=id==='pushkin'||id==='mayak';
           const memorial=id==='obelisk'||id==='flame';
           const isGarden=id==='tower3'||id==='kutafya';
           const isCivic=id==='hist'||id==='mauso';
@@ -155,12 +157,13 @@ const fs=require('node:fs');
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:id==='lubyanka'?1:0))throw Error('Wrong dial count '+id);
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots && (tverskaya||oldTown?row<3:!zone||station||isFountain||isGarden||memorial||hall||grotto||(wide&&row<2))){
+          if(!portrait && shots && (tverskaya||oldTown?row<3:poet||!zone||station||isFountain||isGarden||memorial||hall||grotto||(wide&&row<2))){
             display.add(model);
             const [target,left,width,elevation]=
               isFountain?[fountain,row*720,720,row?.87:.34]:
               hall||grotto?[manezhnaya,row*620,row?820:620,row?.33:.19]:
               memorial?[memorials,row*480,row?960:480,row?.64:.19]:
+              poet?[poets,row*720,720,.09]:
               tverskaya?[tver,row*720,720,.21]:
               oldTown?[kitay,row*720,720,.21]:
               inn||stage?[opera,row*720,720,.215]:
@@ -177,14 +180,14 @@ const fs=require('node:fs');
             const camera=new THREE.OrthographicCamera(-span,span,
               span*innerHeight/innerWidth,-span*innerHeight/innerWidth,.1,250);
             const center=box.getCenter(new THREE.Vector3());
-            camera.position.copy(center).add(new THREE.Vector3(isFountain?(row?-25:-100):station||shop?-36:36,elevation*100,100));
+            camera.position.copy(center).add(new THREE.Vector3(isFountain?(row?-25:-100):station||shop||poet?-36:36,elevation*100,100));
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sh=Math.min(el.height,el.width*height/width),sw=sh*width/height;
             target.drawImage(el,(el.width-sw)/2,(el.height-sh)/2,sw,sh,left,0,width,height);
             display.remove(model);
           }
-          const distances=tower?[154,112,73,36]:station?[78,55,36,22]:isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
+          const distances=poet?[62,46,34,21]:tower?[154,112,73,36]:station?[78,55,36,22]:isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
             id==='obelisk'?[82,62,41,23]:id==='flame'?[46,32,22,14]:
             grotto?[65,44,31,18]:wide||hall?[110,80,54,30]:id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
             behindWall?[112,88,64,40]:isChurch?[112,72,44,25]:[72,44,25];
@@ -351,6 +354,37 @@ const fs=require('node:fs');
               if(matrix.elements[12]*side>0)throw Error('Tree blocks the approach '+id);
             }
           }
+          if(poet){
+            const normal=new THREE.Vector3(0,0,1).transformDirection(active.matrixWorld);
+            if(normal.z<.75||worldBox.max.y<15||worldBox.max.y>18)
+              throw Error('Monument scale or orientation '+id);
+            if(LS.parent!==active||LS.distance!==15||LS.intensity<=0)
+              throw Error('Missing local bronze lighting '+id);
+            const plot=worldBox.clone();
+            plot.min.z=s.g.position.z-reach;
+            plot.max.z=s.g.position.z+reach;
+            checkStreet(s,plot,id);
+            // Probe the base from the front, then the contact of each
+            // sole with the casting platform. A bounding box can hide gaps.
+            const foot=id==='pushkin'?.35:.51,base=id==='pushkin'?6.14:6.51;
+            function solid(x,y){
+              const start=active.localToWorld(new THREE.Vector3(x,y,6));
+              const ray=new THREE.Raycaster(start,normal.clone().negate());
+              if(!ray.intersectObject(active.children[0]).length)
+                throw Error('Gap below '+id+' at '+x+', '+y);
+            }
+            for(let k=0;k<60;k++)solid(0,(k+.5)*base/60);
+            for(const x of [-foot,foot])for(const dy of [-.01,.01,.16])solid(x,base+dy);
+            const m=new THREE.Matrix4();
+            for(const offset of [0,40,80]){
+              const seg=WorldGenerator.segs.find(item=>item.g.position.z===s.g.position.z+offset);
+              if(seg.bb[0].visible)throw Error('Billboard blocks '+id);
+              for(let i=0;i<seg.trees.count;i++){
+                seg.trees.getMatrixAt(i,m);
+                if(m.elements[12]*side>0)throw Error('Tree on approach to '+id);
+              }
+            }
+          }
           const lampSide=memorial||grotto?-1:1;
           if(s.poles.scale.z!==lampSide||s.pools.scale.y!==lampSide)
             throw Error('Wrong street furniture or light pool direction '+id);
@@ -414,7 +448,7 @@ const fs=require('node:fs');
             WorldGenerator.animate(.016);
             if(inn&&!active.getObjectByName('ceramic-panel').visible)
               throw Error('Ceramic panel lost on '+quality);
-            if(station||shop||inn){
+            if(station||shop||inn||poet){
               const letters=active.children.find(part=>part.name==='light');
               if(!letters?.visible||!letters.geometry.attributes.color)
                 throw Error('Missing lit lettering on '+id+' at '+quality);
@@ -487,6 +521,24 @@ const fs=require('node:fs');
                 }
               }
             }
+            if(poet&&column<2){
+              // Check the whole figure and the name at the two longer distances.
+              for(const y of [0,4,10,box.max.y]){
+                const target=active.localToWorld(new THREE.Vector3(0,y,0));
+                const dir=target.clone().sub(cam.position);
+                const ray=new THREE.Raycaster(cam.position,dir.clone().normalize(),0,dir.length());
+                target.project(cam);
+                if(Math.max(Math.abs(target.x),Math.abs(target.y),Math.abs(target.z))>=1)
+                  throw Error('Poet outside frame '+id);
+                for(const seg of WorldGenerator.segs){
+                  const poles=seg.poles.children.find(group=>group.visible);
+                  for(const obj of [...seg.bb,...seg.b,...seg.lm,poles]){
+                    if(obj?.visible&&obj!==active&&ray.intersectObject(obj,true).length)
+                      throw Error('Poet obscured '+id+' at '+distances[column]+' / '+y);
+                  }
+                }
+              }
+            }
             if(isGarden){
               const bounds=new THREE.Box3().setFromObject(active).applyMatrix4(cam.matrixWorldInverse)
                 .applyMatrix4(cam.projectionMatrix);
@@ -517,7 +569,7 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=tverskaya?boulevard:oldTown?lanes:inn||stage?plaza:station||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=poet?verse:tverskaya?boulevard:oldTown?lanes:inn||stage?plaza:station||shop?theatre:angled?avenue:isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
@@ -540,7 +592,7 @@ const fs=require('node:fs');
           }
         }
         if(remaining.size)throw Error('Missing route views '+[...remaining].join(', '));
-        // The theatre borrows the same light. A cathedral visit must not
+        // The theatre borrows the same light. Visiting the cathedral or a poet must not
         // change its original range or the brightness on the next visit.
         const theatreZone=ZONES.findIndex(zone=>zone.lm.some(([,id])=>id==='bolshoi'));
         const [slot]=ZONES[theatreZone].lm.find(([,id])=>id==='bolshoi');
@@ -549,6 +601,7 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          poets:shots&&!portrait&&poets.canvas.toDataURL(),verse:shots&&verse.canvas.toDataURL(),
           tver:shots&&!portrait&&tver.canvas.toDataURL(),boulevard:shots&&boulevard.canvas.toDataURL(),
           kitay:shots&&!portrait&&kitay.canvas.toDataURL(),lanes:shots&&lanes.canvas.toDataURL(),
           opera:shots&&!portrait&&opera.canvas.toDataURL(),plaza:shots&&plaza.canvas.toDataURL(),
@@ -564,7 +617,7 @@ const fs=require('node:fs');
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard','poets','verse'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

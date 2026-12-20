@@ -46,6 +46,12 @@ const WorldGenerator={segs:[],
      reverseLamps=true;
    if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    const side=x>0?1:0;
+   // Clear the near billboard and trees along the sightline to the two poets.
+   if((id==='pushkin'||id==='mayak')&&(i===li+1||i===li+2)){
+     clearTrees=Math.sign(x);
+     cl[side]=Math.max(cl[side],1);
+     if(i===li+1)reverseLamps=true;
+   }
    // Turning the facade brings one rear corner closer to the backdrop.
    if((wide||id==='metro'||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
      setbacks[side]=Math.max(setbacks[side],id==='bolshoi'?21:turn?17:9);
@@ -76,8 +82,12 @@ const WorldGenerator={segs:[],
    o.scale.setScalar(scale);
    if(o.userData.lit){
      o.add(LS);
-     // Keep the cathedral fill light near the facade, off the player's lane.
-     if(id==='basil'){
+     if(id==='pushkin'||id==='mayak'){
+       // Light the bronze faces in the evening, using the existing shared light.
+       LS.position.set(-2.2,12.25,5.4);
+       LS.distance=15;
+       LS.intensity=1.48;
+     }else if(id==='basil'){
        LS.position.set(0,12,13);
        LS.distance=22;
        LS.intensity=.52;
