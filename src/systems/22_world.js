@@ -31,12 +31,12 @@ const WorldGenerator={segs:[],
   s.gr.material.color.setHex(square?0xbdb9be:Z.grass?0xc1bdac:Z.gr);s.gr.material.map=Z.grass?grassT:pavT;
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
   // The two Lubyanka Square plots share a segment on opposite sides.
-  const setbacks=[0,0];
+  const setbacks=[0,0],frontRow=[12,12];
   let basilApproach=false,byHall=false,clearTrees=0,reverseLamps=false;
   Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
-   const wide=id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir';
+   const wide=id==='duma'||id==='hotel'||id==='manege'||id==='lubyanka'||id==='detmir'||id==='tsum';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.
    if((id==='manege'&&i===li+2)||(id==='fount'&&i===li+1)||(i===li&&['grotto','obelisk','flame'].includes(id)))
@@ -44,15 +44,22 @@ const WorldGenerator={segs:[],
    if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    const side=x>0?1:0;
    // Turning the facade brings one rear corner closer to the backdrop.
-   if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
+   if((wide||id==='metro'||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)
      setbacks[side]=Math.max(setbacks[side],turn?17:9);
-   if(id==='detmir'&&i===li+2){
+   if((id==='detmir'||id==='tsum')&&i===li+2){
      cl[side]=3;
      clearTrees=Math.sign(x);
    }
    if(i===li)skip[side]=1;
    if(wide&&i===li-1)end[side]=Math.min(Z.nb,3);
-   if(i===li+1)cl[side]=wide||id==='basil'||id==='hist'?6:2;
+   if(i===li+1){
+     if(id==='metro'||id==='tsum'){
+       // Keep two shops facing the forecourt without blocking the entrance.
+       cl[side]=3;
+       frontRow[side]=21;
+     }
+     else cl[side]=wide||id==='basil'||id==='hist'?6:2;
+   }
    if(id==='hist'&&i===li+2)cl[side]=3;
    if(id==='basil'&&(i===li+1||i===li+2)){
      basilApproach=true;
@@ -93,7 +100,7 @@ const WorldGenerator={segs:[],
      backdrop?h*.4:!far&&setbacks[sd]>0?Math.min(h,20):h;
    m.scale.set(w,height,dp);
    const setback=setbacks[sd]||(skip[sd]?9:0);
-   const x=side*(far?R(26,40)+w/2+setback:12+w/2+R(0,3));
+   const x=side*(far?R(26,40)+w/2+setback:frontRow[sd]+w/2+R(0,3));
    const z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);
    m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,height+r.scale.y/2,z)}});

@@ -2,7 +2,7 @@
 // Each building also needs a finished end wall for the approach from 100 m.
 (() => {
   const {PI,sin,cos}=Math;
-  const {monument,facade,archway}=SquareArchitecture;
+  const {monument,facade,archway,lettering}=SquareArchitecture;
   const ochre=0xd49d54,honey=0xe6b46a,cream=0xffe6bc,sand=0xc59665,
     base=0x913e35,brick=0xad5443,wine=0x632f30,slate=0x414758,brass=0xc99443,
     glass=0x233349,sky=0x547291,iron=0x202c3a,pearl=0xffefd7;
@@ -121,42 +121,6 @@
     g.add(dial);
   });
 
-  // Hand-drawn Cyrillic strokes. Solid returns keep the letters visible
-  // from the street, even when the facade is nearly edge-on.
-  function lettering(b,angle,distance,scale){
-    const paths={
-      Ц:[[0,1,0,0,.81,0,.81,1],[.81,0,1,0,1,-.2]],
-      Д:[[0,-.2,0,0,1,0,1,-.2],[.09,0,.26,1,.84,1,.84,0]],
-      Е:[[.82,1,0,1,0,0,.82,0],[0,.5,.69,.5]],
-      Т:[[0,1,.94,1],[.47,1,.47,0]],
-      С:[[.87,.81,.72,1,.17,1,0,.79,0,.2,.17,0,.72,0,.87,.19]],
-      К:[[0,0,0,1],[0,.44,.84,1],[.27,.62,.86,0]],
-      И:[[0,1,0,0,.86,1,.86,0]],
-      Й:[[0,1,0,0,.86,1,.86,0],[.22,1.3,.41,1.18,.64,1.3]],
-      М:[[0,0,0,1,.47,.39,.94,1,.94,0]],
-      Р:[[0,0,0,1,.7,1,.86,.86,.86,.6,.7,.46,0,.46]]
-    };
-    const f=facade(b,angle,distance);
-    const label=angle?'ЦДМ':'ДЕТСКИЙ МИР';
-    for(const [j,glyph] of [...label].entries()){
-      if(glyph===' ')continue;
-      for(const path of paths[glyph])for(let i=2;i<path.length;i+=2){
-        const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
-        const length=Math.hypot(dx,dy),c=dx/length,s=dy/length;
-        const point=(u,v)=>[-2.15*sin(angle)+scale*((j-(label.length-1)/2)*1.24-.45+x+u*c-v*s),16.38+scale*(y-.52+u*s+v*c)];
-        const pts=[point(-.061,-.099),point(length+.061,-.099),point(length+.061,.099),point(-.061,.099)];
-        const xyz=([u,y],d)=>[cos(angle)*u+sin(angle)*(distance+d),y,
-          -sin(angle)*u+cos(angle)*(distance+d)];
-        for(let k=0;k<4;k++){
-          const a=pts[k],t=pts[(k+1)%4],du=t[0]-a[0],dy=t[1]-a[1];
-          b.panel(0x892428,[xyz(a,0),xyz(t,0),xyz(t,.13),xyz(a,.13)],
-            [dy*cos(angle),-du,-dy*sin(angle)]);
-        }
-        f.face(0xc5202a,pts,.13);
-      }
-    }
-  }
-
   function storeFront(b,detail,angle,n){
     const end=angle!==0,c=cos(angle),s=sin(angle);
     const depth=end?16.1:6.9,pitch=end?4.05:4.29;
@@ -218,7 +182,7 @@
       }
     }
     if(!detail){
-      lettering(b,angle,depth,end?.94:1.44);
+      lettering(b,end?'ЦДМ':'ДЕТСКИЙ МИР',angle,depth,-2.15*sin(angle),16.38,end?.94:1.44,0xc5202a,0x892428);
       // A compact side inscription faces the approach on narrow screens.
       if(end)for(let j=0;j<4;j++){
         const u=sin(angle)*(.97+j*1.26),r=.52-j*.073;
