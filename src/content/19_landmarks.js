@@ -111,13 +111,6 @@ const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#3
  [[-11,18*sc],[11,14*sc]].forEach(([x,h])=>{B_(g,stone,x,3+h+.3,0,14.8,.6,14.8);for(let i=0;i<9;i++)B_(g,stone,x-6+i*1.5,3+h+1,7,.25,1,.25);B_(g,M(0x9ec9b0,{metalness:.4}),x,3+h+3,0,6,4,6)});
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
 LM.mossovet=()=>hotelB('#e6b8b0',.8);LM.stalinK=()=>hotelB('#d9c28a',1.15);LM.mfa=()=>hotelB('#e4e0d0',1.25);
-/* Manezhnaya fountain: concentric basins, glass dome with ribs, ring of gilded horse groups, animated jets and lamp ring */
-LM.fount=()=>{const g=new THREE.Group(),wt=M(0x5ec8ff,{emissive:0x2a8ac0,emissiveIntensity:.6,roughness:.1}),gd=gold();C_(g,M(0xcfc8b8),0,.22,0,5.2,.6);C_(g,wt,0,.55,0,4.7,.06);mesh(new THREE.TorusGeometry(5,.3,8,36),M(0xe6dfcf),g,0,.6,0,1,1,1).rotation.x=Math.PI/2;
- C_(g,M(0xcfc8b8),0,.8,0,2.6,.5);C_(g,wt,0,1.1,0,2.3,.05);const d=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xaee6ff,transparent:true,opacity:.4,roughness:.1,metalness:.4}));d.scale.set(2.1,1.7,2.1);d.position.y=1.0;g.add(d);
- for(let i=0;i<8;i++){const a=i/8*Math.PI*2;mesh(boxG,gd,g,Math.sin(a)*2.1,1.9,Math.cos(a)*2.1,.07,1.8,.07,false).rotation.z=Math.cos(a)*.2}const jets=[];
- for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a)*3.7,z=Math.cos(a)*3.7;mesh(sphG,gd,g,x,1.1,z,.35,.28,.6).rotation.y=a;C_(g,gd,x,1.5,z,.1,.8).rotation.x=.5;mesh(sphG,gd,g,x,1.9,z,.14,.16,.24);jets.push(mesh(new THREE.ConeGeometry(.22,1,8),M(0xffffff,{transparent:true,opacity:.55}),g,Math.sin(a)*4.6,1.2,Math.cos(a)*4.6,1,2,1,false))}
- for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;C_(g,M(0x222831),Math.sin(a)*5.8,1.6,Math.cos(a)*5.8,.07,3.2);mesh(sphG,M(0xffe2a0,{emissive:0xffcf70,emissiveIntensity:.8}),g,Math.sin(a)*5.8,3.3,Math.cos(a)*5.8,.22,.22,.22,false)}
- g.userData.anim=()=>{const t=performance.now()/260;jets.forEach((j,i)=>{j.scale.y=1.6+Math.sin(t+i)*.7;j.position.y=.55+j.scale.y*.5})};return g};
 /*LM3-BLOCK-END lm3_bA.js*/
 
 /*LM3-BLOCK lm3_bB.js*/

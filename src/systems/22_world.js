@@ -37,9 +37,9 @@ const WorldGenerator={segs:[],
    const wide=id==='duma'||id==='hotel'||id==='manege';
    if(id==='manege'&&Math.abs(i-li)<=1)byHall=true;
    // Put the left lamp farther from the gable and the right lamps beyond the monuments.
-   if((id==='manege'&&i===li+2)||(i===li&&['grotto','obelisk','flame'].includes(id)))
+   if((id==='manege'&&i===li+2)||(id==='fount'&&i===li+1)||(i===li&&['grotto','obelisk','flame'].includes(id)))
      reverseLamps=true;
-   if((id==='grotto'&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
+   if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    if((wide||id==='gum'||id==='hist')&&Math.abs(i-li)<=1)backdropSide=Math.sign(x);
    const side=x>0?1:0;
    if(i===li)skip[side]=1;

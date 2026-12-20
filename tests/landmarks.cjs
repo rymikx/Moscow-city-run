@@ -26,7 +26,8 @@ const fs=require('node:fs');
           ['kazan',0,0],['basil',0,1],['basil',5,2],['senate',0,0],['ivan',0,1],
           ['tower3',1,0],['kutafya',1,1],
           ['duma',1,0],['hotel',1,1],['hotel',1,2,1],['hotel',3,3],['duma',3,4],
-          ['obelisk',1,0],['flame',1,1],['grotto',1,0],['manege',1,1]];
+          ['obelisk',1,0],['flame',1,1],['grotto',1,0],['manege',1,1],
+          ['fount',1,0],['fount',2,1]];
         // The hotel appears twice in one zone. Track the actual segments so a
         // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
@@ -49,6 +50,7 @@ const fs=require('node:fs');
         const offices=canvas(1440,540),blocks=canvas(w*4,h*5);
         const memorials=canvas(1440,540),park=canvas(w*4,h*2);
         const manezhnaya=canvas(1440,340),walk=canvas(w*4,h*2);
+        const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -68,39 +70,50 @@ const fs=require('node:fs');
             });
           }
         }
-        function checkFlame(active,other){
-          const mesh=active.getObjectByName('eternal-flame');
-          const glow=active.getObjectByName('flame-glow');
+        function checkAnimation(active,other,name){
+          const mesh=active.getObjectByName(name);
+          const water=name==='water-jets';
           const geom=mesh.geometry,positions=geom.attributes.position;
-          const control=other.getObjectByName('eternal-flame').geometry.attributes.position;
-          if(positions===control||!glow.visible)throw Error('Missing independent fire animation');
+          const control=other.getObjectByName(name).geometry.attributes.position;
+          if(positions===control||(!water&&!active.getObjectByName('flame-glow').visible))
+            throw Error('Missing independent animation '+name);
           const version=control.version;
           const original=positions.array.slice();
           active.userData.anim(.12);
           if(!positions.array.some((p,i)=>Math.abs(p-original[i])>.015)||version!==control.version)
-            throw Error('Static flame or shared dynamic mesh');
+            throw Error('Static or shared dynamic mesh '+name);
           const frozen=positions.version;
           Game.togglePause();
           Game.update(5);
-          if(Game.state!=='pause'||positions.version!==frozen)throw Error('Fire advanced while paused');
+          if(Game.state!=='pause'||positions.version!==frozen)throw Error('Animation advanced while paused '+name);
           Game.togglePause();
           if(Game.state!=='play'||positions.version!==frozen)throw Error('Jump on resume');
           Game.update(1/60);
-          if(positions.version<=frozen)throw Error('Fire did not resume');
+          if(positions.version<=frozen)throw Error('Animation did not resume '+name);
           const point=new THREE.Vector3();
           for(let frame=0;frame<180;frame++){
             active.userData.anim(1/30);
-            if(geom.attributes.position!==positions)throw Error('Fire buffer replaced');
+            if(geom.attributes.position!==positions)throw Error('Animation buffer replaced '+name);
+            const impacts=new Set();
             for(let i=0;i<positions.count;i++){
               point.fromBufferAttribute(positions,i);
               if(!Number.isFinite(point.lengthSq())||!geom.boundingBox.containsPoint(point))
-                throw Error('Flame outside its bounds');
+                throw Error('Animation outside its bounds '+name);
+              if(water){
+                const radius=Math.hypot(point.x,point.z);
+                if(radius<=4.26||radius>=6.84)throw Error('Water outside the basin');
+                if(point.y<=.84&&radius<5){
+                  const sector=Math.round(Math.atan2(point.x,point.z)*8/Math.PI);
+                  impacts.add((sector+16)%16);
+                }
+              }
             }
+            if(water&&impacts.size!==16)throw Error('Jets stop above the water');
           }
         }
         let gumView;
         for(const [id,zone,row,occurrence=0] of locations){
-          const hall=id==='manege',grotto=id==='grotto';
+          const isFountain=id==='fount',hall=id==='manege',grotto=id==='grotto';
           const wide=id==='duma'||id==='hotel';
           const memorial=id==='obelisk'||id==='flame';
           const isGarden=id==='tower3'||id==='kutafya';
@@ -125,9 +138,10 @@ const fs=require('node:fs');
           if(meshes>8||triangles>12000)throw Error('Geometry budget exceeded '+id);
           if(dials!==(id==='tower'?4:0))throw Error('Wrong dial count '+id);
           stats.push({id,zone,meshes,triangles,dials,size:size.toArray().map(n=>n.toFixed(1))});
-          if(!portrait && shots && (!zone||isGarden||memorial||hall||grotto||(wide&&row<2))){
+          if(!portrait && shots && (!zone||isFountain||isGarden||memorial||hall||grotto||(wide&&row<2))){
             display.add(model);
             const [target,left,width,elevation]=
+              isFountain?[fountain,row*720,720,row?.87:.34]:
               hall||grotto?[manezhnaya,row*620,row?820:620,row?.33:.19]:
               memorial?[memorials,row*480,row?960:480,row?.64:.19]:
               wide?[offices,row*720,720,.21]:
@@ -141,14 +155,14 @@ const fs=require('node:fs');
             const camera=new THREE.OrthographicCamera(-span,span,
               span*innerHeight/innerWidth,-span*innerHeight/innerWidth,.1,250);
             const center=box.getCenter(new THREE.Vector3());
-            camera.position.copy(center).add(new THREE.Vector3(36,elevation*100,100));
+            camera.position.copy(center).add(new THREE.Vector3(isFountain?(row?-25:-100):36,elevation*100,100));
             camera.lookAt(center);
             renderer.render(display,camera);
             const el=renderer.domElement,sh=Math.min(el.height,el.width*height/width),sw=sh*width/height;
             target.drawImage(el,(el.width-sw)/2,(el.height-sh)/2,sw,sh,left,0,width,height);
             display.remove(model);
           }
-          const distances=id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
+          const distances=isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
             id==='obelisk'?[82,62,41,23]:id==='flame'?[46,32,22,14]:
             grotto?[65,44,31,18]:wide||hall?[110,80,54,30]:id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
             behindWall?[112,88,64,40]:isChurch?[112,72,44,25]:[72,44,25];
@@ -265,7 +279,7 @@ const fs=require('node:fs');
             const wall=new THREE.Box3().setFromObject(s.wall);
             if(!s.wall.visible||worldBox.intersectsBox(wall))throw Error('Kremlin wall conflict '+id);
           }
-          if(id==='basil'||isGarden||memorial||grotto){
+          if(id==='basil'||isGarden||memorial||grotto||isFountain){
             if(id==='basil'&&(LS.parent!==active||LS.intensity<=0||LS.intensity>1))throw Error('Check basil fill light');
             const local=new THREE.Matrix4();
             for(let i=0;i<s.trees.count;i++){
@@ -284,13 +298,24 @@ const fs=require('node:fs');
             Save.d.quality=quality;
             s.g.position.z=z;
             const fire=active.getObjectByName('eternal-flame');
-            const previous=fire?.geometry.attributes.position.version;
+            const jets=active.getObjectByName('water-jets'),foam=active.getObjectByName('water-ripples');
+            const previous=(fire||jets)?.geometry.attributes.position.version;
+            const drops=active.getObjectByName('water-drops');
+            const foamVersion=foam?.geometry.attributes.position.version;
+            const dropVersion=drops?.geometry.attributes.position.version;
             WorldGenerator.animate(.016);
             if(id==='flame'){
               const glow=active.getObjectByName('flame-glow');
               if(!fire.visible||glow.visible!==visible||
                 (fire.geometry.attributes.position.version!==previous)!==(z===-45))
                 throw Error('Unexpected fire or glow visibility at '+z+' on '+quality);
+            }
+            if(isFountain){
+              if(!jets.visible||foam.visible!==visible||drops.visible!==visible||
+                (drops.geometry.attributes.position.version!==dropVersion)!==visible||
+                (jets.geometry.attributes.position.version!==previous)!==(z===-45)||
+                (foam.geometry.attributes.position.version!==foamVersion)!==visible)
+                throw Error('Wrong water animation at '+z+' on '+quality);
             }
             if(relief.visible!==visible||!model.getObjectByName('relief').visible)
               throw Error('Unexpected relief visibility '+id);
@@ -314,8 +339,9 @@ const fs=require('node:fs');
                 .applyMatrix4(cam.projectionMatrix);
               if(bounds.min.x>-1&&bounds.max.x<1&&bounds.min.y>-1&&bounds.max.y<1)wholeTower=true;
             }
-            if(id==='flame'||(hall&&[80,54].includes(distances[column]))){
-              const target=hall?active.localToWorld(new THREE.Vector3(-15.84,2,0)):
+            if(isFountain||id==='flame'||(hall&&[80,54].includes(distances[column]))){
+              const target=isFountain?active.localToWorld(new THREE.Vector3(0,3.8,0)):
+                hall?active.localToWorld(new THREE.Vector3(-15.84,2,0)):
                 active.getObjectByName('eternal-flame').localToWorld(new THREE.Vector3(0,1,0));
               const dir=target.clone().sub(cam.position);
               const ray=new THREE.Raycaster(cam.position,dir.clone().normalize(),0,dir.length());
@@ -338,13 +364,14 @@ const fs=require('node:fs');
             }
             if(shots&&id==='gum'&&column===0)gumView=renderer.domElement.toDataURL();
             if(shots){
-              const strip=hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
+              const strip=isFountain?spray:hall||grotto?walk:memorial?park:wide?blocks:isGarden?garden:behindWall?skyline:isCivic?square:isChurch?churches:route;
               strip.drawImage(renderer.domElement,column*w,row*h,w,h);
             }
           }
           if(isGarden&&!wholeTower)throw Error('Tower never fits entirely on screen '+id);
           if(behindWall&&!crownVisible)throw Error('Dome hidden on approach '+id);
-          if(id==='flame')checkFlame(active,model);
+          if(id==='flame')checkAnimation(active,model,'eternal-flame');
+          if(isFountain)checkAnimation(active,model,'water-jets');
           if(!inFrame)throw Error("Outside camera view "+id);
           if(id==='hist'||hall){
             // Advance over the true offset of each collectible landmark.
@@ -369,6 +396,7 @@ const fs=require('node:fs');
         if(LS.parent.userData.placeId!=='bolshoi'||LS.distance!==70||LS.intensity!==2.4)
           throw Error('Theatre light settings did not reset');
         return {stats,gumView,kremlin:shots&&!portrait&&kremlin.canvas.toDataURL(),skyline:shots&&skyline.canvas.toDataURL(),
+          fountain:shots&&!portrait&&fountain.canvas.toDataURL(),spray:shots&&spray.canvas.toDataURL(),
           manezhnaya:shots&&!portrait&&manezhnaya.canvas.toDataURL(),walk:shots&&walk.canvas.toDataURL(),
           memorials:shots&&!portrait&&memorials.canvas.toDataURL(),park:shots&&park.canvas.toDataURL(),
           offices:shots&&!portrait&&offices.canvas.toDataURL(),blocks:shots&&blocks.canvas.toDataURL(),
@@ -378,7 +406,7 @@ const fs=require('node:fs');
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

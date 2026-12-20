@@ -76,9 +76,6 @@ function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();retu
   hand((hh+mm/60)/12*T,58,9);hand(mm/60*T,88,6);x.fillStyle='#f2d070';x.beginPath();x.arc(c,c,9,0,T);x.fill()})}
 const CLKT=clockTex(),CLK=M(0xffffff,{map:CLKT,emissiveMap:CLKT,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
 const LM={};
-LM.fount=()=>{const g=new THREE.Group(),wt=M(0x5ec8ff,{emissive:0x2a8ac0,emissiveIntensity:.6,roughness:.1});mesh(cylG,M(0xcfc8b8),g,0,.22,0,4.8,.6,4.8);mesh(cylG,wt,g,0,.55,0,4.4,.06,4.4,false);mesh(new THREE.TorusGeometry(4.7,.32,8,28),M(0xe6dfcf),g,0,.6,0,1,1,1).rotation.x=Math.PI/2;mesh(cylG,M(0xe6dfcf),g,0,1,0,.45,.8,.45);
- const d=new THREE.Mesh(new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xaee6ff,transparent:true,opacity:.45,roughness:.1,metalness:.4}));d.scale.set(1.9,1.7,1.9);d.position.y=.6;g.add(d);
- for(let i=0;i<6;i++){const a=i/6*6.28;mesh(new THREE.ConeGeometry(.4,1,8),M(0xffffff,{transparent:true,opacity:.6}),g,Math.cos(a)*3.2,1.2,Math.sin(a)*3.2,.5,1.6,.5,false)}return g};
 LM.bolshoi=()=>{const g=new THREE.Group(),cr=M(0xefe3c0),wh=M(0xfaf6ea),gd=gold();mesh(boxG,FACM[2],g,0,5.5,0,26,11,12);mesh(boxG,cr,g,0,11.3,0,26.6,.6,12.6);
  for(let i=0;i<8;i++)mesh(cylG,wh,g,-7+i*2,5,6.8,.6,10,.6);mesh(boxG,wh,g,0,10.4,6.3,16.4,1.2,2.2);mesh(boxG,cr,g,0,.5,6.3,17,1,2.6);
  mesh(new THREE.CylinderGeometry(1,1,1,3),wh,g,0,12,6.3,8.5,2.2,2).rotation.x=-Math.PI/2;mesh(boxG,gd,g,0,15.2,6.3,2.4,.6,1.2);for(let i=-1.5;i<=1.5;i++)mesh(sphG,gd,g,i*.6,16.1,6.3,.28,.6,.4);mesh(boxG,gd,g,0,16.6,6.3,.5,1.6,.5);return g};
