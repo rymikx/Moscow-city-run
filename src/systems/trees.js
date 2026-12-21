@@ -94,6 +94,22 @@ const Planting=(()=>{
     grove.visible=grove.count>0;
     grove.instanceMatrix.needsUpdate=grove.instanceColor.needsUpdate=true;
   }
+  // The opposite shore is always distant. These instances use the same
+  // low resolution canopy and the bank group's local coordinates.
+  function bank(grove,index){
+    grove.geometry=far;
+    grove.count=5;
+    for(let i=0;i<grove.count;i++){
+      const phase=index*3.41+i*2.27,k=1.08+.32*Math.cos(phase);
+      local.position.set(-4.9+Math.sin(phase),-.045,-16+i*8+Math.sin(phase*2)*1.66);
+      local.rotation.y=phase;
+      local.scale.set(k,k*.92,k);
+      local.updateMatrix();
+      grove.setMatrixAt(i,local.matrix);
+      grove.setColorAt(i,new THREE.Color(i%3?0xf5c680:0xff9755));
+    }
+    grove.instanceMatrix.needsUpdate=grove.instanceColor.needsUpdate=true;
+  }
   function level(grove,z){
     if(!grove.count)return;
     const detailed=Save.d.quality!=='low' && z>-59 && z<34;
@@ -101,5 +117,5 @@ const Planting=(()=>{
     grove.geometry=detailed?near:far;
     grove.castShadow=detailed;
   }
-  return {create,plant,level};
+  return {create,plant,bank,level};
 })();

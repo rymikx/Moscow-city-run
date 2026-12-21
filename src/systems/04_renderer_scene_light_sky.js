@@ -12,7 +12,13 @@ function applyGraphics() {
   resize();
 }
 
-function resize(){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function resize(){
+  renderer.setPixelRatio(pr);
+  renderer.setSize(innerWidth,innerHeight,false);
+  cam.aspect=innerWidth/innerHeight;
+  cam.updateProjectionMatrix();
+  WorldGenerator.resizeRiver();
+}
 const hemi=new THREE.HemisphereLight(0xffc0a0,0x40305a,.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd9a8,1.15);sun.position.set(-14,24,4);sun.target.position.set(0,0,-6);scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80});sun.shadow.bias=-.0006;

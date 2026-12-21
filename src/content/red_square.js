@@ -197,7 +197,7 @@ const SquareArchitecture = (() => {
     }
   }
 
-  function star(b,y) {
+  function star(b,y,dark=0xc40930,light=0xff2944) {
     drum(b,0,0,8,[[y-1.6,.105],[y-.15,.085,bronze]]);
     const points=Array.from({length:10},(_,i)=>{
       const r=i%2?.52:1.26;
@@ -205,7 +205,7 @@ const SquareArchitecture = (() => {
     });
     for(const side of [-1,1])for(let i=0;i<10;i++){
       const a=points[i],c=points[(i+1)%10];
-      b.panel('light',[a,c,[0,y,.38*side]],[0,0,side],i%2?0xc40930:0xff2944);
+      b.panel('light',[a,c,[0,y,.38*side]],[0,0,side],i%2?dark:light);
     }
   }
 

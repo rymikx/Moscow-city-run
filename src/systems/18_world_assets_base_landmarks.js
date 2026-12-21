@@ -76,8 +76,6 @@ function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();retu
   hand((hh+mm/60)/12*T,58,9);hand(mm/60*T,88,6);x.fillStyle='#f2d070';x.beginPath();x.arc(c,c,9,0,T);x.fill()})}
 const CLKT=clockTex(),CLK=M(0xffffff,{map:CLKT,emissiveMap:CLKT,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
 const LM={};
-LM.cathedral=()=>{const g=new THREE.Group(),wh=FACM[8],gd=gold();mesh(boxG,wh,g,0,10,0,30,20,30);mesh(cylG,wh,g,0,25,0,7,10,7);mesh(domeG,gd,g,0,30,0,7.5,6,7.5);mesh(cylG,gd,g,0,38,0,.2,6,.2);mesh(boxG,gd,g,0,39,0,1.6,.3,.3);
- [[-11,-11],[11,-11],[-11,11],[11,11]].forEach(([x,z])=>{mesh(cylG,wh,g,x,22,z,2.6,4,2.6);mesh(domeG,gd,g,x,24,z,3.2,3,3.2)});return g};
 LM.fed=()=>{const g=new THREE.Group(),m=glM(4,5),pr=(rb,rt,h,x,z)=>{const o=mesh(new THREE.CylinderGeometry(rt,rb,h,4),m,g,x,h/2,z,1,1,1,false);o.rotation.y=Math.PI/4};pr(7,4,95,0,0);pr(7,5,60,9,6);pyr(g,m,0,102,0,5,14,5);mesh(cylG,M(0xcfd8e0),g,0,112,0,.2,8,.2);return g};
 LM.evo=()=>{const g=new THREE.Group(),m=glM(1,1);for(let i=0;i<16;i++){const s=1-i*.012;mesh(boxG,m,g,0,i*4.6+2.3,0,9*s,4.7,9*s,false).rotation.y=i*.085}return g};
 LM.merc=()=>{const g=new THREE.Group(),m=glM(3,5);m.color.setHex(0xffc08a);mesh(boxG,m,g,0,35,0,12,70,12,false);pyr(g,m,0,76,0,8.5,12,8.5);return g};

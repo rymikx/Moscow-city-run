@@ -167,6 +167,69 @@ const fs=require('node:fs');
     assert.equal(results.segments,248);
     assert.ok(results.cost[0]>results.cost[1]);
     console.log('Tree triangles, high / low',results.cost);
+    // Rotate in place, including the 2:3 intermediate layout. The water must
+    // stay flush with both banks, and landmarks retain their discovery offsets.
+    for(const pair of [['cathedral','peter'],['ferris','stalinK']]){
+      const before=await page.evaluate(([first])=>{
+        const index=ZONES[5].lm.find(row=>row[1]===first)[0];
+        Game.dist=ZSEG.slice(0,5).reduce((a,b)=>a+b,0)+40*index;
+        Game.clearAll();
+        return [Game.dist,Save.d.places.slice()];
+      },pair);
+      let original;
+      for(const [width,height] of [[1080,608],[390,844],[560,840],[1080,608]]){
+        await page.setViewportSize({width,height});
+        await page.waitForFunction(()=>cam.aspect===innerWidth/innerHeight,null,{polling:50,timeout:4000});
+        const result=await page.evaluate(ids=>{
+          scene.updateMatrixWorld(true);
+          const pose=[],view=[],point=new THREE.Vector3();
+          let span;
+          for(const s of WorldGenerator.segs){
+            if(!s.wt.visible)continue;
+            const water=new THREE.Box3().setFromObject(s.water);
+            if(Math.abs(water.max.x+9)>.001||Math.abs(s.bank.position.x-water.min.x)>.001||
+              Math.abs(water.max.z-water.min.z-40)>.001||span!==undefined&&Math.abs(span-water.min.x)>.001)
+              throw Error('Break in embankment at '+s.g.position.z);
+            span=water.min.x;
+            for(const i of [12,14]){
+              const house=s.b[i];
+              if(house.visible&&new THREE.Box3().setFromObject(house).max.x>=span)
+                throw Error('Background house crossed the river');
+            }
+            for(const o of s.lm){
+              const id=o.userData.placeId;
+              if(!ids.includes(id))continue;
+              if(o.scale.x!==o.scale.y||o.scale.x!==o.scale.z)throw Error('Distorted '+id);
+              // Rotated bounding boxes can extend over water at an empty corner.
+              // Test the actual vertices, including the steps and the ticket booth.
+              o.traverse(mesh=>{
+                if(!mesh.isMesh)return;
+                const p=mesh.geometry.attributes.position;
+                for(let i=0;i<p.count;i++){
+                  point.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
+                  if(id==='peter'?point.x<=water.min.x||point.x>=water.max.x:point.x>=water.min.x)
+                    throw Error('Wrong side of bank '+id+' '+point.x+' / '+water.min.x);
+                }
+              });
+              pose.push([id,o.uuid,o.position.z]);
+              view.push([o.position.x,o.scale.x]);
+            }
+          }
+          return {pose,span,view,state:[Game.dist,Save.d.places]};
+        },pair);
+        assert.deepEqual(result.pose.map(row=>row[0]),pair);
+        assert.deepEqual(result.state,before);
+        if(!original)original=result;
+        assert.deepEqual(result.pose,original.pose);
+        if(width===1080)assert.deepEqual(result,original);
+        else {
+          assert.ok(result.span>original.span);
+          result.view.forEach(([x,scale],i)=>{
+            assert.ok(x>original.view[i][0]&&scale<original.view[i][1]);
+          });
+        }
+      }
+    }
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

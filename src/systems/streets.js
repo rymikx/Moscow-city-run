@@ -191,6 +191,17 @@ const Streets=(()=>{
     }
   });
 
+  // Low retaining wall along the water edge, repeated every 40 m.
+  const farBank=StreetMesh(m=>{
+    m.trim(0x69505a,-.27,.188,0,.54,.49,40);
+    m.trim(0xc19779,-.279,.527,0,.62,.204,40);
+    for(let i=-18;i<20;i+=4){
+      m.trim(0x896a67,-.23,.67,i,.51,.63,.49);
+      m.trim(0xd7b48b,-.23,1.014,i,.56,.116,.54);
+      m.trim(iron,-.22,.803,i,.071,.071,4);
+    }
+  });
+
   // Long ripples catch the sunset. Matching texture periods along the road
   // keep the surface continuous at the joint between neighbouring segments.
   const ripples=ctex(512,512,(c,w,h)=>{
@@ -211,5 +222,5 @@ const Streets=(()=>{
     ripples.offset.x=(ripples.offset.x+.017*dt)%1;
     ripples.offset.y=(ripples.offset.y+.025*dt)%1;
   }
-  return {install,select,embankment,lightPools,illumination,water,crossing};
+  return {install,select,embankment,farBank,lightPools,illumination,water,crossing};
 })();

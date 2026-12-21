@@ -8,6 +8,7 @@ const Env={
       skyU[uniform].value.setHex(from[key]).lerp(this.tmp.setHex(to[key]),mix);
     }
     scene.fog.color.copy(skyU.cBot.value);
+    scene.fog.near=lerp(from.fogStart??45,to.fogStart??45,mix);
     scene.fog.far=lerp(from.fd,to.fd,mix);
     sun.color.setHex(from.l).lerp(this.tmp.setHex(to.l),mix);
     sun.intensity=lerp(from.s,to.s,mix);

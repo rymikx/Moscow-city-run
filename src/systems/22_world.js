@@ -21,7 +21,9 @@ const WorldGenerator={segs:[],
    g.add(s.trees);
    s.wall=Square.fortification();
    g.add(s.wall);
-   const wg=s.wt=new THREE.Group();wg.visible=false;g.add(wg);const wp=new THREE.Mesh(waterG,waterM);wp.rotation.x=-Math.PI/2;wp.position.set(-31,-.03,0);wg.add(wp);wg.add(Streets.embankment());
+   const wg=s.wt=new THREE.Group();wg.visible=false;g.add(wg);const wp=s.water=new THREE.Mesh(waterG,waterM);wp.rotation.x=-Math.PI/2;wp.position.set(-31,-.03,0);s.bank=Streets.farBank();
+   s.grove=Planting.create();s.bank.add(s.grove);
+   wg.add(wp,s.bank,Streets.embankment());
    g.position.z=40-i*40;this.segs.push(s);this.reroll(s);scene.add(g)}},
  reroll(s){const d=Math.max(0,Game.dist-s.g.position.z),q=zoneAt(d),Z0=q.Z,li=Math.floor(q.local/40),sec=Z0.secs.find(x=>li<x.to)||Z0.secs[Z0.secs.length-1],Z=Object.assign({},Z0,sec),skip=[0,0],cl=[0,0],end=[Z.nb,Z.nb];
   let fm=Z.fm;if(li>=Z0.len-3){const nx=ZONES[(q.zi+1)%ZONES.length];fm=fm.concat(nx.secs[0].fm||nx.fm)}   /* \u043f\u043b\u0430\u0432\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434: \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 3 \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0430 \u0437\u043e\u043d\u044b \u043f\u0440\u0438\u043c\u0435\u0448\u0438\u0432\u0430\u044e\u0442 \u0444\u0430\u0441\u0430\u0434\u044b \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0439 */
@@ -37,6 +39,11 @@ const WorldGenerator={segs:[],
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
    const historicChurch=id==='church'||id==='church2';
+   if((id==='cathedral'||id==='stalinK')&&li<=i&&li>=i-4){
+     // Keep the cross-river sightline open between the railings and the skyline.
+     clearBridges=true;
+     if(li>=i-3)clearTrees=-1;
+   }
    const gates=id==='station'||id==='arch';
    const tverskaya=gates||id==='mossovet'||id==='stalin'||id==='mfa';
    const forecourt=tverskaya||id==='metropol'||id==='bolshoi'||id==='kgwall'||historicChurch;
@@ -86,10 +93,12 @@ const WorldGenerator={segs:[],
    }
    if(i!==li||!LM[id])return;
    const o=getLM(id);
-   // Leave room to see all three faces before passing the souvenir display.
-   o.position.set(x,0,R(-3,id==='matry'?-2:3));
+   // Reserve space in the approach view for all three faces and the river spire.
+   const forwardLimit=id==='matry'?-2:id==='stalinK'?-1.5:3;
+   o.position.set(x,0,R(-3,forwardLimit));
    o.rotation.y=-Math.sign(x)*(Math.PI/2-turn);
    o.scale.setScalar(scale);
+   if(Z.wt&&x<0)o.userData.river={x,scale};
    if(o.userData.lit){
      o.add(LS);
      if(id==='pushkin'||id==='mayak'){
@@ -160,7 +169,52 @@ const WorldGenerator={segs:[],
   s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=plot?.[1]!==side&&(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
   // Avoid hiding the skyline behind a pedestrian bridge on the approach.
   s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0)&&!clearBridges;
-  s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},
+  s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt;
+  if(Z.wt){
+    // The two unused left-side background slots form a low, varied skyline.
+    // Leave space for the steps, outlying wings and the rotating wheel.
+    const reserved=Z0.lm.filter(([,id,x])=>x<-53).map(([i])=>(li-i)*40);
+    s.grove.visible=!reserved.includes(0);
+    if(s.grove.visible)Planting.bank(s.grove,li);
+    for(const [slot,z] of [[12,-10],[14,10]]){
+      if(reserved.some(center=>Math.abs(center-z)<44))continue;
+      const m=s.b[slot],variant=(li*7+slot)%9;
+      m.visible=true;
+      m.material=FACM[[1,3,11,2,6,1,8,4,5][variant]];
+      m.geometry=bldG;
+      m.scale.set(12,9+variant*.65,16+variant%4);
+      m.position.z=z;
+    }
+    this.fitRiver(s);
+  }
+ },
+ // Shorten the view across the river in portrait. Keep the near edge fixed
+ // at the railing, scale models uniformly, and never move the track or camera.
+ fitRiver(s){
+   const narrow=clamp((1-cam.aspect)/.54,0,1);
+   const rail=-9,fullWidth=44,fullBank=rail-fullWidth;
+   const width=fullWidth-30*narrow,bank=rail-width;
+   s.bank.position.x=bank;
+   for(const slot of [12,14]){
+     const m=s.b[slot];
+     if(m.visible)m.position.x=bank-36-m.scale.y*.42;
+   }
+   s.water.scale.x=width/fullWidth;
+   s.water.position.x=rail-width/2;
+   for(const o of s.lm){
+     const river=o.userData.river;
+     if(!river)continue;
+     const scale=1-.415*narrow;
+     o.scale.setScalar(river.scale*scale);
+     // The monument is on an island. All other buildings stand behind the bank.
+     o.position.x=river.x>fullBank
+       ?rail+lerp((river.x-rail)/fullWidth,-.5,narrow)*width
+       :bank+(river.x-fullBank)*scale;
+   }
+ },
+ resizeRiver(){
+   for(const s of this.segs)if(s.wt.visible)this.fitRiver(s);
+ },
  animate(dt){
    Streets.water(dt);
    for(const s of this.segs){

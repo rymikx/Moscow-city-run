@@ -1,5 +1,5 @@
-// Tverskaya and Arbat share two high-rise silhouettes. Street-facing
-// details lie on +Z, while the two end walls face opposite approaches.
+// High-rises on Tverskaya, Arbat and the river share their facade details.
+// Street-facing details lie on +Z, while the two ends face opposite approaches.
 (() => {
   const {PI,cos,sin}=Math;
   const {monument,facade,drum,flag,star}=SquareArchitecture;
@@ -293,6 +293,72 @@
       [33.92,2.49,slate,ivory],[34.13,2.56,sand],[37.12,.66,slate,ash],
       [37.41,.63,ivory],[37.88,.34,bronze],[40.6,.048,slate]]);
   }
+  // The river silhouette is inspired by the house on Kotelnicheskaya.
+  // Recess each pair of wings and leave the upper arcades open to the sky.
+  function riverTower(b,detail=false){
+    const biscuit=0xe1ae73,stone=0xe8c599;
+    tier(b,0,0,3.38,12.23,10.4,17.83,9,11,stone,detail,true);
+    tier(b,0,0,21.21,9.32,8.18,6.97,7,4,biscuit,detail);
+    for(const s of [-1,1]){
+      tier(b,s*8.35,-.92,3.38,4.44,7.74,11.19,3,7,ivory,detail,true);
+      tier(b,s*13.47,-2.17,3.38,5.87,7.06,8.6,4,5,stone,detail);
+    }
+    if(detail){
+      for(const x of [-3.14,0,3.14])entrance(facade(b,0,6.09),x,.79,2.13,2.19,true);
+      return;
+    }
+    b.trim(granite,0,1.67,-.92,32.86,3.34,10.25,.39);
+    b.trim(sand,0,.22,-.92,33.4,.44,10.69,.28);
+    b.trim(ivory,0,3.25,-.92,33.14,.34,10.48);
+    b.trim(biscuit,0,1.68,4.61,12.34,3.36,2.96);
+    b.trim(chalk,0,3.32,4.64,12.83,.37,3.4);
+    steps(b,11.8,6.06);
+    for(const x of [-3.14,0,3.14])entrance(facade(b,0,6.09),x,.79,2.13,2.19,false);
+    for(const s of [-1,1]){
+      const f=facade(b,0,4.205);
+      for(let i=0;i<5;i++){
+        const u=s*(7.42+1.93*i);
+        f.arch(sand,u,.53,1.72,2.39,.027);
+        f.arch(ink,u,.62,1.4,2.19,.058);
+      }
+      for(const x of [1.63,4.83])b.trim(ivory,x*s,1.83,6.17,.36,2.72,.42);
+      for(const x of [5.97,4.61]){
+        const top=x>5?21.21:28.18;
+        const base=x>5?3.51:21.21;
+        for(const t of [-1,1]){
+          const z=t*(x>5?5.14:4.03);
+          b.trim(chalk,s*x,(top+base)/2,z,.48,top-base,.56);
+          pinnacle(b,s*x,z,top,.686,2.13,patina);
+        }
+      }
+      for(const [x,z,y] of [[8.35,-.92,14.57],[13.47,-2.17,11.98]]){
+        b.trim(sand,s*x,y+.51,z,3.61,1.02,3.63);
+        for(const u of [-1.42,0,1.42])for(const v of [-1.42,0,1.42]){
+          if(u||v)b.trim(ivory,s*x+u,y+2.07,z+v,.38,2.12,.38);
+        }
+        b.trim(chalk,s*x,y+3.17,z,3.74,.31,3.74);
+        drum(b,s*x,z,4,[[y+3.31,2.48],[y+3.86,1.22,patina],[y+4.02,1.2,teal]]);
+      }
+    }
+    // Pierced lantern with four corner turrets and a faceted, gilded finial.
+    for(let k=0;k<4;k++){
+      const a=k*PI/2;
+      for(let i=-2;i<=2;i++){
+        const u=i*1.33;
+        b.trim(ivory,u*cos(a)+3.32*sin(a),29.66,3.32*cos(a)-u*sin(a),.54,2.96,.54);
+      }
+      const x=3.53*(cos(a)+sin(a)),z=3.53*(cos(a)-sin(a));
+      drum(b,x,z,6,[[28.18,.97],[30.91,.86,stone,ivory],[31.25,1.02,ivory],
+        [32.87,.18,patina],[33.43,.06,gold]]);
+    }
+    b.trim(chalk,0,31.21,0,7.77,.46,7.77);
+    drum(b,0,0,6,[[28.18,2.34],[31.42,2.35,shadow],[31.42,4.34,patina],
+      [33.14,2.71,teal,patina],[33.44,2.86,gold],[35.1,2.45,stone,ivory],
+      [35.37,2.74,ivory],[37.17,1.1,patina,teal],[37.46,1.14,bronze],
+      [37.83,.73,gold],[41.89,.156,bronze],[42.13,.24,gold]]);
+    star(b,43.24,0xe08a1c,0xffdc56);
+  }
+  LM.stalinK=monument(riverTower,b=>riverTower(b,true));
   LM.stalin=monument(residential,b=>residential(b,true));
   LM.mfa=monument(ministry,b=>ministry(b,true));
 })();

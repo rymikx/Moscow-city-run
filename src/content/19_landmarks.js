@@ -1,13 +1,6 @@
-/* ---- Собор Василия Блаженного (повторное определение перекрывает простую версию выше) ---- */
-const tex2=(fn,rx,ry)=>{const t=ctex(128,128,fn);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t};
-const dm=fn=>M(0xffffff,{map:tex2(fn),roughness:.35,metalness:.2});
-const latF=(a,b)=>(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.strokeStyle=b;x.lineWidth=5;for(let i=-h;i<w+h;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke();x.beginPath();x.moveTo(i,h);x.lineTo(i+h,0);x.stroke()}};
-const ribF=(a,b)=>(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=0;i<w;i+=16)x.fillRect(i,0,7,h)};
-const spiF=(a,b)=>(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=-8;i<16;i++){x.beginPath();x.moveTo(i*16,h);x.lineTo(i*16+8,h);x.lineTo(i*16+40,0);x.lineTo(i*16+32,0);x.fill()}};
-const DOMES=[spiF('#2e9c4a','#f2c14e'),latF('#2e9c4a','#f2c14e'),ribF('#2f64c9','#f6e7c8'),spiF('#d9342b','#f6e7c8'),ribF('#f2c14e','#b8862a'),latF('#d9342b','#f2c14e'),ribF('#2e9c4a','#f6e7c8'),spiF('#2f64c9','#f2c14e')].map(dm);
 const oct8=new THREE.CylinderGeometry(1,1,1,8);
 /* ================= \u0411\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430 \u0434\u043e\u0441\u0442\u043e\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u0435\u0439 v2: LM.<id>=()=>THREE.Group (\u043b\u0438\u0446\u043e = +z, \u043d\u0443\u043b\u044c \u043d\u0430 \u0437\u0435\u043c\u043b\u0435, userData.anim(dt) \u2014 \u0430\u043d\u0438\u043c\u0430\u0446\u0438\u044f) ================= */
-const B_=(g,m,x,y,z,w,h,d)=>mesh(boxG,m,g,x,y,z,w,h,d),C_=(g,m,x,y,z,r,h)=>mesh(cylG,m,g,x,y,z,r,h,r),K_=(g,m,x,y,z,r,h)=>mesh(cone8,m,g,x,y,z,r,h,r),Y_=(g,m,x,y,z,w,h,d)=>mesh(roofG,m,g,x,y,z,w,h,d),D_=(g,m,x,y,z,r,h)=>mesh(domeG,m,g,x,y,z,r,h,r),OCT=new THREE.OctahedronGeometry(1),PRISM=new THREE.CylinderGeometry(1,1,1,3);
+const B_=(g,m,x,y,z,w,h,d)=>mesh(boxG,m,g,x,y,z,w,h,d),C_=(g,m,x,y,z,r,h)=>mesh(cylG,m,g,x,y,z,r,h,r),K_=(g,m,x,y,z,r,h)=>mesh(cone8,m,g,x,y,z,r,h,r),Y_=(g,m,x,y,z,w,h,d)=>mesh(roofG,m,g,x,y,z,w,h,d),OCT=new THREE.OctahedronGeometry(1),PRISM=new THREE.CylinderGeometry(1,1,1,3);
 const stn=M(0xe3d9c4),wht=M(0xf4efe0),brk=M(0xb5452e,{roughness:.8}),dkm=M(0x30343e),grn=M(0x2f8a4f,{roughness:.5}),gry=M(0x6f7480),brz=M(0x4a3a24,{metalness:.6,roughness:.4});
 const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=-Math.PI/2;return o};
 const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
@@ -27,26 +20,11 @@ const gumT=ctex(256,256,(x,w,h)=>{x.fillStyle='#b4574a';x.fillRect(0,0,w,h);for(
 const gumE=ctex(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let r=0;r<2;r++)for(let c=0;c<6;c++)if(Math.random()<.6){const X=c*(w/6)+8,W=w/6-16,Y=h*(.07+r*.38),H=h*.3;x.fillStyle=['#ffd98a','#ffe9b8','#ffc070'][RI(0,2)];x.fillRect(X,Y,W,H);x.beginPath();x.arc(X+W/2,Y,W/2,Math.PI,0);x.fill()}});
 const gumM=M(0xffffff,{map:gumT,emissiveMap:gumE,emissive:0xffffff,emissiveIntensity:.15,roughness:.7});FACM.push(gumM);
 const shopTex=[['КАФЕ','#8a3b2a'],['СУВЕНИРЫ','#2a5a8a'],['КНИГИ','#3a6a3a'],['ЧАЙ','#7a4a1a'],['МУЗЫКА','#5a2a7a']].map(([t,c])=>signT(t,c));
-/* ================= LANDMARKS v3: \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b (\u0444\u0430\u0441\u0430\u0434\u044b \u0441 \u0430\u0440\u043a\u0430\u043c\u0438/\u043f\u0438\u043b\u044f\u0441\u0442\u0440\u0430\u043c\u0438, \u0437\u0435\u043b\u0451\u043d\u0430\u044f \u0447\u0435\u0440\u0435\u043f\u0438\u0446\u0430, \u0437\u0432\u0451\u0437\u0434\u044b, \u043a\u043e\u043b\u043e\u043d\u043d\u0430\u0434\u044b, \u043a\u0432\u0430\u0434\u0440\u0438\u0433\u0430) ================= */
-/* \u0424\u0430\u0441\u0430\u0434\u043d\u0430\u044f \u0444\u0430\u0431\u0440\u0438\u043a\u0430: fx(base,trim,glass,{shape:'rect|arch|lancet|round', c, r, pil, band:[\u0434\u043e\u043b\u0438 \u0432\u044b\u0441\u043e\u0442\u044b], rust, j0, j1}) -> \u043c\u0430\u0442\u0435\u0440\u0438\u0430\u043b \u0441 \u043e\u043a\u043d\u0430\u043c\u0438 \u0438 \u043d\u043e\u0447\u043d\u043e\u0439 \u043f\u043e\u0434\u0441\u0432\u0435\u0442\u043a\u043e\u0439 (\u043a\u0435\u0448 \u043f\u043e \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0430\u043c) */
-const FXC={};
-function fx(base,trim,glass,o){o=o||{};const key=[base,trim,o.shape,o.c,o.r,o.pil,(o.band||[]).join(),o.rust,o.j0,o.j1].join('|');if(FXC[key])return FXC[key];
- const c=o.c||6,r=o.r||8,W=128,H=256,cw=W/c,rh=H/r,sh=o.shape||'rect',j0=o.j0===undefined?1:o.j0,j1=o.j1===undefined?0:o.j1;
- const win=(x,X,Y,W2,H2,col)=>{x.fillStyle=col;const cx=X+W2/2;if(sh=='arch'){x.fillRect(X,Y+W2/2,W2,H2-W2/2);x.beginPath();x.arc(cx,Y+W2/2,W2/2,Math.PI,0);x.fill()}else if(sh=='lancet'){x.beginPath();x.moveTo(X,Y+H2);x.lineTo(X,Y+W2*.8);x.lineTo(cx,Y);x.lineTo(X+W2,Y+W2*.8);x.lineTo(X+W2,Y+H2);x.fill()}else if(sh=='round'){x.beginPath();x.arc(cx,Y+H2/2,Math.min(W2,H2)/2,0,6.29);x.fill()}else x.fillRect(X,Y,W2,H2)};
- const map=ctex(W,H,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<280;i++){x.fillStyle='rgba(0,0,0,'+R(0,.06)+')';x.fillRect(R(0,w),R(0,h),RI(1,3),RI(1,3))}
-  if(o.rust){x.fillStyle='rgba(0,0,0,.16)';for(let j=0;j<9;j++)x.fillRect(0,h-rh*.9+j*rh*.1,w,1)}
-  x.fillStyle=trim;(o.band||[]).forEach(f=>x.fillRect(0,h*f,w,4));if(o.pil)for(let i=0;i<=c;i++)x.fillRect(i*cw-2,0,4,h);
-  for(let j=j0;j<r-j1;j++)for(let i=0;i<c;i++){const X=i*cw+cw*.24,W2=cw*.52,Y=j*rh+rh*.16,H2=rh*.66;win(x,X-2,Y-2,W2+4,H2+4,trim);win(x,X,Y,W2,H2,glass);x.fillStyle=trim;x.fillRect(X+W2/2-1,Y+W2*.5,2,H2-W2*.5)}});
- const em=ctex(W,H,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let j=j0;j<r-j1;j++)for(let i=0;i<c;i++)if(Math.random()<.55){x.fillStyle=['#ffd98a','#ffe9b8','#ffc070'][RI(0,2)];win(x,i*cw+cw*.24,j*rh+rh*.16,cw*.52,rh*.66,x.fillStyle)}});
- const m=M(0xffffff,{map,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.15,roughness:.75});FACM.push(m);return FXC[key]=m}
-/* \u043f\u043e\u0434\u0431\u043e\u0440 \u0447\u0438\u0441\u043b\u0430 \u043e\u043a\u043e\u043d \u043f\u043e \u0440\u0430\u0437\u043c\u0435\u0440\u0443 \u0433\u0440\u0430\u043d\u0438: \u043e\u043a\u043d\u0430 \u043d\u0435 \u00ab\u0440\u0430\u0441\u0442\u044f\u0433\u0438\u0432\u0430\u044e\u0442\u0441\u044f\u00bb */
-const fxs=(base,trim,glass,w,h,o)=>fx(base,trim,glass,Object.assign({c:Math.max(2,Math.round(w/3.1)),r:Math.max(2,Math.round(h/3.6))},o||{}));
 const archGeoC={},archGeo=(w,h,pt)=>{const k=w+'x'+h+(pt?'p':'');return archGeoC[k]||(archGeoC[k]=(()=>{const s=new THREE.Shape(),r=w/2;s.moveTo(-r,0);s.lineTo(-r,h-r);if(pt){s.lineTo(0,h)}else s.absarc(0,h-r,r,Math.PI,0,true);s.lineTo(r,h-r);s.lineTo(r,0);s.lineTo(-r,0);return new THREE.ShapeGeometry(s,10)})())};
 const ARCHM=M(0x171c28,{roughness:.5}),GLOWM=M(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.6});
 const arch=(g,x,y,z,w,h,o)=>{o=o||{};const m=new THREE.Mesh(archGeo(w,h,o.pt),o.m||ARCHM);m.position.set(x,y,z);if(o.ry)m.rotation.y=o.ry;g.add(m);return m};
 const cols=(g,m,x0,x1,y,z,r,h,n)=>{for(let i=0;i<n;i++){const x=n>1?x0+(x1-x0)*i/(n-1):x0;C_(g,m,x,y+h/2,z,r,h);B_(g,m,x,y+h+.15,z,r*2.6,.3,r*2.6);B_(g,m,x,y+.15,z,r*2.4,.3,r*2.4)}};
 const merl=(g,m,x0,x1,y,z,n,w,h,d)=>{for(let i=0;i<n;i++)B_(g,m,x0+(x1-x0)*i/Math.max(1,n-1),y,z,w,h,d)};
-const rib=(m)=>m;
 /* \u0417\u0435\u043b\u0451\u043d\u0430\u044f \u0447\u0435\u0440\u0435\u043f\u0438\u0446\u0430 \u0448\u0430\u0442\u0440\u043e\u0432 (\u0440\u0435\u0431\u0440\u0430 + \u0447\u0435\u0448\u0443\u044f) */
 const greenT=ctex(128,128,(x,w,h)=>{x.fillStyle='#2e8a56';x.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=0;c<16;c++){x.fillStyle=((r+c)%2)?'#38a468':'#277a4a';x.beginPath();x.arc(c*8+(r%2)*4,r*8+4,5.5,0,Math.PI);x.fill()}x.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<8;i++)x.fillRect(i*16+6,0,3,h)});
 greenT.wrapS=greenT.wrapT=THREE.RepeatWrapping;
@@ -69,26 +47,8 @@ LM.tower5=()=>{const g=new THREE.Group();   /* \u0411\u0435\u043a\u043b\u0435\u0
  K_(g,GRN,0,24,0,3.8,9);mesh(cylG,gold(),g,0,29,0,.08,2,.08);mesh(sphG,gold(),g,0,30.2,0,.28,.28,.28);return g};
 
 /*LM3-BLOCK-END lm3_b1.js*/
-/*LM3-BLOCK lm3_bA.js*/
-// The distant tower across the river on the embankment.
-const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#33465e',w,h,{shape:'rect',pil:1,rust:1,band:[.9]});
- B_(g,M(0xb89a6a),0,1.5,0,36,3,15);B_(g,m(14,18*sc),-11,3+9*sc,0,14,18*sc,14);B_(g,m(14,14*sc),11,3+7*sc,0,14,14*sc,14);B_(g,m(14,28*sc),0,3+14*sc,0,14,28*sc,13);B_(g,stone,0,3+28*sc+.3,0,15,.6,14);
- B_(g,m(10,10*sc),0,3+28*sc+5*sc+.6,0,10,10*sc,10);B_(g,m(6,7*sc),0,3+38*sc+3.6+.6,0,6,7*sc,6);B_(g,stone,0,3+45*sc+.9,0,7,.6,7);Y_(g,M(0x9ec9b0,{metalness:.4}),0,3+45*sc+6,0,4.4,10,4.4);mesh(cylG,gold(),g,0,3+45*sc+12.5,0,.1,4,.1);rstar(g,0,3+45*sc+15.2,0,1.2);
- [[-11,18*sc],[11,14*sc]].forEach(([x,h])=>{B_(g,stone,x,3+h+.3,0,14.8,.6,14.8);for(let i=0;i<9;i++)B_(g,stone,x-6+i*1.5,3+h+1,7,.25,1,.25);B_(g,M(0x9ec9b0,{metalness:.4}),x,3+h+3,0,6,4,6)});
- for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
-LM.stalinK=()=>hotelB('#d9c28a',1.15);
-/*LM3-BLOCK-END lm3_bA.js*/
-
 /*LM3-BLOCK lm3_bD.js*/
 /* ---- Batch D: Embankment + Moscow City ---- */
-/* Cathedral of Christ the Saviour: marble cross-in-square body with gabled arms, arched windows, relief panels, huge gilded ribbed dome on colonnaded drum, four corner domes, stylobate */
-LM.cathedral=()=>{const g=new THREE.Group(),gd=gold(),m=(w,h)=>fxs('#f3eee2','#d9cba8','#3a4a5a',w,h,{shape:'arch',band:[.1,.5,.9],j0:1,j1:0}),rib=DOMES[4];B_(g,stone,0,1,0,44,2,44);for(let i=0;i<4;i++)B_(g,stone,0,.2+i*.35,24+(3-i)*.8,20,.4,1.2);
- B_(g,m(26,19),0,11.5,0,26,19,26);B_(g,wht,0,21.2,0,27,.8,27);
- [[0,16],[0,-16],[16,0],[-16,0]].forEach(([x,z],i)=>{const rz=i<2?1:0,w=i<2?14:14;B_(g,m(14,16),x*(.5)+ (i<2?0:x*.0),10,z*.5+(i<2?0:0),i<2?14:6,16,i<2?6:14);B_(g,m(14,16),x*.75,10,z*.75,i<2?14:6,16,i<2?6:14)});
- cols(g,wht,-5.5,5.5,2,13.6,.55,13,6);B_(g,wht,0,15.4,13.6,13,1.2,1.8);pedi(g,wht,0,17.2,13.6,7,3.2,1.4);arch(g,0,2,13.1,4,9);for(const s of[-1,1])B_(g,M(0xd9cfb0),s*9,9,13.08,3,5,.1);
- C_(g,wht,0,26.5,0,9,10);for(let i=0;i<16;i++){const a=i/16*Math.PI*2;C_(g,wht,Math.sin(a)*8.6,26.5,Math.cos(a)*8.6,.38,8.6);arch(g,Math.sin(a+Math.PI/16)*8.9,24.6,Math.cos(a+Math.PI/16)*8.9,1.2,3.4,{ry:a+Math.PI/16})}C_(g,stone,0,31.8,0,9.6,.7);
- D_(g,rib,0,32,0,9.4,9);C_(g,stone,0,41.6,0,2.4,2.6);D_(g,rib,0,42.8,0,2.6,2.8);mesh(cylG,gd,g,0,48,0,.14,5,.14);B_(g,gd,0,48.5,0,1.8,.2,.2);
- [[-11,-11],[11,-11],[-11,11],[11,11]].forEach(([x,z])=>{C_(g,wht,x,24.4,z,3,6);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;C_(g,wht,x+Math.sin(a)*2.8,24.4,z+Math.cos(a)*2.8,.2,5)}D_(g,rib,x,27.6,z,3.3,3.4);mesh(cylG,gd,g,x,32,z,.08,2.6,.08)});return g};
 /* Peter the Great monument (Tsereteli): rocky base, four tiers of tall ships with hulls, bowsprits, gun-port stripes, masts, billowing sails, flags; gilded Peter with raised scroll on top */
 LM.peter=()=>{const g=new THREE.Group(),wd=M(0x8a5a3a,{roughness:.8}),dk=M(0x5a3a22),sl=M(0xf2efe6,{roughness:.6,side:THREE.DoubleSide}),gd=gold();C_(g,M(0x4a5a4a),0,.6,0,8,1.6);C_(g,stn,0,1.8,0,5.6,1.4);
  for(let i=0;i<4;i++){const y=3+i*10,w=4.4-i*.4,L=14-i*2;B_(g,wd,0,y+1.8,0,w,3.6,L);B_(g,dk,0,y+.35,0,w+.4,.7,L+.4);for(let k=0;k<5;k++)B_(g,M(0xf2c14e),0,y+2.2,-L/2+2+k*(L-4)/4,w+.15,.35,.8);mesh(cone8,wd,g,0,y+2,-L/2-1.5,w*.5,4,w*.5).rotation.x=-Math.PI/2;B_(g,wd,0,y+4.6,L/2-1.6,w*.9,2.4,3.2);
