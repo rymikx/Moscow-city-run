@@ -502,6 +502,18 @@ const fs=require('node:fs');
                 if(pixels[i]<60&&pixels[i+1]<60)dark++;
               }
               if(light<500||dark<2000)throw Error('Mural missing lettering or ink');
+              const face=document.getElementById('tsoiPortrait');
+              if(!face.complete||!face.naturalWidth)throw Error('Portrait failed to decode');
+              const sample=document.createElement('canvas').getContext('2d');
+              sample.drawImage(face,-245,-160,550,550);
+              const cheek=sample.getImageData(0,0,100,100).data;
+              let matches=0;
+              for(let y=0;y<100;y++)for(let x=0;x<100;x++){
+                const a=4*(y*100+x),b=4*((186+y)*image.width+460+x);
+                if(cheek[a+3]>=250&&Math.abs(cheek[a]-pixels[b])<15&&
+                  Math.abs(cheek[a+1]-pixels[b+1])<15&&Math.abs(cheek[a+2]-pixels[b+2])<15)matches++;
+              }
+              if(matches<7000)throw Error('Portrait missing from mural: '+matches);
               wallView=shots&&!portrait&&image.toDataURL();
             }
           }

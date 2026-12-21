@@ -34,6 +34,7 @@ def build(yandex):
         raise ValueError("Duplicate script in manifest")
     code = "\n".join(read(name) for name in modules)
     code = code.replace("/*@courier*/null", embed_courier())
+    tsoi = base64.b64encode((ROOT / "assets/tsoi.webp").read_bytes()).decode("ascii")
     artwork = base64.b64encode((ROOT / "assets/moscow-sunset.png").read_bytes()).decode("ascii")
     css = read("css/main.css") + read("css/metro.css").replace("{{COVER}}", artwork)
     css += read("css/guide.css")
@@ -42,6 +43,7 @@ def build(yandex):
     html = (read("index.template.html")
             .replace("{{PLATFORM}}", "yandex" if yandex else "local")
             .replace("{{THREE}}", f"/*\n{license_text}\n*/\n{library}")
+            .replace("{{TSOI}}", tsoi)
             .replace("{{CSS}}", css)
             .replace("{{JS}}", code))
     dist = ROOT / "dist"

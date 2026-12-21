@@ -9,7 +9,7 @@
 
   function mural(c,w,h){
     const ink='#141527',paper='#ffeaca',coral='#f64d36',amber='#ffba36',
-      blue='#34649c',aqua='#37d2c0',lilac='#9867c7';
+      aqua='#37d2c0',lilac='#9867c7';
     let seed=4147;
     const random=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
     function path(points){
@@ -71,36 +71,7 @@
     for(let j=0;j<6;j++)line('#ff8150',6,280,275+23*j,707,275+23*j);
     star(105,96,59,amber);star(319,91,26,paper);star(719,159,43,aqua);
 
-    // High-contrast stencil painted in layers, with a folded jacket collar.
-    fill(aqua,142,576,237,480,361,415,385,357,321,389,351,306,321,279,
-      309,214,278,250,316,132,364,82,437,59,488,12,522,35,593,39,
-      679,134,666,183,711,262,669,242,683,348,639,398,623,451,811,576);
-    fill(ink,183,576,241,494,385,415,419,359,375,374,389,324,337,358,
-      362,305,328,282,318,209,303,223,337,139,375,112,348,99,445,74,
-      483,34,509,65,568,48,607,84,647,97,621,107,667,146,651,171,
-      694,237,653,210,678,306,639,282,658,367,605,357,628,414,601,451,776,576);
-    fill('#bc6450',423,251,464,187,571,178,613,228,610,276,639,315,
-      612,331,595,389,543,432,526,473,432,413,455,347,412,310);
-    fill(paper,489,235,518,173,584,197,612,244,603,281,627,313,588,316,
-      579,340,603,359,589,384,549,414,499,381,481,328,511,276);
-    fill(ink,396,239,421,196,476,124,588,132,629,209,578,186,563,221,
-      545,185,532,239,520,219,480,267,461,258,460,326,427,269,399,287);
-    fill(ink,491,261,535,246,568,264,537,259,506,270);
-    fill(ink,517,276,559,270,542,283,530,283);
-    fill(ink,582,257,610,250,602,268,588,273);
-    fill(ink,571,268,580,314,604,320,565,327,552,318,570,313);
-    fill(ink,533,350,568,342,599,347,574,353,558,351);
-    line('#974836',5,552,364,583,361);
-    fill(ink,453,302,497,370,532,413,562,412,525,449,463,387,425,351);
-    line(paper,7,445,273,428,254,419,275,441,302);
-    fill(paper,356,447,401,398,459,469,504,522,408,472,357,511);
-    fill(blue,275,524,361,476,305,545,410,514,381,576,221,576);
-    fill(coral,547,470,599,439,564,547,696,576,482,576);
-    fill(ink,603,479,729,576,568,576);
-    line(paper,8,601,486,650,543,604,526,628,576);
-    for(const p of [[356,188,403,132,470,109],[405,115,473,83,516,92],
-      [391,228,452,169,420,211],[550,80,608,119,632,157],[357,265,388,307,374,319]])
-      line(blue,8,...p);
+    if(portrait.naturalWidth)c.drawImage(portrait,215,26,550,550);
 
     // Brush lettering. Each stroke has a dry edge, a dark keyline and
     // short paint runs. No lyrics or copied tags are part of the design.
@@ -143,6 +114,14 @@
 
   const canvasPlane=new THREE.PlaneGeometry(19.2,7.2);
   let paint;
+  const portrait=document.getElementById('tsoiPortrait');
+  // A restored run can reach the wall before the inline image decodes.
+  portrait.addEventListener('load',()=>{
+    if(!paint)return;
+    const map=paint.map;
+    mural(map.image.getContext('2d'),map.image.width,map.image.height);
+    map.needsUpdate=true;
+  },{once:true});
   function wall(b){
     b.trim(granite,0,4.14,0,20.64,8.28,1.04);
     b.trim(iron,0,4.13,.53,19.52,7.49,.12);
