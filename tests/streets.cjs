@@ -68,6 +68,7 @@ const fs=require('node:fs');
       const bounds=new THREE.Box3();
       const samplesChecked=new Set();
       const walks=new Map();
+      const landmarks=new Map();
       let segments=0;
       for(let d=0;d<ZTOT;d+=40){
         Game.dist=d;
@@ -75,6 +76,11 @@ const fs=require('node:fs');
         WorldGenerator.reroll(s);
         const zone=zoneAt(d).zi;
         samplesChecked.add(zone);
+        for(const obj of s.lm){
+          const id=obj.userData.placeId;
+          if(landmarks.has(id))throw Error('Repeated '+id+' at '+landmarks.get(id)+' and '+d);
+          landmarks.set(id,d);
+        }
         if(s.wt.visible!==(zone===5))throw Error('Unexpected river at '+d);
         if(s.poles.visible!==(zone!==0))throw Error('Wrong street light at '+d);
         if(s.poles.children.filter(c=>c.visible).length!==1)throw Error('Duplicated lights');
@@ -124,6 +130,7 @@ const fs=require('node:fs');
             throw Error('Building crosses segment at '+d);
         }
       }
+      if(landmarks.size!==49)throw Error('Expected 49 unique landmarks, got '+landmarks.size);
       if(walks.size!==2||s.walk.children.length!==2)throw Error('Missing Arbat terrace or gallery');
       for(const obj of [s.br,...s.poles.children]){
         obj.traverse(mesh=>{

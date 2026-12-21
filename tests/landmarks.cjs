@@ -23,22 +23,18 @@ const fs=require('node:fs');
         // Check the first discovery before any other route sample passes the museum.
         const stats=[],locations=[['hist',0,0],['mauso',0,1],
           ['tower2',0,0],['tower',0,1],['gum',0,2],
-          ['kazan',0,0],['basil',0,1],['basil',5,2],['senate',0,0],['ivan',0,1],
+          ['kazan',0,0],['basil',0,1],['senate',0,0],['ivan',0,1],
           ['tower3',1,0],['kutafya',1,1],
-          ['duma',1,0],['hotel',1,1],['hotel',1,2,1],['hotel',3,3],['duma',3,4],
+          ['duma',1,0],['hotel',1,1],
           ['obelisk',1,0],['flame',1,1],['grotto',1,0],['manege',1,1],
-          ['fount',1,0],['fount',2,1],['lubyanka',2,0],['detmir',2,1],
+          ['fount',1,0],['lubyanka',2,0],['detmir',2,1],
           ['metro',2,0],['tsum',2,1],
-          ['metropol',2,0],['bolshoi',2,1],['metropol',3,2],
-          ['metropol',4,3],['metropol',4,4,1],
-          ['kgwall',2,0],['church',2,1],['church2',2,2],['kgwall',2,3,1],
-          ['church',0,4],['church',4,5],['church2',4,6],['church2',5,7],
-          ['mossovet',3,0],['stalin',3,1],['mfa',3,2],['stalin',3,3,1],
-          ['mfa',4,4],['stalin',4,5],['pushkin',3,0],['mayak',3,1],
+          ['metropol',2,0],['bolshoi',2,1],
+          ['kgwall',2,0],['church',2,1],['church2',2,2],
+          ['mossovet',3,0],['stalin',3,1],
+          ['mfa',4,2],['pushkin',3,0],['mayak',3,1],
           ['station',3,0],['arch',3,1],['tsoi',4,0],['turandot',4,1],['matry',4,2],
           ['stalinK',5,0],['cathedral',5,1],['peter',5,2]];
-        // The hotel appears twice in one zone. Track the actual segments so a
-        // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
         ZONES.forEach((zone,i)=>{
           for(const [segment,key] of zone.lm)if(['hotel','duma','lubyanka','detmir','tsum','metropol','bolshoi','kgwall','church','church2','mossovet','stalin','mfa','station','arch'].includes(key))
@@ -133,7 +129,7 @@ const fs=require('node:fs');
         }
         const riverShots={};
         let gumView,wallView;
-        for(const [id,zone,row,occurrence=0] of locations){
+        for(const [id,zone,row] of locations){
           const temple=id==='cathedral',island=id==='peter',river=temple||island||id==='stalinK';
           const isFountain=id==='fount',hall=id==='manege',grotto=id==='grotto';
           const wallArt=id==='tsoi',princess=id==='turandot',dolls=id==='matry',arbat=wallArt||princess||dolls;
@@ -150,7 +146,7 @@ const fs=require('node:fs');
           const isCivic=id==='hist'||id==='mauso';
           const isChurch=id==='basil'||id==='kazan';
           const behindWall=id==='senate'||id==='ivan';
-          const [segment,,side]=ZONES[zone].lm.filter(([,key])=>key===id)[occurrence];
+          const [segment,,side]=ZONES[zone].lm.find(([,key])=>key===id);
           const model=LM[id]();
           const box=new THREE.Box3().setFromObject(model);
           const size=box.getSize(new THREE.Vector3());
