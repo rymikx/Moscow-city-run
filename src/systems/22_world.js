@@ -9,7 +9,8 @@ const WorldGenerator={segs:[],
    s.street=Square.lights();
    s.poles=Streets.install();
    s.pools=Streets.lightPools(trG);
-   g.add(s.street,s.poles,s.pools);
+   s.walk=new THREE.Group();
+   g.add(s.street,s.poles,s.pools,s.walk);
    for(let k=0;k<16;k++){const b=new THREE.Mesh(bldG,FACM[0]);g.add(b);s.b.push(b)}
    for(let k=0;k<2;k++){const bg=new THREE.Group(),sc=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),new THREE.MeshBasicMaterial({map:billTex[0]}));sc.position.z=.18;bg.add(sc);bg.userData.sc=sc;
     mesh(boxG,dk,bg,0,0,0,7.4,3.8,.3,false);mesh(cylG,dk,bg,0,-5.5,-.3,.15,7.6,.15,false);g.add(bg);s.bb.push(bg)}
@@ -31,7 +32,7 @@ const WorldGenerator={segs:[],
   s.lm.forEach(o=>{s.g.remove(o);o.userData.free=true;if(LS.parent===o)LS.intensity=0});s.lm=[];
   // The two Lubyanka Square plots share a segment on opposite sides.
   const setbacks=[0,0],frontRow=[12,12];
-  let clearBridges=false,byHall=false,clearTrees=0,reverseLamps=false,festoon=false;
+  let clearBridges=false,byHall=false,clearTrees=0,reverseLamps=false,festoon=0;
   Z0.lm.forEach(([i,id,x,scale=1,turn=0])=>{
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
@@ -47,12 +48,15 @@ const WorldGenerator={segs:[],
    if(((id==='grotto'||id==='fount')&&i===li+1)||(id==='manege'&&i===li+2))clearTrees=Math.sign(x);
    const side=x>0?1:0;
    // Keep the approaches to the street monuments clear of trees and signs.
-   const arbat=id==='tsoi'||id==='turandot';
-   if(arbat&&i===li)clearTrees=Math.sign(x);
+   const arbat=id==='tsoi'||id==='turandot'||id==='matry';
+   if(arbat&&i===li){
+     clearTrees=Math.sign(x);
+     if(x>0)reverseLamps=true;
+   }
    if((arbat||id==='pushkin'||id==='mayak')&&(i===li+1||i===li+2)){
      clearTrees=Math.sign(x);
      cl[side]=Math.max(cl[side],1);
-     if(arbat&&i===li+1)festoon=true;
+     if(arbat&&i===li+1)festoon=Math.sign(x);
      else if(i===li+1)reverseLamps=true;
    }
    // Turning the facade brings one rear corner closer to the backdrop.
@@ -82,7 +86,8 @@ const WorldGenerator={segs:[],
    }
    if(i!==li||!LM[id])return;
    const o=getLM(id);
-   o.position.set(x,0,R(-3,3));
+   // Leave room to see all three faces before passing the souvenir display.
+   o.position.set(x,0,R(-3,id==='matry'?-2:3));
    o.rotation.y=-Math.sign(x)*(Math.PI/2-turn);
    o.scale.setScalar(scale);
    if(o.userData.lit){
@@ -114,11 +119,15 @@ const WorldGenerator={segs:[],
    s.g.add(o);
    s.lm.push(o);
   });
+  const plot=Z0.walk?.[li];
+  ArbatWalk.place(s,plot);
   Streets.select(s.poles,q.zi,festoon);
   s.pools.visible=!festoon;
+  s.poles.scale.x=festoon===1?-1:1;
   // Always restore both transforms when recycling a segment.
   s.poles.scale.z=s.pools.scale.y=reverseLamps?-1:1;
   const pitch=40/Math.max(5,Z.nb);
+  const souvenir=s.lm.find(o=>o.userData.placeId==='matry');
   s.b.forEach((m,i)=>{const far=i>=12,sd=i%2,side=sd?1:-1,k=far?(i-12)>>1:i>>1,r=s.rf[i];if(r)r.visible=false;
    const on=Z.sd[sd]&&(far?Z.far:(!skip[sd]&&k<end[sd]&&k>=cl[sd]));m.visible=!!on;if(!on)return;
    const w=far?R(12,17):R(6,9),dp=far?R(10,14):pitch*R(.84,.9),h=far?R(Z.fh[0],Z.fh[1]):R(Z.bh[0],Z.bh[1]);
@@ -132,7 +141,11 @@ const WorldGenerator={segs:[],
    const setback=setbacks[sd]||(skip[sd]?9:0);
    const x=side*(far?R(26,40)+w/2+setback:frontRow[sd]+w/2+R(0,3));
    const z=far?-10+k*20+R(-3,3):-20+(k+.5)*pitch+R(-.1,.1);
-   m.position.set(x,0,z);
+   // Close the gap behind the display with the two existing background houses.
+   if(far&&souvenir&&side*souvenir.position.x>0){
+     m.position.set(side*(25+w/2),0,k*20-10);
+     m.scale.set(w,height*.51,19.93);
+   }else m.position.set(x,0,z);
    if(r&&Z.rf){r.visible=true;r.material=RFM[RI(0,2)];r.scale.set(.74*w,R(2.5,4),.74*dp);r.position.set(x,height+r.scale.y/2,z)}});
   // Reserve the pavement around low monuments and steps, including their view corridor.
   const occupied=s.lm.filter(o=>Math.abs(o.position.x)<15||o.userData.placeId==='basil'||o.userData.placeId==='gum').map(o=>Math.sign(o.position.x));
@@ -141,9 +154,10 @@ const WorldGenerator={segs:[],
   if(setbacks[0])treeExclusions.push(-1);
   if(setbacks[1])treeExclusions.push(1);
   if(clearTrees)treeExclusions.push(clearTrees);
+  if(plot)treeExclusions.push(plot[1]);
   Planting.plant(s.trees,q.zi,li,Z.tr,Z.wt,treeExclusions);
   Planting.level(s.trees,s.g.position.z);
-  s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
+  s.bb.forEach((b,i)=>{const side=i?1:-1,sg=!!Z.signs;b.visible=plot?.[1]!==side&&(!!Z.bill||sg)&&!skip[i]&&!cl[i]&&Math.random()<(sg?.85:.6);b.scale.setScalar(sg?.4:1);b.position.set(side*(sg?7.6:9.5),sg?3.8:8.5,side*6.5);b.rotation.y=-side*Math.PI/2;b.userData.sc.material.map=sg?shopTex[RI(0,4)]:billTex[RI(0,3)]});
   // Avoid hiding the skyline behind a pedestrian bridge on the approach.
   s.br.visible=!occupied.length&&Math.random()<(Z.bridge||0)&&!clearBridges;
   s.br.position.z=2;s.wall.visible=!!Z.wall;s.wt.visible=!!Z.wt},

@@ -15,6 +15,27 @@ const Streets=(()=>{
     }
   }
 
+  function arbatCrown(m,x,z){
+    const {drum}=SquareArchitecture;
+    // A tall central globe and two smaller ones on curved iron arms.
+    for(const k of [-1,0,1]){
+      const u=x+k*.76,y=k?5.29:5.83,r=k?.297:.391;
+      if(k){
+        const arm=[[0,4.54],[.09,4.78],[.24,4.91],[.54,4.94],[.68,5],[.76,5.17]];
+        SquareArchitecture.sculpture(m,x,0,z,0,5)(iron,arm.map(([u,v])=>[u*k,v,.062]));
+      }
+      drum(m,u,z,8,[[y-.16,.082],[y-.06,.22,iron],[y,.184,bronze]]);
+      const ring=(j,l)=>[u+r*Math.cos(j*Math.PI/5)*Math.sin(l*Math.PI/6),
+        y+r*(.84-Math.cos(l*Math.PI/6)),z+r*Math.sin(j*Math.PI/5)*Math.sin(l*Math.PI/6)];
+      for(let i=0;i<10;i++)for(let j=1;j<6;j++){
+        const a=ring(i,j),normal=[a[0]-u,a[1]-y-.84*r,a[2]-z];
+        const face=[a,ring(i+1,j),ring(i+1,j+1)];
+        if(j<5)face.push(ring(i,j+1));
+        m.panel('light',face,normal,[0,0xec8872,0xffbf9d,0xffe3ca,0xfff1e3,0xfff9ef][j]);
+      }
+    }
+  }
+
   function lamp(m,s,style){
     const x=s*5.48,z=10*s;
     const modern=style==='city', glow=modern?ice:honey;
@@ -25,7 +46,8 @@ const Streets=(()=>{
     pole(modern?edge:bronze,1.076,.259,.091);
     pole(iron,3.319,.153,4.466);
     pole(edge,5.493,.19,.248);
-    if(modern){
+    if(style==='arbat')arbatCrown(m,x,z);
+    else if(modern){
       m.trim(iron,x-s*.455,5.551,z,1.076,.177,.239);
       m.trim('light',x-s*.616,5.451,z,.776,.042,.216);
       m.plate('light',x,3.947,z+.083,.046,2.759,0,glow);
@@ -63,7 +85,7 @@ const Streets=(()=>{
         }
       }
       if(style==='arbat'||style==='festoon'){
-        // Extend the garland across the open left pavement on the Arbat approaches.
+        // The wider end is mirrored to the side of the landmark on each approach.
         const left=style==='festoon'?-11.4:-5.5,right=5.5,z=style==='festoon'?10:0;
         for(const x of [left,right])m.trim(iron,x,4.72,z,.076,9.55,.075);
         const point=t=>[left+(right-left)*(t+1)/2,8.36+1.09*t*t];

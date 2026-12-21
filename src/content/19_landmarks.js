@@ -12,8 +12,6 @@ const stn=M(0xe3d9c4),wht=M(0xf4efe0),brk=M(0xb5452e,{roughness:.8}),dkm=M(0x303
 const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=-Math.PI/2;return o};
 const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
 const signT=(t,bg)=>ctex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
-const matT=ctex(128,256,(x,w,h)=>{x.fillStyle='#d9342b';x.fillRect(0,0,w,h);x.fillStyle='#f2c14e';x.beginPath();x.arc(64,86,38,0,6.28);x.fill();x.fillStyle='#f6d9b0';x.beginPath();x.arc(64,92,30,0,6.28);x.fill();x.fillStyle='#2a2a30';x.fillRect(48,86,7,7);x.fillRect(73,86,7,7);x.fillStyle='#d9342b';x.fillRect(54,106,20,5);x.fillStyle='#fff';x.fillRect(20,150,88,86);for(let i=0;i<14;i++){x.fillStyle=['#2f64c9','#2e9c4a','#f2c14e','#d9342b'][i%4];x.beginPath();x.arc(R(26,102),R(160,230),R(6,12),0,6.28);x.fill()}});
-LM.matry=()=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.LatheGeometry(V2([[.001,0],[1.5,.1],[2.1,1.4],[2,3],[1.4,4.4],[.9,5.2],[.001,5.6]]),24),M(0xffffff,{map:matT,roughness:.4}));m.rotation.y=Math.PI;g.add(m);C_(g,stn,0,-.05,0,2.6,.5);return g};
 LM.peter=()=>{const g=new THREE.Group(),wd=M(0x8a5a3a),sl=M(0xf2efe6,{roughness:.6});C_(g,stn,0,.3,0,7,1);for(let i=0;i<4;i++){const y=3+i*9,w=3.6-i*.4;B_(g,wd,0,y+1.6,0,w,3.2,12-i*1.6);mesh(cone8,wd,g,0,y+1.6,-6.8+i*.8,1.5,3.6,1.5).rotation.x=-Math.PI/2;C_(g,wd,0,y+6,0,.25,9);B_(g,sl,0,y+6,.4,.2,6,3.4-i*.4)}C_(g,wd,0,50,0,.3,26);B_(g,sl,0,50,.4,.2,10,5);const f=new THREE.Group();f.position.y=60;g.add(f);stat(f,8,gold(),1.6);return g};
 LM.ferris=()=>{const g=new THREE.Group(),w=new THREE.Group(),st=M(0xdfe6ef,{metalness:.4,roughness:.4});w.position.y=21;g.add(w);[-1.2,1.2].forEach(z=>mesh(new THREE.TorusGeometry(18,.3,6,44),st,w,0,0,z,1,1,1,false));for(let i=0;i<10;i++){const s=mesh(boxG,st,w,0,0,0,.25,36,.25,false);s.rotation.z=i/10*Math.PI}
  const gs=[];for(let i=0;i<14;i++){const a=i/14*6.2832,c=new THREE.Group();c.position.set(Math.sin(a)*18,Math.cos(a)*18,0);mesh(boxG,M([0xe53935,0x1e88e5,0xfdd835][i%3]),c,0,-1,0,1.8,1.6,2.4,false);w.add(c);gs.push(c)}
@@ -80,15 +78,6 @@ const hotelB=(css,sc)=>{const g=new THREE.Group(),m=(w,h)=>fxs(css,'#fbf5e6','#3
  for(let k=1;k<5;k++)B_(g,stone,0,3+k*6.5,7.1,13,.25,.8);return g};
 LM.stalinK=()=>hotelB('#d9c28a',1.15);
 /*LM3-BLOCK-END lm3_bA.js*/
-
-/*LM3-BLOCK lm3_bC.js*/
-/* ---- Batch C: Tverskaya + Arbat ---- */
-/* Matryoshka: giant two-piece nesting doll with painted shawl, face, floral apron + two smaller dolls */
-const matT2=ctex(128,256,(x,w,h)=>{x.fillStyle='#d9342b';x.fillRect(0,0,w,h);x.fillStyle='#f2c14e';x.beginPath();x.moveTo(8,96);x.quadraticCurveTo(64,0,120,96);x.lineTo(112,150);x.lineTo(16,150);x.fill();x.fillStyle='#f6d9b0';x.beginPath();x.ellipse(64,92,31,36,0,0,6.29);x.fill();x.fillStyle='#d9342b';x.beginPath();x.moveTo(22,74);x.quadraticCurveTo(64,30,106,74);x.quadraticCurveTo(64,56,22,74);x.fill();
- x.fillStyle='#2a2a30';x.fillRect(48,86,8,6);x.fillRect(72,86,8,6);x.fillStyle='#c0392b';x.beginPath();x.arc(64,106,7,0,Math.PI);x.fill();x.fillStyle='#f4a0a0';x.beginPath();x.arc(46,100,6,0,6.29);x.arc(82,100,6,0,6.29);x.fill();
- x.fillStyle='#fff';x.beginPath();x.moveTo(16,160);x.lineTo(112,160);x.lineTo(124,250);x.lineTo(4,250);x.fill();for(let i=0;i<22;i++){x.fillStyle=['#2f64c9','#2e9c4a','#f2c14e','#d9342b','#8a3a8a'][i%5];x.beginPath();x.arc(R(20,108),R(170,240),R(5,10),0,6.28);x.fill();x.fillStyle='#2e9c4a';x.fillRect(R(20,108),R(170,240),10,3)}x.strokeStyle='#f2c14e';x.lineWidth=5;x.strokeRect(4,158,120,92);x.fillStyle='#f2c14e';x.fillRect(0,152,w,6)});
-LM.matry=()=>{const g=new THREE.Group(),one=(s,x,z,ry)=>{const m=new THREE.Mesh(new THREE.LatheGeometry(V2([[.001,0],[1.45,.08],[2.05,1.3],[2.0,2.9],[1.5,4.3],[.95,5.1],[.001,5.7]]),28),M(0xffffff,{map:matT2,roughness:.35,metalness:.1}));m.scale.setScalar(s);m.position.set(x,0,z);m.rotation.y=ry;g.add(m);C_(g,stone,x,-.05,z,2.5*s,.5)};one(1,0,0,Math.PI);one(.7,4.2,1.5,Math.PI*.85);one(.5,6.6,2.6,Math.PI*.8);return g};
-/*LM3-BLOCK-END lm3_bC.js*/
 
 /*LM3-BLOCK lm3_bD.js*/
 /* ---- Batch D: Embankment + Moscow City ---- */

@@ -17,7 +17,7 @@ const fs=require('node:fs');
       Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/moscow-city-run.html')).href);
-    const results=await page.evaluate(()=>{
+    const results=await page.evaluate(capture=>{
       window.requestAnimationFrame=()=>{};
       Game.start();
       Game.sp=19;
@@ -67,6 +67,7 @@ const fs=require('node:fs');
       const s=WorldGenerator.segs[1],matrix=new THREE.Matrix4();
       const bounds=new THREE.Box3();
       const samplesChecked=new Set();
+      const walks=new Map();
       let segments=0;
       for(let d=0;d<ZTOT;d+=40){
         Game.dist=d;
@@ -78,13 +79,37 @@ const fs=require('node:fs');
         if(s.poles.visible!==(zone!==0))throw Error('Wrong street light at '+d);
         if(s.poles.children.filter(c=>c.visible).length!==1)throw Error('Duplicated lights');
         const festoon=zone===4&&ZONES[zone].lm.some(([i,id])=>
-          (id==='tsoi'||id==='turandot')&&i===Math.floor(zoneAt(d).local/40)+1);
+          (id==='tsoi'||id==='turandot'||id==='matry')&&i===Math.floor(zoneAt(d).local/40)+1);
         if(s.poles.getObjectByName('festoon').visible!==festoon||s.pools.visible===festoon)
           throw Error('Wrong Arbat garland or light pools after recycling at '+d);
+        const segment=Math.floor(zoneAt(d).local/40);
+        const plot=ZONES[zone].walk?.[segment];
+        if(s.walk.visible!==!!plot||s.poles.scale.x!==(zone===4&&segment===14?-1:1))
+          throw Error('Arbat scenery not reset at '+d);
+        if(zone===4&&s.tr.material!==ROAD[segment<24?2:1])throw Error('Arbat paving at '+d);
+        if(plot){
+          const [kind,side]=plot;
+          const visible=s.walk.children.filter(o=>o.visible);
+          if(visible.length!==1||visible[0].name!==kind||s.walk.scale.x!==side||s.bb[side>0?1:0].visible)
+            throw Error('Wrong or obscured display at '+d);
+          const item=visible[0];
+          if(walks.has(kind)&&walks.get(kind)!==item)throw Error('Unpooled '+kind);
+          walks.set(kind,item);
+          s.g.updateMatrixWorld(true);
+          const area=new THREE.Box3().setFromObject(item);
+          if((side>0?area.min.x:-area.max.x)<6.5||Math.max(-area.min.x,area.max.x)>11.99||
+             area.min.y<-.001||area.min.y>.001||Math.max(-area.min.z,area.max.z)>6)
+            throw Error('Arbat display outside pavement '+kind+' '+JSON.stringify(area));
+          for(const obj of [...s.b,...s.lm,...s.bb])
+            if(obj.visible&&area.intersectsBox(new THREE.Box3().setFromObject(obj)))
+              throw Error('Arbat display overlaps neighbouring object at '+d);
+          if(item.children.length>2)throw Error('Too many meshes in '+kind);
+        }
         if(s.trees.count>6)throw Error('Excess tree instances');
         for(let i=0;i<s.trees.count;i++){
           s.trees.getMatrixAt(i,matrix);
           const x=matrix.elements[12];
+          if(plot&&x*plot[1]>0)throw Error('Tree in display at '+d);
           if(Math.abs(x)<6.4)throw Error('Tree in road');
           if(s.lm.some(o=>Math.abs(o.position.x)<15&&o.position.x*x>0))
             throw Error('Tree in monument corridor');
@@ -99,6 +124,7 @@ const fs=require('node:fs');
             throw Error('Building crosses segment at '+d);
         }
       }
+      if(walks.size!==2||s.walk.children.length!==2)throw Error('Missing Arbat terrace or gallery');
       for(const obj of [s.br,...s.poles.children]){
         obj.traverse(mesh=>{
           if(!mesh.isMesh)return;
@@ -113,8 +139,25 @@ const fs=require('node:fs');
       if(!s.pools.material.visible||s.pools.material.opacity<=0)throw Error('Missing night lighting');
       Env.update(0);
       if(s.pools.material.visible)throw Error('Daytime lamp glare');
+      if(capture){
+        Save.d.quality='high';
+        applyGraphics();
+        const start=ZSEG.slice(0,4).reduce((a,b)=>a+b,0);
+        for(const [key,index] of [['gallery',5],['terrace',15]]){
+          Game.dist=start+index*40-40;
+          Game.clearAll();
+          WorldGenerator.update(23);
+          Game.dist+=23;
+          Env.update(Game.dist);
+          for(let k=0;k<36;k++)Game.cam(.016);
+          WorldGenerator.animate(1/60);
+          sky.position.copy(cam.position);
+          renderer.render(scene,cam);
+          photos[key]=renderer.domElement.toDataURL();
+        }
+      }
       return {stats,photos,cost,segments,zones:samplesChecked.size};
-    });
+    },!!process.env.SHOTS);
     console.log('Zone, calls, triangles',JSON.stringify(results.stats));
     if(process.env.SHOTS)for(const [id,png] of Object.entries(results.photos)){
       fs.writeFileSync(path.join(process.env.SHOTS,(process.env.VIEW||'street')+id+'.png'),Buffer.from(png.split(',')[1],'base64'));
