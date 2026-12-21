@@ -1,6 +1,6 @@
-// Open-air exhibition and summer terraces on the pedestrian part of Arbat.
+// Pavement displays, cafes and planted approaches to landmarks.
 // Geometry is baked once per design. Positive X is the right pavement.
-const ArbatWalk=(()=>{
+const StreetWalk=(()=>{
   const {drum,facade}=SquareArchitecture;
   const {sin,cos,PI}=Math;
   const wood=0x814321,oak=0xcd8345,cream=0xffedcb,brass=0xefae49,ink=0x24283c;
@@ -106,7 +106,90 @@ const ArbatWalk=(()=>{
     flowers(b,9.95,-2.64);
   }
 
-  const makers={gallery:StreetMesh(gallery),terrace:StreetMesh(terrace)};
+  // A stone curb, recessed soil and a clipped hedge share a rounded outline.
+  function planter(b,x,z,w,l,modern){
+    const half=l/2,base=modern?0x354051:0xa28c7c,lip=modern?0x8899a9:0xedcfac;
+    const contour=(y,inset)=>[y,w/2-inset,z-half+inset,z+half-inset,.42-inset];
+    b.shell(base,[contour(0,.09),contour(.34,0)],x,2);
+    b.shell(lip,[contour(.34,-.03),contour(.43,-.03)],x,2);
+    b.shell(0x365333,[contour(.43,.12),contour(.49,.13)],x,2);
+  }
+
+  function shrub(b,x,y,z,r,h){
+    drum(b,x,z,8,[[y,.6*r],[y+.31*h,r,0x204637],[y+.7*h,.87*r,0x397543],
+      [y+.94*h,.48*r,0x689b46],[y+h,.18*r,0x94b950]]);
+  }
+
+  function seat(b,x,z){
+    for(const s of [-1,1])b.trim(ink,x,.22,z+s*1.09,.59,.49,.15);
+    for(let j=0;j<5;j++)b.trim(j%2?wood:oak,x+(j-2)*.153,.507,z,.143,.095,2.78);
+  }
+
+  // Inlaid stone compass at the crossing of the paths. Keep the paving
+  // flush with the pavement, which lies just below road level.
+  function mosaic(b,x,z){
+    const point=(a,r)=>[x+r*cos(a),-.018,z+r*sin(a)];
+    for(let i=0;i<16;i++){
+      const a=i*PI/8,t=a+PI/8,mid=(a+t)/2;
+      const p=point(a,1.64),q=point(t,1.64),tip=point(mid,i%2?.74:1.14);
+      b.panel(i%2?0xb89874:cream,[p,q,point(t,1.82),point(a,1.82)],[0,1,0]);
+      b.panel(0x786b65,[p,q,tip],[0,1,0]);
+      const center=point(0,0);
+      b.panel(i%2?0xc69768:cream,[center,p,tip],[0,1,0]);
+      b.panel(i%2?0x95654a:0xd6af85,[center,tip,q],[0,1,0]);
+    }
+  }
+
+  function parterre(b){
+    // A pair of annual beds, a walking aisle and a row of pyramidal yews.
+    for(const z of [-.66,10.66]){
+      planter(b,9.51,z,3.61,7.68,false);
+      for(let i=-3;i<=3;i++)for(const s of [-1,1]){
+        const x=9.51+s*1.04,v=z+i*.97;
+        shrub(b,x,.46,v,.51,.42);
+        for(let j=-1;j<=1;j++){
+          const u=x+.24*sin(i*7+j*2),t=v+.29*j;
+          drum(b,u,t,5,[[.72,.07],[.89,.21,i%2?berry:0xff9426],
+            [.97,.14,i%2?0xff7272:0xffda65]]);
+        }
+      }
+      for(const j of [-1,0,1])shrub(b,9.51,.47,z+j*2.4,.7,j?1.03:1.54);
+      planter(b,15.45,z,2.23,7.68,false);
+      for(const j of [-1,0,1])shrub(b,15.45,.46,z+j*2.53,.92,2.34);
+    }
+    mosaic(b,12.8,5);
+    for(const x of [7.3,11.7,13.96,16.88])
+      b.trim(0xb5a292,x,.003,5,.153,.021,20);
+  }
+
+  function grove(b,modern){
+    const x=modern?9.85:10.69;
+    for(const z of [-1,5,11]){
+      planter(b,x,z,2.65,4.67,modern);
+      for(const s of [-1,1])shrub(b,x,.48,z+s*1.51,.71,.61);
+      // A clear trunk below a two-tone crown lets the facade show through.
+      drum(b,x,z,8,[[.46,.18],[1.97,.092,wood]]);
+      const lean=.26*sin(z),height=modern?1.28:1.66+.15*cos(z*2);
+      shrub(b,x+lean,1.65,z,1.06,height);
+      for(const sign of [-1,1]){
+        const u=x+sign*.55,v=z+sign*.69;
+        SquareArchitecture.sculpture(b,x,0,z,0,5)(wood,
+          [[0,1.18,.095],[sign*.49,2.06,.055]]);
+        shrub(b,u,1.65+lean*sign,v,.73,1.13);
+      }
+      seat(b,x-1.8,z);
+      if(!modern){
+        flowers(b,x-1.8,z+1.99);
+        planter(b,15.86,z,2.77,4.67,false);
+        for(const s of [-1,0,1])shrub(b,15.86,.46,z+s*1.35,.81,s?.89:1.21);
+      }
+    }
+  }
+
+  const makers={
+    gallery:StreetMesh(gallery),terrace:StreetMesh(terrace),
+    parterre:StreetMesh(parterre),grove:StreetMesh(b=>grove(b,false)),avenue:StreetMesh(b=>grove(b,true))
+  };
   function place(segment,plot){
     const group=segment.walk;
     group.visible=!!plot;
@@ -116,6 +199,8 @@ const ArbatWalk=(()=>{
     if(!selected){
       selected=makers[kind]();
       selected.name=kind;
+      if(kind!=='gallery'&&kind!=='terrace')
+        for(const child of selected.children)child.castShadow=false;
       group.add(selected);
     }
     for(const child of group.children)child.visible=child===selected;

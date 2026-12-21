@@ -129,7 +129,7 @@ const WorldGenerator={segs:[],
    s.lm.push(o);
   });
   const plot=Z0.walk?.[li];
-  ArbatWalk.place(s,plot);
+  StreetWalk.place(s,plot);
   Streets.select(s.poles,q.zi,festoon);
   s.pools.visible=!festoon;
   s.poles.scale.x=festoon===1?-1:1;

@@ -52,20 +52,20 @@ const fs=require('node:fs');
         const civic=canvas(1440,540),square=canvas(w*3,h*2);
         const kremlin=canvas(1440,540),skyline=canvas(w*4,h*2);
         const towers=canvas(1440,540),garden=canvas(w*4,h*2);
-        const offices=canvas(1440,540),blocks=canvas(w*4,h*5);
+        const offices=canvas(1440,540),blocks=canvas(w*4,h*2);
         const memorials=canvas(1440,540),park=canvas(w*4,h*2);
         const manezhnaya=canvas(1440,340),walk=canvas(w*4,h*2);
-        const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
+        const fountain=canvas(1440,540),spray=canvas(w*4,h);
         const lubyanka=canvas(1440,540),avenue=canvas(w*4,h*2);
         const panorama=canvas(2160,540),riverView=canvas(w*4,h*3);
         const souvenir=canvas(920,540),promenade=canvas(w*4,h);
         const arbatArt=canvas(1440,540),alley=canvas(w*4,h*2);
         const gates=canvas(1440,540),departure=canvas(w*4,h*2);
         const poets=canvas(1440,540),verse=canvas(w*4,h*2);
-        const tver=canvas(2160,540),boulevard=canvas(w*4,h*6);
-        const kitay=canvas(2160,540),lanes=canvas(w*4,h*8);
+        const tver=canvas(2160,540),boulevard=canvas(w*4,h*3);
+        const kitay=canvas(2160,540),lanes=canvas(w*4,h*3);
         const passage=canvas(1440,540),theatre=canvas(w*4,h*2);
-        const opera=canvas(1440,540),plaza=canvas(w*4,h*5);
+        const opera=canvas(1440,540),plaza=canvas(w*4,h*2);
         const display=new THREE.Scene();
         display.background=new THREE.Color(0xc3deed);
         display.add(new THREE.HemisphereLight(0xfffaf5,0xeccbcc,.83));
@@ -251,6 +251,15 @@ const fs=require('node:fs');
             }else if(!active.getObjectByName('light')||worldBox.max.y<(portrait?34:59)){
               throw Error('River spire or star lost');
             }
+          }
+          const approachPlot=ZONES[zone].walk?.[segment-1];
+          if(approachPlot&&['parterre','grove','avenue'].includes(approachPlot[0])){
+            const previous=WorldGenerator.segs.find(seg=>seg.g.position.z===s.g.position.z+40);
+            const garden=previous.walk.children.find(o=>o.visible);
+            if(!garden||garden.name!==approachPlot[0])throw Error('Missing garden before '+id);
+            const gap=new THREE.Box3().setFromObject(garden).min.z-worldBox.max.z;
+            // Reserve clearance even if the next run moves the facade towards us.
+            if(gap-(3-active.position.z)<1)throw Error('Garden too close to '+id);
           }
           const wallBounds=behindWall?new THREE.Box3().setFromObject(s.wall):null;
           if(behindWall&&(!s.wall.visible||wallBounds.isEmpty()||worldBox.min.x<=wallBounds.max.x))
@@ -685,6 +694,9 @@ const fs=require('node:fs');
               if(Math.max(Math.abs(ndc.x),Math.abs(ndc.y),Math.abs(ndc.z))>=1)
                 throw Error('Landmark detail outside frame '+id+JSON.stringify(ndc));
               for(const seg of WorldGenerator.segs){
+                const display=seg.walk.visible&&seg.walk.children.find(o=>o.visible);
+                if(display&&ray.intersectObject(display,true).length)
+                  throw Error('Pavement display blocks '+id);
                 for(const obj of [...seg.b,...seg.lm]){
                   if(obj.visible&&ray.intersectObject(obj,true).length)
                     throw Error('Landmark detail blocked '+id+' by '+(obj.userData.placeId||'house'));

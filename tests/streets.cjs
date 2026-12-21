@@ -67,7 +67,7 @@ const fs=require('node:fs');
       const s=WorldGenerator.segs[1],matrix=new THREE.Matrix4();
       const bounds=new THREE.Box3();
       const samplesChecked=new Set();
-      const walks=new Map();
+      const walks=new Map(),gardens=new Map();
       const landmarks=new Map();
       let segments=0;
       for(let d=0;d<ZTOT;d+=40){
@@ -99,16 +99,22 @@ const fs=require('node:fs');
           if(visible.length!==1||visible[0].name!==kind||s.walk.scale.x!==side||s.bb[side>0?1:0].visible)
             throw Error('Wrong or obscured display at '+d);
           const item=visible[0];
-          if(walks.has(kind)&&walks.get(kind)!==item)throw Error('Unpooled '+kind);
-          walks.set(kind,item);
+          const garden=['parterre','avenue','grove'].includes(kind);
+          const pool=garden?gardens:walks;
+          if(pool.has(kind)&&pool.get(kind)!==item)throw Error('Unpooled '+kind);
+          pool.set(kind,item);
           s.g.updateMatrixWorld(true);
           const area=new THREE.Box3().setFromObject(item);
-          if((side>0?area.min.x:-area.max.x)<6.5||Math.max(-area.min.x,area.max.x)>11.99||
+          if(garden){
+            if((side>0?area.min.x:-area.max.x)<7||Math.max(-area.min.x,area.max.x)>17.5||
+               area.min.z< -5.1||area.max.z>15.1||area.max.y>3.5||item.children.length!==1)
+              throw Error('Garden outside plot '+kind+' '+JSON.stringify(area));
+          }else if((side>0?area.min.x:-area.max.x)<6.5||Math.max(-area.min.x,area.max.x)>11.99||
              area.min.y<-.001||area.min.y>.001||Math.max(-area.min.z,area.max.z)>6)
             throw Error('Arbat display outside pavement '+kind+' '+JSON.stringify(area));
           for(const obj of [...s.b,...s.lm,...s.bb])
             if(obj.visible&&area.intersectsBox(new THREE.Box3().setFromObject(obj)))
-              throw Error('Arbat display overlaps neighbouring object at '+d);
+              throw Error('Pavement display overlaps neighbouring object at '+d);
           if(item.children.length>2)throw Error('Too many meshes in '+kind);
         }
         if(s.trees.count>6)throw Error('Excess tree instances');
@@ -131,7 +137,7 @@ const fs=require('node:fs');
         }
       }
       if(landmarks.size!==49)throw Error('Expected 49 unique landmarks, got '+landmarks.size);
-      if(walks.size!==2||s.walk.children.length!==2)throw Error('Missing Arbat terrace or gallery');
+      if(gardens.size!==3||walks.size!==2||s.walk.children.length!==walks.size+gardens.size)throw Error('Missing Arbat terrace or gallery');
       for(const obj of [s.br,...s.poles.children]){
         obj.traverse(mesh=>{
           if(!mesh.isMesh)return;
