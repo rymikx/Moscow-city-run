@@ -36,7 +36,7 @@ const fs=require('node:fs');
           ['mossovet',3,0],['stalin',3,1],['mfa',3,2],['stalin',3,3,1],
           ['mfa',4,4],['stalin',4,5],['pushkin',3,0],['mayak',3,1],
           ['station',3,0],['arch',3,1],['tsoi',4,0],['turandot',4,1],['matry',4,2],
-          ['stalinK',5,0],['cathedral',5,1]];
+          ['stalinK',5,0],['cathedral',5,1],['peter',5,2]];
         // The hotel appears twice in one zone. Track the actual segments so a
         // repeated first appearance cannot stand in for another view.
         const remaining=new Set();
@@ -61,7 +61,7 @@ const fs=require('node:fs');
         const manezhnaya=canvas(1440,340),walk=canvas(w*4,h*2);
         const fountain=canvas(1440,540),spray=canvas(w*4,h*2);
         const lubyanka=canvas(1440,540),avenue=canvas(w*4,h*2);
-        const panorama=canvas(1440,540),riverView=canvas(w*4,h*2);
+        const panorama=canvas(2160,540),riverView=canvas(w*4,h*3);
         const souvenir=canvas(920,540),promenade=canvas(w*4,h);
         const arbatArt=canvas(1440,540),alley=canvas(w*4,h*2);
         const gates=canvas(1440,540),departure=canvas(w*4,h*2);
@@ -134,7 +134,7 @@ const fs=require('node:fs');
         const riverShots={};
         let gumView,wallView;
         for(const [id,zone,row,occurrence=0] of locations){
-          const temple=id==='cathedral',river=temple||id==='stalinK';
+          const temple=id==='cathedral',island=id==='peter',river=temple||island||id==='stalinK';
           const isFountain=id==='fount',hall=id==='manege',grotto=id==='grotto';
           const wallArt=id==='tsoi',princess=id==='turandot',dolls=id==='matry',arbat=wallArt||princess||dolls;
           const rail=id==='station',arch=id==='arch',exitBlock=rail||arch;
@@ -202,7 +202,7 @@ const fs=require('node:fs');
             target.drawImage(el,(el.width-sw)/2,(el.height-sh)/2,sw,sh,left,0,width,height);
             display.remove(model);
           }
-          const distances=river?(portrait?[158,140,125,108]:[158,138,114,92]):
+          const distances=island?[148,125,94,65]:river?(portrait?[158,140,125,108]:[158,138,114,92]):
             dolls?(portrait?[76,58,43,29]:[58,38,25,14]):arbat?(portrait?[80,62,47,30]:[65,45,30,17]):poet?[62,46,34,21]:tower?[154,112,73,36]:metro?[78,55,36,22]:isFountain?[58,40,26,16]:id==='hist'?[80,56,35]:id==='mauso'?[54,35,18]:
             id==='obelisk'?[82,62,41,23]:id==='flame'?[46,32,22,14]:
             grotto?[65,44,31,18]:wide||hall?[110,80,54,30]:id==='tower3'?[116,81,48,23]:id==='kutafya'?[52,36,23,14]:
@@ -244,6 +244,13 @@ const fs=require('node:fs');
               for(const z of [-1,1]){
                 const probe=new THREE.Raycaster(origin.set(0,16.24,z*14),new THREE.Vector3(0,0,-z),0,2);
                 if(!probe.intersectObject(body).length)throw Error('Missing central arch on '+z);
+              }
+            }else if(island){
+              if(meshes!==2||size.y<44||size.x<19)throw Error('Incomplete fleet monument');
+              const body=model.children[0];
+              for(const [x,y] of [[-4,41],[4,38],[9,42],[0,15]]){
+                const ray=new THREE.Raycaster(new THREE.Vector3(x,y,12),new THREE.Vector3(0,0,-1));
+                if(!ray.intersectObject(body).length)throw Error('Missing mast, figure, scroll or column '+x);
               }
             }else if(!active.getObjectByName('light')||worldBox.max.y<(portrait?34:59)){
               throw Error('River spire or star lost');
@@ -370,7 +377,7 @@ const fs=require('node:fs');
             const width=worldBox.max.z-worldBox.min.z;
             if(river){
               // Both banks continue through the neighbouring segments.
-              if(reach>34||width<(portrait?23:39))
+              if(island?reach>17||width<(portrait?11:19):reach>34||width<(portrait?23:39))
                 throw Error('Unexpected riverside footprint '+id+' '+JSON.stringify({reach,width}));
             }else if(metro){
               if(reach>20||width<23||worldBox.max.y<11)throw Error('Incorrect pavilion scale');
@@ -630,8 +637,8 @@ const fs=require('node:fs');
             if(Math.abs(center.x)<.95&&Math.abs(center.y)<.95&&Math.abs(center.z)<1)inFrame=true;
             if(river&&column<2){
               // Probe the actual spire and roof from the running camera.
-              const top=active.localToWorld(new THREE.Vector3(0,box.max.y,0));
-              if(!temple){
+              const top=active.localToWorld(new THREE.Vector3(island?-4:0,box.max.y,0));
+              if(!temple&&!island){
                 const closest=top.clone();
                 closest.z+=-1.5-active.position.z;
                 if(closest.project(cam).y>=1)throw Error('River star clipped at closest placement');
@@ -816,7 +823,7 @@ const fs=require('node:fs');
           cathedrals:shots&&!portrait&&cathedrals.canvas.toDataURL(),route:shots&&route.canvas.toDataURL(),studio:shots&&!portrait&&studio.canvas.toDataURL()};
       },!!process.env.SHOTS);
       if(viewport.width>500)console.table(result.stats);
-      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard','poets','verse','gates','departure','arbatArt','alley','wallView','souvenir','promenade','panorama','riverView','stalinK','cathedral'])if(result[key]){
+      for(const key of ['studio','route','churches','cathedrals','gumView','civic','square','kremlin','skyline','towers','garden','offices','blocks','memorials','park','manezhnaya','walk','fountain','spray','lubyanka','avenue','passage','theatre','opera','plaza','kitay','lanes','tver','boulevard','poets','verse','gates','departure','arbatArt','alley','wallView','souvenir','promenade','panorama','riverView','stalinK','cathedral','peter'])if(result[key]){
         const filename=(process.env.VIEW||'landmarks')+'-'+key+viewport.width+'.png';
         fs.writeFileSync(path.join(process.env.SHOTS,filename),Buffer.from(result[key].split(',')[1],'base64'));
       }

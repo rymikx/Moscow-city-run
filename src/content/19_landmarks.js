@@ -3,9 +3,7 @@ const oct8=new THREE.CylinderGeometry(1,1,1,8);
 const B_=(g,m,x,y,z,w,h,d)=>mesh(boxG,m,g,x,y,z,w,h,d),C_=(g,m,x,y,z,r,h)=>mesh(cylG,m,g,x,y,z,r,h,r),K_=(g,m,x,y,z,r,h)=>mesh(cone8,m,g,x,y,z,r,h,r),Y_=(g,m,x,y,z,w,h,d)=>mesh(roofG,m,g,x,y,z,w,h,d),OCT=new THREE.OctahedronGeometry(1),PRISM=new THREE.CylinderGeometry(1,1,1,3);
 const stn=M(0xe3d9c4),wht=M(0xf4efe0),brk=M(0xb5452e,{roughness:.8}),dkm=M(0x30343e),grn=M(0x2f8a4f,{roughness:.5}),gry=M(0x6f7480),brz=M(0x4a3a24,{metalness:.6,roughness:.4});
 const pedi=(g,m,x,y,z,w,h,d)=>{const o=mesh(PRISM,m,g,x,y,z,w,d,h);o.rotation.x=-Math.PI/2;return o};
-const stat=(g,h,m,s)=>{C_(g,m,-.18*s,h*.25,0,.13*s,h*.5);C_(g,m,.18*s,h*.25,0,.13*s,h*.5);C_(g,m,0,h*.62,0,.3*s,h*.28);mesh(sphG,m,g,0,h*.86,0,.17*s,.2*s,.17*s);C_(g,m,-.4*s,h*.6,0,.09*s,h*.3);B_(g,m,0,h*.5,.05*s,.6*s,.05*s,.3*s)};
 const signT=(t,bg)=>ctex(256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
-LM.peter=()=>{const g=new THREE.Group(),wd=M(0x8a5a3a),sl=M(0xf2efe6,{roughness:.6});C_(g,stn,0,.3,0,7,1);for(let i=0;i<4;i++){const y=3+i*9,w=3.6-i*.4;B_(g,wd,0,y+1.6,0,w,3.2,12-i*1.6);mesh(cone8,wd,g,0,y+1.6,-6.8+i*.8,1.5,3.6,1.5).rotation.x=-Math.PI/2;C_(g,wd,0,y+6,0,.25,9);B_(g,sl,0,y+6,.4,.2,6,3.4-i*.4)}C_(g,wd,0,50,0,.3,26);B_(g,sl,0,50,.4,.2,10,5);const f=new THREE.Group();f.position.y=60;g.add(f);stat(f,8,gold(),1.6);return g};
 LM.ferris=()=>{const g=new THREE.Group(),w=new THREE.Group(),st=M(0xdfe6ef,{metalness:.4,roughness:.4});w.position.y=21;g.add(w);[-1.2,1.2].forEach(z=>mesh(new THREE.TorusGeometry(18,.3,6,44),st,w,0,0,z,1,1,1,false));for(let i=0;i<10;i++){const s=mesh(boxG,st,w,0,0,0,.25,36,.25,false);s.rotation.z=i/10*Math.PI}
  const gs=[];for(let i=0;i<14;i++){const a=i/14*6.2832,c=new THREE.Group();c.position.set(Math.sin(a)*18,Math.cos(a)*18,0);mesh(boxG,M([0xe53935,0x1e88e5,0xfdd835][i%3]),c,0,-1,0,1.8,1.6,2.4,false);w.add(c);gs.push(c)}
  [-1,1].forEach(s=>{const l=mesh(boxG,st,g,0,10.5,s*4,.5,22,.5,false);l.rotation.x=s*.2});B_(g,st,0,.4,0,3,.8,14);g.userData.anim=dt=>{w.rotation.z+=dt*.15;gs.forEach(c=>c.rotation.z=-w.rotation.z)};return g};
@@ -49,11 +47,6 @@ LM.tower5=()=>{const g=new THREE.Group();   /* \u0411\u0435\u043a\u043b\u0435\u0
 /*LM3-BLOCK-END lm3_b1.js*/
 /*LM3-BLOCK lm3_bD.js*/
 /* ---- Batch D: Embankment + Moscow City ---- */
-/* Peter the Great monument (Tsereteli): rocky base, four tiers of tall ships with hulls, bowsprits, gun-port stripes, masts, billowing sails, flags; gilded Peter with raised scroll on top */
-LM.peter=()=>{const g=new THREE.Group(),wd=M(0x8a5a3a,{roughness:.8}),dk=M(0x5a3a22),sl=M(0xf2efe6,{roughness:.6,side:THREE.DoubleSide}),gd=gold();C_(g,M(0x4a5a4a),0,.6,0,8,1.6);C_(g,stn,0,1.8,0,5.6,1.4);
- for(let i=0;i<4;i++){const y=3+i*10,w=4.4-i*.4,L=14-i*2;B_(g,wd,0,y+1.8,0,w,3.6,L);B_(g,dk,0,y+.35,0,w+.4,.7,L+.4);for(let k=0;k<5;k++)B_(g,M(0xf2c14e),0,y+2.2,-L/2+2+k*(L-4)/4,w+.15,.35,.8);mesh(cone8,wd,g,0,y+2,-L/2-1.5,w*.5,4,w*.5).rotation.x=-Math.PI/2;B_(g,wd,0,y+4.6,L/2-1.6,w*.9,2.4,3.2);
-  C_(g,dk,0,y+9,0,.28,10);C_(g,dk,0,y+9,-3.2,.22,8);C_(g,dk,0,y+9,3.2,.22,8);for(const z of[-3.2,0,3.2]){const s=B_(g,sl,0,y+8,z-.5,.12,5.4,3.6-i*.2);s.rotation.z=(z?.08:-.1);s.rotation.x=.2}B_(g,M(0xd52b1e),0,y+14.2,0,.1,1,1.8)}
- C_(g,dk,0,48,0,.35,22);B_(g,sl,0,50,.5,.12,9,5);const f=new THREE.Group();f.position.set(0,59,0);g.add(f);figure(f,9,gd,0);mesh(cone8,gd,f,0,3.5,.9,1.3,6,.5).rotation.x=.2;C_(f,gd,1.3,6.6,.4,.12,2.2).rotation.z=-.9;return g};
 /* Ferris wheel (Gorky Park): twin rims, inner ring, 24 spokes, hub, 20 lit gondolas kept upright, A-frame supports, deck and ticket booth; rotates */
 LM.ferris=()=>{const g=new THREE.Group(),w=new THREE.Group(),st=M(0xdfe6ef,{metalness:.4,roughness:.4}),dk=M(0x44505e);w.position.y=22;g.add(w);[-1.2,1.2].forEach(z=>{mesh(new THREE.TorusGeometry(19,.32,6,60),st,w,0,0,z,1,1,1,false);mesh(new THREE.TorusGeometry(9,.2,6,40),st,w,0,0,z,1,1,1,false)});
  for(let i=0;i<12;i++){[-1.2,1.2].forEach(z=>{const s=mesh(boxG,st,w,0,0,z,.14,38,.14,false);s.rotation.z=i/12*Math.PI})}C_(w,dk,0,0,0,1.6,3.4).rotation.x=Math.PI/2;const gs=[],cols=[0xe53935,0x1e88e5,0xfdd835,0x43a047];

@@ -39,7 +39,7 @@ const WorldGenerator={segs:[],
    // Wide facades occupy part of both neighbours. Leave the approach clear
    // and reserve two 8 m building slots beyond the far edge of the landmark.
    const historicChurch=id==='church'||id==='church2';
-   if((id==='cathedral'||id==='stalinK')&&li<=i&&li>=i-4){
+   if((id==='cathedral'||id==='stalinK'||id==='peter')&&li<=i&&li>=i-4){
      // Keep the cross-river sightline open between the railings and the skyline.
      clearBridges=true;
      if(li>=i-3)clearTrees=-1;

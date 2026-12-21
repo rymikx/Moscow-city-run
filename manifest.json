@@ -45,6 +45,7 @@
  "src/content/arbat.js",
  "src/content/matryoshka.js",
  "src/content/saviour.js",
+ "src/content/fleet.js",
  "src/systems/trees.js",
  "src/systems/streets.js",
  "src/systems/arbat_walk.js",
