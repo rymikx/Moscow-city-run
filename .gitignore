@@ -1,4 +1,10 @@
 /dist/
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+/android/local.properties
 /moscow-city-run.html
 /HANDOFF.md
 node_modules/

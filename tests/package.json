@@ -3,6 +3,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "android": "node android.cjs",
     "logic": "node run3.js && node run4.js && node run6.js",
     "soak": "node run7.js",
     "test": "node rig.cjs && node obstacle-art.cjs && node progress.js && npm run logic && node collision_ccd.js && node shield_timer.js && npm run soak",

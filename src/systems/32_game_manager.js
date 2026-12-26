@@ -17,7 +17,7 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
  home(){this.dist=0;this.clearAll();this.state='menu';UI.refresh();UI.show('menu');Platform.gameStop()},
  daily(){const D=Save.d,t=new Date(),k=t.toDateString(),y=new Date(t-864e5).toDateString();if(D.daily==k)return;D.streak=D.daily==y?D.streak%7+1:1;D.daily=k;const c=100*D.streak,g=D.streak==7?5:0;D.coins+=c;D.gems+=g;Save.save();setTimeout(()=>{if (UI.cur==='menu') UI.toast(`Daily reward day ${D.streak}: +${c} 🪙${g?' +'+g+' 💎':''}`)},800);UI.refresh()},
  buySkin(i){if(!Number.isInteger(i)||!SKINS[i])return;const S=SKINS[i],D=Save.d;if(D.owned.includes(i)){D.sel=i;PlayerController.apply(i);Save.save();UI.shop();return}
-  if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(D[k] < S.p[1]){UI.toast(k=='gems'?'Not enough NEON GEMS — open the GEMS shop':'Not enough coins');return}
+  if(S.p[0]=='a'){UI.toast('Unlock this skin via achievement');return}const k=S.p[0]=='g'?'gems':'coins';if(D[k] < S.p[1]){UI.toast(k=='gems'?(Platform.android?'Not enough NEON GEMS':'Not enough NEON GEMS — open the GEMS shop'):'Not enough coins');return}
   if (!Save.spend(k, S.p[1], i)) {
     UI.toast('Progress could not be saved on this device.');
     return;
@@ -85,7 +85,9 @@ const Game={run:{jumps:0,dodged:0,lands:0,chain:0,maxChain:0,roof:0,slides:0,zn:
   WorldGenerator.update(mv);WorldGenerator.animate(dt);ObstacleManager.update(dt,mv);CoinManager.update(dt,mv);B.update(dt,mv);FX.update(dt,mv);Ambient.update(dt,mv,zoneAt(this.dist).zi);
   if(play){this.runT+=dt;this.speed=16+Math.min(16,this.runT*.2);this.dist+=mv;this.grace=Math.max(0,this.grace-dt);P.step(dt);this.collide();
    this.achT-=dt;if(this.achT<0){this.achT=.5;this.checkAch()}UI.hud()}
-  else if(s=='dead'){this.deadT+=dt;if(this.deadT>1){this.state='revive';PlayerController.st='DEAD';this.showRevive()}}
+  else if(s=='dead'){this.deadT+=dt;if(this.deadT>1){this.state='revive';PlayerController.st='DEAD';
+    if (Platform.android) this.endRun();
+    else this.showRevive()}}
   if(s!='pause')P.animate(dt,s=='dead'||s=='over'||s=='revive');
   const showBody = s!=='play'||this.grace<=0||Math.sin(performance.now()/50)>-.3;
   P.g.visible=showBody;

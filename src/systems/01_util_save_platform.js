@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=
 const LANE=2.2;
 
 const Platform = {
+  get android() { return document.body.dataset.platform === 'android'; },
   get yandex() { return document.body.dataset.platform === 'yandex'; },
   get canRevive() { return !!YA.sdk?.adv?.showRewardedVideo; },
   get catalog() { return YA.catalog; },
