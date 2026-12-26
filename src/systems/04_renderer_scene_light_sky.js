@@ -1,6 +1,9 @@
 /* ================= RENDERER / SCENE / LIGHT / SKY ================= */
 const mobile=matchMedia('(pointer:coarse)').matches,maxPr=Math.min(devicePixelRatio||1,2);let pr=mobile?Math.min(maxPr,1.5):maxPr;
-const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:!Platform.android,powerPreference:'high-performance'});
+// WebView may decline MSAA on some GPUs. Keep a resolution floor even then.
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+const autoResolutionLimit=Platform.android?Math.min(maxPr,1.75):maxPr;
+const autoResolutionFloor=Platform.android?Math.min(maxPr,1.25):.75;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.1,260);scene.fog=new THREE.Fog(0xffb070,45,200);
 function applyGraphics() {
@@ -8,7 +11,9 @@ function applyGraphics() {
     (Platform.android && Save.d.quality === 'auto');
   renderer.shadowMap.enabled = !economical;
   sun.castShadow = !economical;
-  pr = economical ? Math.min(1, maxPr) : mobile ? Math.min(1.5, maxPr) : maxPr;
+  if(Save.d.quality==='low')pr=Math.min(1,maxPr);
+  else if(Platform.android&&Save.d.quality==='high')pr=maxPr;
+  else pr=mobile||Platform.android?Math.min(1.5,maxPr):maxPr;
   fa = fn = 0;
   resize();
 }

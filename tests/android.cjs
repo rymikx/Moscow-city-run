@@ -7,7 +7,7 @@ const path = require('node:path');
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
     const page = await browser.newPage({
-      viewport:{width:360,height:760}, isMobile:true, hasTouch:true, locale:'ru-RU'
+      viewport:{width:360,height:760}, isMobile:true, hasTouch:true, deviceScaleFactor:3, locale:'ru-RU'
     });
     const url = 'https://appassets.androidplatform.net/assets/index.html';
     const errors = [];
@@ -37,9 +37,14 @@ const path = require('node:path');
     await back();
     await tap('bSet');
     assert.equal(await page.evaluate(() => renderer.shadowMap.enabled),false);
+    assert.equal(await page.evaluate(() => renderer.getPixelRatio()),1.5);
+    assert.equal(await page.evaluate(() => renderer.getContext().getContextAttributes().antialias),true);
+    assert.equal(await page.evaluate(() => autoResolutionFloor),1.25);
     await page.selectOption('#quality','high');
+    assert.equal(await page.evaluate(() => renderer.getPixelRatio()),2);
     assert.equal(await page.evaluate(() => renderer.shadowMap.enabled),true);
     await page.selectOption('#quality','low');
+    assert.equal(await page.evaluate(() => renderer.getPixelRatio()),1);
     await page.evaluate(() => window.MoscowAndroid.background());
     await back();
     await page.reload();
@@ -49,6 +54,17 @@ const path = require('node:path');
     await back();
     await tap('bPlay');
     await screen('hud');
+    const contact = await page.evaluate(() => {
+      PlayerController.animate(0,false);
+      const ground = PlayerController.contact.visible;
+      PlayerController.y = 1;
+      PlayerController.animate(0,false);
+      const inAir = PlayerController.contact.visible;
+      PlayerController.y = 0;
+      PlayerController.animate(0,false);
+      return [ground,inAir];
+    });
+    assert.deepEqual(contact,[true,false]);
     const cdp = await page.context().newCDPSession(page);
     for (const [type,x] of [['touchStart',240],['touchMove',80],['touchEnd',null]]) {
       await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:420}]:[]});

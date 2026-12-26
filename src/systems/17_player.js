@@ -22,7 +22,19 @@ const PlayerController={g:new THREE.Group(),lane:0,x:0,y:0,vy:0,sl:0,ph:0,crash:
   this.jet=this.flame.clone();
   this.jet.position.set(0,1.04,.61);
   this.g.add(this.jet);
-  scene.add(this.g)},
+  const shadow=ctex(64,64,ctx=>{
+    const ink=ctx.createRadialGradient(32,32,4,32,32,31);
+    ink.addColorStop(0,'rgba(21,22,37,.46)');
+    ink.addColorStop(.52,'rgba(21,22,37,.29)');
+    ink.addColorStop(1,'rgba(21,22,37,0)');
+    ctx.fillStyle=ink;
+    ctx.fillRect(0,0,64,64);
+  });
+  const contact=this.contact=new THREE.Mesh(new THREE.PlaneGeometry(1.55,2),
+    new THREE.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}));
+  contact.rotation.x=-Math.PI/2;
+  contact.visible=false;
+  scene.add(this.g,contact)},
  apply(i){const S=SKINS[i];
   this.courier.mesh.visible=i===0;
   this.m.visible=i!==0;
@@ -70,5 +82,11 @@ const PlayerController={g:new THREE.Group(),lane:0,x:0,y:0,vy:0,sl:0,ph:0,crash:
   this.jet.visible=b&&courier;
   if(b)(courier?this.jet:this.flame).scale.set(1,1+Math.random()*.5,1);
   const sr=BonusManager.t.shield,tn=performance.now();this.shield.visible=sr>0&&(sr>2.5||Math.sin(tn/70)>-.2);this.shield.scale.setScalar(1+Math.sin(tn/260)*.04);this.shield.material.opacity=sr>2.5?.22:.1+Math.abs(Math.sin(tn/90))*.2;this.shield.rotation.y+=dt*2;
-  if(Game.state=='play'){const S=SKINS[Save.d.sel];const fxs=Save.d.fxSel,col=fxs=='rb'?new THREE.Color().setHSL(performance.now()/700%1,1,.6).getHex():fxs=='gd'?0xffd23f:fxs=='ic'?0x9fe8ff:S.tr;FX.emit(this.x,.2+this.y,(this.z||0)+.5,col,1+(RK[S.r]>1?1:0),.4)}if(dead){const k=this.ct=='tumble'?5:this.ct=='back'?1.6:0;this.z=(this.z||0)+dt*k*(1-cr)}this.g.position.set(this.x,this.y,this.z||0)}};
-
+  if(Game.state=='play'){const S=SKINS[Save.d.sel];const fxs=Save.d.fxSel,col=fxs=='rb'?new THREE.Color().setHSL(performance.now()/700%1,1,.6).getHex():fxs=='gd'?0xffd23f:fxs=='ic'?0x9fe8ff:S.tr;FX.emit(this.x,.2+this.y,(this.z||0)+.5,col,1+(RK[S.r]>1?1:0),.4)}if(dead){const k=this.ct=='tumble'?5:this.ct=='back'?1.6:0;this.z=(this.z||0)+dt*k*(1-cr)}this.g.position.set(this.x,this.y,this.z||0);
+  const shadow=this.contact;
+  shadow.visible=!renderer.shadowMap.enabled&&Game.state==='play'&&UI.cur==='hud'&&this.y<.6;
+  if(shadow.visible){
+    shadow.position.set(this.x,.018,(this.z||0)+.12);
+    shadow.material.opacity=1-clamp(this.y/.6,0,1);
+  }
+ }};
