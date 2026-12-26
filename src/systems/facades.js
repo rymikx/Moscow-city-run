@@ -3,7 +3,7 @@
 const FACM=[];
 function fac(base,frame,glass,o){
   const highRise=!!o.mt;
-  const rows=highRise?22:o.r>=14?8:o.r>=12?6:5;
+  const rows=o.floors??(highRise?22:o.r>=14?8:o.r>=12?6:5);
   const cols=highRise?9:o.c>5?4:3;
   const width=256,height=512;
   const index=FACM.length;

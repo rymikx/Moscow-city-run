@@ -7,7 +7,7 @@
     "logic": "node run3.js && node run4.js && node run6.js",
     "soak": "node run7.js",
     "test": "node rig.cjs && node obstacle-art.cjs && node progress.js && npm run logic && node collision_ccd.js && node shield_timer.js && npm run soak",
-    "browser": "node courier.cjs && node square.cjs && node landmarks.cjs && node streets.cjs && node traffic.cjs && node browser.cjs"
+    "browser": "node courier.cjs && node square.cjs && node landmarks.cjs && node streets.cjs && node skyline.cjs && node traffic.cjs && node browser.cjs"
   },
   "dependencies": {
     "jsdom": "^24",

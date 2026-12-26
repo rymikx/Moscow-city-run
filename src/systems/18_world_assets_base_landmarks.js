@@ -68,7 +68,6 @@ const wallT=ctex(64,32,(x,w,h)=>{x.fillStyle='#a8452f';x.fillRect(0,0,w,h);x.fil
 const onionG=new THREE.LatheGeometry(V2([[.001,0],[.5,.08],[.9,.5],[1,.9],[.85,1.35],[.45,1.8],[.12,2.25],[.001,2.55]]),20);
 const onion=(g,m,x,y,z,s)=>mesh(onionG,m,g,x,y,z,s,s,s),pyr=(g,m,x,y,z,sx,sy,sz)=>{const r=mesh(roofG,m,g,x,y,z,sx,sy,sz);return r},cone8=new THREE.ConeGeometry(1,1,8);
 const gold=()=>M(0xf2c14e,{metalness:.7,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.25}),ruby=()=>M(0xd01a2a,{emissive:0xd01a2a,emissiveIntensity:.8});
-const glM=(rx,ry)=>{const m=FACM[7].clone(),a=m.map.clone(),b=m.emissiveMap.clone();a.repeat.set(rx,ry);b.repeat.set(rx,ry);a.needsUpdate=b.needsUpdate=true;m.map=a;m.emissiveMap=b;FACM.push(m);return m};
 function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();return ctex(256,256,(x,w,h)=>{const c=128,T=6.2832;x.fillStyle='#10182c';x.beginPath();x.arc(c,c,126,0,T);x.fill();x.strokeStyle='#e8c25a';x.lineWidth=6;x.beginPath();x.arc(c,c,120,0,T);x.stroke();
   for(let i=0;i<60;i++){const a=i/60*T,l=i%5?6:14;x.lineWidth=i%5?1.5:3.5;x.beginPath();x.moveTo(c+Math.sin(a)*(112-l),c-Math.cos(a)*(112-l));x.lineTo(c+Math.sin(a)*112,c-Math.cos(a)*112);x.stroke()}
   x.fillStyle='#e8c25a';x.font='bold 22px serif';x.textAlign='center';x.textBaseline='middle';['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{const a=i/12*T;x.fillText(t,c+Math.sin(a)*84,c-Math.cos(a)*84)});
@@ -76,6 +75,3 @@ function clockTex(){const n=new Date(),hh=n.getHours()%12,mm=n.getMinutes();retu
   hand((hh+mm/60)/12*T,58,9);hand(mm/60*T,88,6);x.fillStyle='#f2d070';x.beginPath();x.arc(c,c,9,0,T);x.fill()})}
 const CLKT=clockTex(),CLK=M(0xffffff,{map:CLKT,emissiveMap:CLKT,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
 const LM={};
-LM.fed=()=>{const g=new THREE.Group(),m=glM(4,5),pr=(rb,rt,h,x,z)=>{const o=mesh(new THREE.CylinderGeometry(rt,rb,h,4),m,g,x,h/2,z,1,1,1,false);o.rotation.y=Math.PI/4};pr(7,4,95,0,0);pr(7,5,60,9,6);pyr(g,m,0,102,0,5,14,5);mesh(cylG,M(0xcfd8e0),g,0,112,0,.2,8,.2);return g};
-LM.evo=()=>{const g=new THREE.Group(),m=glM(1,1);for(let i=0;i<16;i++){const s=1-i*.012;mesh(boxG,m,g,0,i*4.6+2.3,0,9*s,4.7,9*s,false).rotation.y=i*.085}return g};
-LM.merc=()=>{const g=new THREE.Group(),m=glM(3,5);m.color.setHex(0xffc08a);mesh(boxG,m,g,0,35,0,12,70,12,false);pyr(g,m,0,76,0,8.5,12,8.5);return g};

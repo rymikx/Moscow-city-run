@@ -137,6 +137,38 @@ const fs=require('node:fs');
         }
       }
       if(landmarks.size!==49)throw Error('Expected 49 unique landmarks, got '+landmarks.size);
+      // Recycle real segments at variable speeds. Checking only the static
+      // schedule misses drift at cell boundaries and the wrap to the start.
+      const passed=[];
+      const record=id=>passed.push(id);
+      Bus.on('landmark',record);
+      Game.dist=0;
+      Game.clearAll();
+      while(Game.dist<3*ZTOT){
+        const step=Game.dist<5000?.27:Game.dist<12000?1.33:2.47;
+        WorldGenerator.update(step);
+        Game.dist+=step;
+      }
+      if(passed.join()!==[...landmarks.keys()].join())
+        throw Error('Unexpected landmark sequence over three laps: '+passed.join());
+      // Rebuild the active window with the last tower just ahead, then
+      // cross the boundary after a pause and verify that no museum reappears.
+      passed.length=0;
+      Game.dist=ZTOT-240;
+      Game.clearAll();
+      Game.togglePause();
+      Game.update(1);
+      Game.togglePause();
+      if(Game.dist!==ZTOT-240)throw Error('Route shifted while paused');
+      for(let i=0;i<400;i++){
+        WorldGenerator.update(1);
+        Game.dist++;
+      }
+      if(passed.join()!=='imperia')throw Error('Rebuilt route repeated '+passed.join());
+      Game.dist=0;
+      Game.clearAll();
+      if(!WorldGenerator.segs.some(seg=>seg.lm.some(o=>o.userData.placeId==='hist')))
+        throw Error('Missing museum on restart');
       if(gardens.size!==3||walks.size!==2||s.walk.children.length!==walks.size+gardens.size)throw Error('Missing Arbat terrace or gallery');
       for(const obj of [s.br,...s.poles.children]){
         obj.traverse(mesh=>{

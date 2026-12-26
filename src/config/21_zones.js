@@ -23,11 +23,13 @@ const ZONES=[
  lm:[[5,'tsoi',-16.3,1.29,0.6],[12,'turandot',-16.5,1.23,0.99],[15,'matry',14.65,1.45,1.14],[26,'mfa',-25,1.44,0.26]]},
 {n:'\u041a\u0440\u0435\u043c\u043b\u0451\u0432\u0441\u043a\u0430\u044f \u043d\u0430\u0431\u0435\u0440\u0435\u0436\u043d\u0430\u044f',len:36,rd:4,gr:0x6a7a5c,fm:[0],bh:[10,16],nb:0,sd:[0,0],rf:0,tr:3,far:0,ff:1,fh:[20,30],wall:1,wt:1,bill:0,bridge:.3,grass:1,
  secs:[{to:12,wall:1,tr:3},{to:22,wall:0,tr:5,gr:0x58894a,grass:1,sd:[0,1],nb:3,fm:[2,3],bh:[10,16],rd:3,rf:1,far:1},{to:36,wall:0,tr:2,grass:0,sd:[0,1],nb:4,fm:[1,2,8],bh:[16,26],rd:4,far:1,bridge:.2}],
- lm:[[2,'tower5',13],[14,'cathedral',-82,1.41,0.94],[18,'peter',-36,1,1.27],[22,'ferris',-66],[26,'stalinK',-79,1.35,1.035]]},
+ lm:[[2,'tower5',13],[14,'cathedral',-82,1.41,0.94],[18,'peter',-36,1,1.27],[22,'ferris',-79,1.1,1.04],[26,'stalinK',-79,1.35,1.035]]},
 {n:'\u041c\u043e\u0441\u043a\u0432\u0430-\u0421\u0438\u0442\u0438',len:40,rd:1,gr:0x4a4a55,fm:[7],bh:[28,60],nb:4,sd:[1,1],rf:0,tr:0,far:1,ff:7,fh:[80,150],wall:0,wt:0,bill:1,bridge:.25,
  secs:[{to:10,fm:[7,9],bh:[20,40],nb:3,tr:3},{to:30,fm:[7],bh:[30,70],nb:4,bridge:0},{to:40,fm:[7,9,11],bh:[20,40],nb:3,tr:2}],
- walk:{1:['avenue',-1],7:['avenue',1],13:['avenue',-1],20:['avenue',1],34:['avenue',-1]},
- lm:[[2,'fed',-30],[8,'evo',30],[14,'merc',-28],[21,'oko',30],[28,'ostankino',-96],[35,'imperia',-30]]}];
+ walk:{1:['avenue',-1],5:['avenue',1],7:['avenue',1],11:['avenue',-1],13:['avenue',-1],
+   18:['avenue',1],20:['avenue',1],25:['avenue',-1],27:['avenue',-1],32:['avenue',-1],34:['avenue',-1]},
+ lm:[[2,'fed',-28,1,1.14],[8,'evo',25,1,1.02],[14,'merc',-25,1,1.11],
+     [21,'oko',29,1,1.21],[28,'ostankino',-26,.83,1.19],[35,'imperia',-25,1,1.24]]}];
 const TH=i=>ZONES[i].theme||THEMES[i],zoneName=zi=>{const Z=ZONES[zi];return (Z.names&&Z.names[LANG])||(ZN[LANG]||[])[zi]||Z.n};
 const ZSEG=ZONES.map(z=>z.len*40),ZTOT=ZSEG.reduce((a,b)=>a+b,0);
 function zoneAt(d){d=((d%ZTOT)+ZTOT)%ZTOT;let i=0;while(d>=ZSEG[i]){d-=ZSEG[i];i++}return{zi:i,Z:ZONES[i],local:d}}

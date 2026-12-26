@@ -279,4 +279,61 @@
   }
 
   LM.kutafya=monument(kutafya,kutafyaDetails);
+
+  // Two smaller defensive towers along the same wall. The Senate tower has
+  // a square base. The riverside corner tower has a round batter and gallery.
+  function watchtower(round){
+    return StreetMesh(b=>{
+      const sides=round?24:4;
+      const radius=round?4.15:4.8;
+      const top=round?18:14.5;
+      drum(b,0,0,sides,[[0,radius+.37],[.86,radius+.37,stone],
+        [1.12,radius+.24,ivory],[top-3,radius,brick],[top-2.78,radius+.13,stone],
+        [top-2.5,radius,red],[top-1,radius,brick],[top-.4,radius+.37,clay],
+        [top,radius+.42,stone],[top+.4,radius+.42,brick]]);
+      for(let i=0;i<sides;i++){
+        const angle=i*2*PI/sides;
+        const wall=facade(b,angle,radius*cos(PI/sides));
+        const slots=round?1:6;
+        for(let k=0;k<slots;k++){
+          const u=(k-(slots-1)/2)*1.11;
+          wall.arch(rust,u,top-2.37,.82,1.24,.042);
+          wall.strip(dark,u,top-2.29,.28,.87,.066);
+          wall.strip(clay,u,top+.35,.86,.94,.44);
+          wall.strip(stone,u,top+1.27,.9,.13,.45);
+        }
+        if(!round||i%3===0){
+          for(const u of round?[0]:[-2,0,2]){
+            wall.arch(rust,u,8.2,.92,2.32,.145);
+            wall.strip(dark,u,8.6,.32,1.32,.17);
+          }
+        }
+      }
+      const n=round?8:4,base=round?2.8:3.25;
+      for(let i=0;i<n;i++){
+        const a=i*2*PI/n;
+        const r=base*cos(PI/n);
+        const bays=round?1:2,width=2*base*sin(PI/n)/bays;
+        for(let k=0;k<bays;k++){
+          const u=(k-(bays-1)/2)*width;
+          archway(b,a,r*sin(a)+u*cos(a),r*cos(a)-u*sin(a),top+.4,
+            width,3.7,.55,brick,rust,stone);
+        }
+      }
+      const eave=top+4.5,tip=eave+(round?10:8.8);
+      drum(b,0,0,n,[[eave-.48,base+.4],[eave-.24,base+.57,stone],
+        [eave,base+.57,ivory],[tip,.29,green,ridge],[tip+.32,.39,gold]]);
+      if(round)tiles(b,eave,base+.57,tip,.29);
+      else{
+        drum(b,0,0,4,[[tip,.75],[tip+1.54,.75,brick],[tip+1.72,.9,stone],[tip+4.1,.07,green]]);
+      }
+      const finial=tip+(round?.31:4);
+      drum(b,0,0,8,[[finial,.08],[finial+1.64,.064,gold],[finial+1.82,.2,gold],[finial+2,.01,gold]]);
+      for(const sign of [-1,1]){
+        b.panel(gold,[[0,finial+.67,0],[1.37,finial+1.12,0],[0,finial+1.51,0]],[0,0,sign]);
+      }
+    });
+  }
+  LM.tower4=watchtower(false);
+  LM.tower5=watchtower(true);
 })();
